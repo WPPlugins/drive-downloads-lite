@@ -1,0 +1,606 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
+
+	trait Drivdoli_Lite_Apis_Trait {
+
+		/**
+		 * Encrypt string data for secure storage.
+		 *
+		 * @param string $data Plain string.
+		 * @return string Encrypted/base64 string.
+		 */
+		protected function encrypt( $data ) {
+			if ( '' === $data || null === $data ) {
+				return '';
+			}
+
+			$data = (string) $data;
+
+			// Prefer libsodium when available.
+			if ( function_exists( 'sodium_crypto_secretbox' ) && function_exists( 'random_bytes' ) && $this->encryption_key ) {
+				try {
+					$nonce = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
+
+					$key = hash( 'sha256', (string) $this->encryption_key, true );
+					$key = substr( $key, 0, SODIUM_CRYPTO_SECRETBOX_KEYBYTES );
+
+					$cipher = sodium_crypto_secretbox( $data, $nonce, $key );
+					return base64_encode( $nonce . $cipher );
+				} catch ( Throwable $e ) {
+					// Fallback handled below.
+				}
+			}
+
+			// Fallback to OpenSSL AEAD.
+			if ( function_exists( 'openssl_encrypt' ) && $this->encryption_key ) {
+				$iv_length = openssl_cipher_iv_length( self::ENCRYPTION_METHOD );
+				if ( false === $iv_length || $iv_length <= 0 ) {
+					return base64_encode( $data );
+				}
+
+				try {
+					$iv = random_bytes( $iv_length );
+				} catch ( Exception $e ) {
+					return base64_encode( $data );
+				}
+
+				$tag    = '';
+				$cipher = openssl_encrypt(
+					$data,
+					self::ENCRYPTION_METHOD,
+					$this->encryption_key,
+					0,
+					$iv,
+					$tag
+				);
+
+				if ( false === $cipher ) {
+					return base64_encode( $data );
+				}
+
+				$tag = (string) $tag;
+
+				return base64_encode( $iv . $tag . $cipher );
+			}
+
+			// Last resort: reversible but not encrypted.
+			return base64_encode( $data );
+		}
+
+		/**
+		 * Decrypt encrypted data.
+		 *
+		 * @param string $encrypted_data Encrypted/base64 string.
+		 * @return string Plain string or empty string.
+		 */
+		protected function decrypt( $encrypted_data ) {
+			if ( '' === $encrypted_data || null === $encrypted_data || ! is_string( $encrypted_data ) ) {
+				return '';
+			}
+
+			$raw = base64_decode( $encrypted_data, true );
+			if ( false === $raw ) {
+				return '';
+			}
+
+			// Try libsodium first.
+			if ( function_exists( 'sodium_crypto_secretbox_open' ) && $this->encryption_key ) {
+				if ( strlen( $raw ) > SODIUM_CRYPTO_SECRETBOX_NONCEBYTES ) {
+					$nonce      = substr( $raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
+					$ciphertext = substr( $raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
+
+					$key = hash( 'sha256', (string) $this->encryption_key, true );
+					$key = substr( $key, 0, SODIUM_CRYPTO_SECRETBOX_KEYBYTES );
+
+					$plain = sodium_crypto_secretbox_open( $ciphertext, $nonce, $key );
+					if ( false !== $plain ) {
+						return $plain;
+					}
+				}
+			}
+
+			// Fallback to OpenSSL AEAD.
+			if ( function_exists( 'openssl_decrypt' ) && $this->encryption_key ) {
+				$iv_len = openssl_cipher_iv_length( self::ENCRYPTION_METHOD );
+
+				if ( false !== $iv_len && $iv_len > 0 && strlen( $raw ) > $iv_len + 16 ) {
+					$iv         = substr( $raw, 0, $iv_len );
+					$tag        = substr( $raw, $iv_len, 16 );
+					$ciphertext = substr( $raw, $iv_len + 16 );
+
+					$plain = openssl_decrypt(
+						$ciphertext,
+						self::ENCRYPTION_METHOD,
+						$this->encryption_key,
+						0,
+						$iv,
+						$tag
+					);
+
+					if ( false !== $plain ) {
+						return $plain;
+					}
+				}
+			}
+
+			// If nothing works, best effort base64 decode again.
+			$fallback = base64_decode( $encrypted_data, true );
+			return false !== $fallback ? $fallback : '';
+		}
+
+		/**
+		 * OAuth client id from options.
+		 *
+		 * @return string
+		 */
+		protected function get_oauth_client_id() {
+			$client_id = get_option( self::OPTION_PREFIX . 'client_id' );
+			$client_id = is_string( $client_id ) ? trim( $client_id ) : '';
+			return $client_id;
+		}
+
+		/**
+		 * API key for Google Picker.
+		 *
+		 * @return string
+		 */
+		protected function get_picker_api_key() {
+			$api_key = get_option( self::OPTION_PREFIX . 'api_key' );
+			$api_key = is_string( $api_key ) ? trim( $api_key ) : '';
+			return $api_key;
+		}
+
+		/**
+		 * Default redirect URI for OAuth callback.
+		 *
+		 * @return string
+		 */
+		protected function get_default_redirect_uri() {
+			return admin_url( 'admin-post.php?action=drivdoli_oauth_callback' );
+		}
+
+		/**
+		 * Redirect URI (custom or default).
+		 *
+		 * @return string
+		 */
+		protected function get_redirect_uri() {
+			$custom = get_option( self::OPTION_PREFIX . 'redirect_uri' );
+			$custom = is_string( $custom ) ? trim( $custom ) : '';
+			if ( '' !== $custom ) {
+				return esc_url_raw( $custom );
+			}
+			return $this->get_default_redirect_uri();
+		}
+
+		/**
+		 * OAuth scope (read only).
+		 *
+		 * @return string
+		 */
+		protected function get_oauth_scope() {
+			return 'https://www.googleapis.com/auth/drive';
+		}
+
+		/**
+		 * Build Google OAuth authorization URL.
+		 *
+		 * @return string
+		 */
+		protected function get_authorization_url() {
+			$client_id = $this->get_oauth_client_id();
+			if ( '' === $client_id ) {
+				return '';
+			}
+
+			$scope = $this->get_oauth_scope();
+
+			$params = array(
+				'client_id'              => $client_id,
+				'redirect_uri'           => $this->get_redirect_uri(),
+				'response_type'          => 'code',
+				'scope'                  => $scope,
+				'access_type'            => 'offline',
+				'prompt'                 => 'consent',
+				'include_granted_scopes' => 'false',
+				'state'                  => wp_create_nonce( 'drivdoli_oauth_state' ),
+			);
+
+			return 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query( $params, '', '&' );
+		}
+
+		/**
+		 * Handle OAuth callback from Google.
+		 */
+		public function handle_oauth_callback() {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_die( esc_html__( 'You do not have permission to perform this action.', 'drive-downloads-lite' ) );
+			}
+
+			$state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
+			if ( empty( $state ) || ! wp_verify_nonce( $state, 'drivdoli_oauth_state' ) ) {
+				wp_die( esc_html__( 'Security check failed (invalid state). Please try connecting again.', 'drive-downloads-lite' ) );
+			}
+
+			if ( empty( $_GET['code'] ) ) {
+				$err = isset( $_GET['error'] ) ? sanitize_text_field( wp_unslash( $_GET['error'] ) ) : 'unknown';
+
+				wp_die(
+					sprintf(
+						/* translators: %s: Google error code or description returned by OAuth. */
+						esc_html__( 'Google connection error: %s', 'drive-downloads-lite' ),
+						esc_html( $err )
+					)
+				);
+			}
+
+			$code   = sanitize_text_field( wp_unslash( $_GET['code'] ) );
+			$tokens = $this->exchange_code_for_tokens( $code );
+
+			if ( is_wp_error( $tokens ) ) {
+				wp_die(
+					sprintf(
+						/* translators: %s: error message returned when exchanging the authorization code for tokens. */
+						esc_html__( 'Error getting access from Google: %s', 'drive-downloads-lite' ),
+						esc_html( $tokens->get_error_message() )
+					)
+				);
+			}
+
+			// Lite necesita refresh_token para poder usar el picker de forma estable.
+			if ( empty( $tokens['refresh_token'] ) ) {
+				if ( ! empty( $tokens['access_token'] ) && is_string( $tokens['access_token'] ) ) {
+					$this->revoke_token( $tokens['access_token'] );
+				}
+				wp_safe_redirect(
+					add_query_arg(
+						'drivdoli_error',
+						'no_refresh_token',
+						admin_url( 'admin.php?page=drive-downloads-lite' )
+					)
+				);
+				exit;
+			}
+
+			$this->save_tokens( $tokens );
+
+			wp_safe_redirect(
+				add_query_arg(
+					'drivdoli_connected',
+					'1',
+					admin_url( 'admin.php?page=drive-downloads-lite' )
+				)
+			);
+			exit;
+		}
+
+		/**
+		 * Exchange authorization code for tokens.
+		 *
+		 * @param string $code Auth code.
+		 * @return array|\WP_Error
+		 */
+		protected function exchange_code_for_tokens( $code ) {
+			$code = (string) $code;
+
+			$client_id = $this->get_oauth_client_id();
+
+			$gsec_enc      = get_option( self::OPTION_PREFIX . 'gsec' );
+			$gsec_enc      = is_string( $gsec_enc ) ? $gsec_enc : '';
+			$client_secret = $this->decrypt( $gsec_enc );
+			$client_secret = is_string( $client_secret ) ? trim( $client_secret ) : '';
+
+			if ( '' === $client_id || '' === $client_secret ) {
+				return new WP_Error(
+					'missing_credentials',
+					esc_html__( 'Client ID or Client Secret is not configured. Please add them in the settings page.', 'drive-downloads-lite' )
+				);
+			}
+
+			$data = array(
+				'code'          => $code,
+				'client_id'     => $client_id,
+				'client_secret' => $client_secret,
+				'redirect_uri'  => $this->get_redirect_uri(),
+				'grant_type'    => 'authorization_code',
+			);
+
+			$auth_header = base64_encode( $client_id . ':' . $client_secret );
+
+			$res = wp_remote_post(
+				'https://oauth2.googleapis.com/token',
+				array(
+					'headers'   => array(
+						'Authorization' => 'Basic ' . $auth_header,
+						'Content-Type'  => 'application/x-www-form-urlencoded',
+					),
+					'body'      => http_build_query( $data, '', '&' ),
+					'timeout'   => 20,
+					'sslverify' => true,
+				)
+			);
+
+			if ( is_wp_error( $res ) ) {
+				return $res;
+			}
+
+			$code_http = (int) wp_remote_retrieve_response_code( $res );
+			$body_raw  = wp_remote_retrieve_body( $res );
+			$body      = json_decode( $body_raw, true );
+
+			if ( 200 !== $code_http || ! is_array( $body ) ) {
+				return new WP_Error(
+					'oauth_http_error',
+					esc_html__( 'Google OAuth did not return a valid response. Please try again.', 'drive-downloads-lite' )
+				);
+			}
+
+			if ( isset( $body['error'] ) ) {
+				$msg = isset( $body['error_description'] ) ? $body['error_description'] : $body['error'];
+				return new WP_Error( 'oauth_error', (string) $msg );
+			}
+
+			return $body;
+		}
+
+		/**
+		 * Save access/refresh tokens and expiry.
+		 *
+		 * @param array $tokens Tokens array from Google.
+		 */
+		protected function save_tokens( $tokens ) {
+			if ( ! is_array( $tokens ) ) {
+				return;
+			}
+
+			if ( ! empty( $tokens['access_token'] ) && is_string( $tokens['access_token'] ) ) {
+				update_option(
+					self::OPTION_PREFIX . 'oauth_access_token',
+					$this->encrypt( $tokens['access_token'] ),
+					false
+				);
+			}
+
+			if ( ! empty( $tokens['refresh_token'] ) && is_string( $tokens['refresh_token'] ) ) {
+				update_option(
+					self::OPTION_PREFIX . 'oauth_refresh_token',
+					$this->encrypt( $tokens['refresh_token'] ),
+					false
+				);
+			}
+
+			$expires_in = isset( $tokens['expires_in'] ) ? (int) $tokens['expires_in'] : 3600;
+			if ( $expires_in <= 0 ) {
+				$expires_in = 3600;
+			}
+
+			update_option(
+				self::OPTION_PREFIX . 'oauth_expires_at',
+				time() + $expires_in,
+				false
+			);
+		}
+
+		/**
+		 * Get a valid access token (refreshing if needed).
+		 *
+		 * @return string|\WP_Error
+		 */
+		protected function get_access_token() {
+			$enc = get_option( self::OPTION_PREFIX . 'oauth_access_token' );
+			$enc = is_string( $enc ) ? $enc : '';
+
+			$exp = (int) get_option( self::OPTION_PREFIX . 'oauth_expires_at', 0 );
+
+			if ( $exp > time() && '' !== $enc ) {
+				$plain = $this->decrypt( $enc );
+				if ( is_string( $plain ) && '' !== $plain ) {
+					return $plain;
+				}
+			}
+
+			return $this->refresh_access_token();
+		}
+
+		/**
+		 * Refresh access token using stored refresh token.
+		 *
+		 * @return string|\WP_Error
+		 */
+		protected function refresh_access_token() {
+			$enc_refresh = get_option( self::OPTION_PREFIX . 'oauth_refresh_token' );
+			$enc_refresh = is_string( $enc_refresh ) ? $enc_refresh : '';
+
+			if ( '' === $enc_refresh ) {
+				return new WP_Error(
+					'no_refresh_token',
+					esc_html__( 'There is no refresh token stored. Please connect your Google Drive account again.', 'drive-downloads-lite' )
+				);
+			}
+
+			$refresh = $this->decrypt( $enc_refresh );
+			$refresh = is_string( $refresh ) ? trim( $refresh ) : '';
+
+			if ( '' === $refresh ) {
+				return new WP_Error(
+					'no_refresh_token',
+					esc_html__( 'There is no refresh token stored. Please connect your Google Drive account again.', 'drive-downloads-lite' )
+				);
+			}
+
+			$client_id = $this->get_oauth_client_id();
+
+			$gsec_enc      = get_option( self::OPTION_PREFIX . 'gsec' );
+			$gsec_enc      = is_string( $gsec_enc ) ? $gsec_enc : '';
+			$client_secret = $this->decrypt( $gsec_enc );
+			$client_secret = is_string( $client_secret ) ? trim( $client_secret ) : '';
+
+			if ( '' === $client_id || '' === $client_secret ) {
+				return new WP_Error(
+					'missing_credentials',
+					esc_html__( 'Client ID or Client Secret is not configured. Please add them in the settings page.', 'drive-downloads-lite' )
+				);
+			}
+
+			$data = array(
+				'refresh_token' => $refresh,
+				'client_id'     => $client_id,
+				'client_secret' => $client_secret,
+				'grant_type'    => 'refresh_token',
+			);
+
+			$auth_header = base64_encode( $client_id . ':' . $client_secret );
+
+			$res = wp_remote_post(
+				'https://oauth2.googleapis.com/token',
+				array(
+					'headers'   => array(
+						'Authorization' => 'Basic ' . $auth_header,
+						'Content-Type'  => 'application/x-www-form-urlencoded',
+					),
+					'body'      => http_build_query( $data, '', '&' ),
+					'timeout'   => 20,
+					'sslverify' => true,
+				)
+			);
+
+			if ( is_wp_error( $res ) ) {
+				return $res;
+			}
+
+			$code_http = (int) wp_remote_retrieve_response_code( $res );
+			$body_raw  = wp_remote_retrieve_body( $res );
+			$body      = json_decode( $body_raw, true );
+
+			if ( ! is_array( $body ) ) {
+				return new WP_Error(
+					'refresh_error',
+					esc_html__( 'Google did not return a valid response when refreshing the access.', 'drive-downloads-lite' )
+				);
+			}
+
+			if ( isset( $body['error'] ) ) {
+				if ( 'invalid_grant' === $body['error'] ) {
+					$this->clear_tokens();
+					return new WP_Error(
+						'invalid_grant',
+						esc_html__( 'The saved Google access is no longer valid. Please connect your Google Drive account again.', 'drive-downloads-lite' )
+					);
+				}
+				$msg = isset( $body['error_description'] ) ? $body['error_description'] : $body['error'];
+				return new WP_Error( 'refresh_error', (string) $msg );
+			}
+
+			if ( 200 !== $code_http || empty( $body['access_token'] ) ) {
+				return new WP_Error(
+					'refresh_error',
+					esc_html__( 'Unknown error while refreshing the Google access token.', 'drive-downloads-lite' )
+				);
+			}
+
+			update_option(
+				self::OPTION_PREFIX . 'oauth_access_token',
+				$this->encrypt( $body['access_token'] ),
+				false
+			);
+
+			$expires_in = isset( $body['expires_in'] ) ? (int) $body['expires_in'] : 3600;
+			if ( $expires_in <= 0 ) {
+				$expires_in = 3600;
+			}
+
+			update_option(
+				self::OPTION_PREFIX . 'oauth_expires_at',
+				time() + $expires_in,
+				false
+			);
+
+			return $body['access_token'];
+		}
+
+		/**
+		 * Clear all stored tokens.
+		 */
+		protected function clear_tokens() {
+			delete_option( self::OPTION_PREFIX . 'oauth_access_token' );
+			delete_option( self::OPTION_PREFIX . 'oauth_refresh_token' );
+			delete_option( self::OPTION_PREFIX . 'oauth_expires_at' );
+		}
+
+		/**
+		 * Revoke a token in Google.
+		 *
+		 * @param string $token Token to revoke.
+		 */
+		protected function revoke_token( $token ) {
+			$token = (string) $token;
+			if ( '' === $token ) {
+				return;
+			}
+
+			wp_remote_post(
+				'https://oauth2.googleapis.com/revoke',
+				array(
+					'body'      => array( 'token' => $token ),
+					'timeout'   => 10,
+					'sslverify' => true,
+				)
+			);
+		}
+
+		/**
+		 * Get basic Drive user info (name, email, photo).
+		 *
+		 * @return array|\WP_Error
+		 */
+		protected function get_drive_user_info() {
+			$token = $this->get_access_token();
+			if ( is_wp_error( $token ) ) {
+				return $token;
+			}
+
+			$token = (string) $token;
+			if ( '' === $token ) {
+				return new WP_Error(
+					'no_access_token',
+					esc_html__( 'We could not get a valid access token from Google.', 'drive-downloads-lite' )
+				);
+			}
+
+			$res = wp_remote_get(
+				'https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress,photoLink)',
+				array(
+					'headers'   => array( 'Authorization' => 'Bearer ' . $token ),
+					'timeout'   => 15,
+					'sslverify' => true,
+				)
+			);
+
+			if ( is_wp_error( $res ) ) {
+				return $res;
+			}
+
+			$code_http = (int) wp_remote_retrieve_response_code( $res );
+			$body_raw  = wp_remote_retrieve_body( $res );
+			$body      = json_decode( $body_raw, true );
+
+			if ( 200 !== $code_http || ! is_array( $body ) ) {
+				return new WP_Error(
+					'api_error',
+					esc_html__( 'Google Drive did not return a valid response.', 'drive-downloads-lite' )
+				);
+			}
+
+			if ( isset( $body['error'] ) ) {
+				$msg = isset( $body['error']['message'] ) ? $body['error']['message'] : esc_html__( 'Unknown error.', 'drive-downloads-lite' );
+				return new WP_Error( 'api_error', (string) $msg );
+			}
+
+			return isset( $body['user'] ) && is_array( $body['user'] ) ? $body['user'] : array();
+		}
+	}
+}

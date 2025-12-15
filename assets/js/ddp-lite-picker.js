@@ -1,0 +1,468 @@
+jQuery(function ($) {
+  'use strict';
+
+  if (typeof ddll_picker === 'undefined') {
+    return;
+  }
+
+  const i18n = ddll_picker.i18n || {};
+  const t = (key, fallback) =>
+    typeof i18n[key] === 'string' && i18n[key].length ? i18n[key] : fallback;
+
+  let pickerReady = false;
+  let pickerLoading = false;
+  let pickerOpen = false;
+
+  function loadGoogleApi() {
+    if (pickerReady) {
+      return Promise.resolve();
+    }
+
+    if (pickerLoading) {
+      return new Promise((resolve, reject) => {
+        const start = Date.now();
+        const tId = setInterval(() => {
+          if (pickerReady) {
+            clearInterval(tId);
+            resolve();
+          } else if (Date.now() - start > 15000) {
+            clearInterval(tId);
+            pickerLoading = false;
+            reject(t('error_gapi_load', 'Could not load Google API'));
+          }
+        }, 50);
+      });
+    }
+
+    pickerLoading = true;
+
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://apis.google.com/js/api.js';
+      s.async = true;
+      s.onload = () => {
+        if (window.gapi && window.gapi.load) {
+          window.gapi.load('client:picker', () => {
+            pickerReady = true;
+            pickerLoading = false;
+            resolve();
+          });
+        } else {
+          pickerLoading = false;
+          reject(t('error_gapi_load', 'Could not load Google API'));
+        }
+      };
+      s.onerror = () => {
+        pickerLoading = false;
+        reject(t('error_gapi_load', 'Could not load Google API'));
+      };
+      document.head.appendChild(s);
+    });
+  }
+
+  function getPickerConfig() {
+    return new Promise((resolve, reject) => {
+      if (!ddll_picker.ajax_url || !ddll_picker.nonce) {
+        reject(t('error_config', 'Configuration error'));
+        return;
+      }
+
+      $.ajax({
+        url: ddll_picker.ajax_url,
+        type: 'POST',
+        dataType: 'json',
+        data: {
+          action: 'drivdoli_get_picker_config',
+          nonce: ddll_picker.nonce
+        },
+        timeout: 15000
+      })
+        .done((r) => {
+          if (r && r.success && r.data) {
+            resolve(r.data);
+          } else {
+            reject((r && r.data) || t('error_config', 'Configuration error'));
+          }
+        })
+        .fail(() => reject(t('error_connection', 'Connection error.')));
+    });
+  }
+
+  function buildFileUrl(doc) {
+    const id = doc[google.picker.Document.ID];
+    return 'https://drive.google.com/file/d/' + id + '/view?usp=drive_link';
+  }
+
+  function buildFolderUrl(doc) {
+    const id = doc[google.picker.Document.ID];
+    return 'https://drive.google.com/drive/folders/' + id;
+  }
+
+  function isFolderDoc(doc) {
+    const mt = doc[google.picker.Document.MIME_TYPE];
+    const typ = doc[google.picker.Document.TYPE];
+    return mt === 'application/vnd.google-apps.folder' || typ === 'folder';
+  }
+
+  function setInput($input, value) {
+    if ($input && $input.length) {
+      $input.val(value).trigger('input').trigger('change');
+    }
+  }
+
+  function placeUrlInDownloads(url, $context, nameOverride) {
+    const baseName =
+      (nameOverride || ddll_picker.default_download_name || 'Download').trim();
+
+    const $ctx = $context && $context.length ? $context : $(document);
+
+    const $variation = $ctx.closest('.woocommerce_variation');
+    if ($variation.length) {
+      let $rowVar = $ctx.closest('tr, .wc-download-row');
+      if (!$rowVar.length) {
+        $rowVar = $variation;
+      }
+
+      const $nameInputsVar = $rowVar.find(
+        'input[name*="variable_files"][name$="[name]"], ' +
+          'input[name^="_wc_variation_file_names["]'
+      );
+      const $urlInputsVar = $rowVar.find(
+        'input[name*="variable_files"][name$="[file]"], ' +
+          'input[name*="variable_files"][name$="[url]"], ' +
+          'input[name^="_wc_variation_file_urls["]'
+      );
+
+      if ($nameInputsVar.length || $urlInputsVar.length) {
+        if ($nameInputsVar.length) {
+          setInput($nameInputsVar.first(), baseName);
+        }
+        if ($urlInputsVar.length) {
+          setInput($urlInputsVar.first(), url);
+        }
+        return true;
+      }
+    }
+
+    const $nameInputsCtx = $ctx.find('input[name*="_wc_file_names"]');
+    const $urlInputsCtx = $ctx.find('input[name*="_wc_file_urls"]');
+
+    if ($nameInputsCtx.length || $urlInputsCtx.length) {
+      if ($nameInputsCtx.length) {
+        setInput($nameInputsCtx.first(), baseName);
+      }
+      if ($urlInputsCtx.length) {
+        setInput($urlInputsCtx.first(), url);
+      }
+      return true;
+    }
+
+    const $tables = $ctx.find(
+      '.woocommerce_downloadable_files, .wc-product-downloads, .wc-downloads'
+    );
+    if ($tables.length) {
+      const $tbody = $tables.first().find('tbody');
+      if ($tbody.length) {
+        const index = $tbody.find('tr').length;
+
+        const esc = (s) =>
+          String(s).replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+          }[c]));
+
+        const escName = esc(baseName);
+        const escUrl = esc(url);
+        const phName = esc(t('placeholder_name', 'File name'));
+        const phUrl = esc(t('placeholder_url', 'File URL'));
+        const choose = esc('Choose file');
+        const update = esc('Insert URL');
+        const delTxt = esc('Remove');
+
+        $tbody.append(
+          '<tr>' +
+            '<td class="sort"></td>' +
+            '<td><input type="text" class="input_text" name="_wc_file_names[' +
+            index +
+            ']" value="' +
+            escName +
+            '" placeholder="' +
+            phName +
+            '" /></td>' +
+            '<td><input type="text" class="input_text" name="_wc_file_urls[' +
+            index +
+            ']" value="' +
+            escUrl +
+            '" placeholder="' +
+            phUrl +
+            '" /></td>' +
+            '<td class="file_url_choose" width="1%"><a href="#" class="button upload_file_button" data-choose="' +
+            choose +
+            '" data-update="' +
+            update +
+            '">' +
+            choose +
+            '</a></td>' +
+            '<td width="1%"><a href="#" class="delete">' +
+            delTxt +
+            '</a></td>' +
+          '</tr>'
+        );
+        return true;
+      }
+    }
+
+    const $n = $('input[name*="_wc_file_names"]').last();
+    const $u = $('input[name*="_wc_file_urls"]').last();
+
+    if ($n.length || $u.length) {
+      if ($n.length) {
+        setInput($n, baseName);
+      }
+      if ($u.length) {
+        setInput($u, url);
+      }
+      return true;
+    }
+
+    const msgCopied = t(
+      'alert_url_copied',
+      'URL copied. Paste it into "File URL".'
+    );
+    const msgPrompt = t('prompt_copy_url', 'Copy this URL:');
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(
+        () => {
+          alert(msgCopied);
+        },
+        () => {
+          window.prompt(msgPrompt, url);
+        }
+      );
+    } else {
+      window.prompt(msgPrompt, url);
+    }
+
+    return false;
+  }
+
+  const $container = $('#woocommerce-product-data, .wrap, body').first();
+  let scanScheduled = false;
+
+  function idle(fn) {
+    return window.requestIdleCallback
+      ? window.requestIdleCallback(fn, { timeout: 500 })
+      : setTimeout(fn, 0);
+  }
+
+  function ensureButtonForUpload($uploadBtn) {
+    if (!$uploadBtn || !$uploadBtn.length) {
+      return;
+    }
+
+    if ($uploadBtn.data('drivdoli-bound')) {
+      return;
+    }
+
+    const label = t('btn_choose', 'Choose from Google Drive');
+
+    const $rowTable = $uploadBtn.closest('tr');
+    const $rowLike = $uploadBtn.closest('.wc-download-row, .wc-metabox');
+
+    let $btn;
+
+    if ($rowTable.length) {
+      $rowTable.addClass('wcgdf-picker-summary-wrap');
+
+      let $targetCell = $uploadBtn.closest('td, .file_url_choose');
+      if (!$targetCell.length) {
+        $targetCell = $rowTable.children('td').last();
+      }
+
+      $btn = $('<button type="button" class="button wcgdf-select-folder"></button>').text(label);
+      const $btnCell = $('<td class="wcgdf-picker-btn-wrap"></td>').append($btn);
+      $btnCell.insertAfter($targetCell);
+    } else if ($rowLike.length) {
+      $rowLike.addClass('wcgdf-picker-summary-wrap');
+
+      $btn = $('<button type="button" class="button wcgdf-select-folder"></button>')
+        .text(label)
+        .css('margin-top', '8px');
+
+      $btn.insertAfter($uploadBtn);
+    } else {
+      $btn = $('<button type="button" class="button wcgdf-select-folder"></button>')
+        .text(label)
+        .css('margin-top', '8px');
+
+      $btn.insertAfter($uploadBtn);
+    }
+
+    $uploadBtn.data('drivdoli-bound', true);
+  }
+
+  function scanAndInject(target) {
+    const $ctx = target ? $(target) : $container;
+    $ctx.find('.upload_file_button').each(function () {
+      ensureButtonForUpload($(this));
+    });
+  }
+
+  function scheduleScan(target) {
+    if (scanScheduled) return;
+    scanScheduled = true;
+    idle(() => {
+      scanAndInject(target);
+      scanScheduled = false;
+    });
+  }
+
+  scheduleScan($container);
+
+  if ($container.length) {
+    const mo = new MutationObserver((muts) => {
+      for (const m of muts) {
+        if (m.addedNodes && m.addedNodes.length) {
+          for (const n of m.addedNodes) {
+            if (!(n instanceof HTMLElement)) continue;
+
+            if (
+              (n.matches &&
+                n.matches(
+                  '.woocommerce_downloadable_files, .wc-product-downloads, .wc-downloads, .wc-download-row, .wc-metabox'
+                )) ||
+              (n.querySelector && n.querySelector('.upload_file_button'))
+            ) {
+              scheduleScan(n);
+            }
+          }
+        }
+      }
+    });
+    mo.observe($container[0], { childList: true, subtree: true });
+  }
+
+  $(document).on('change', '#_downloadable, select#product-type', () =>
+    scheduleScan($container)
+  );
+
+  $(document).on(
+    'woocommerce_variations_loaded woocommerce_variations_added',
+    () => scheduleScan($container)
+  );
+
+  $(document).on(
+    'click',
+    '.add_downloadable_file, .upload_file_button',
+    () => scheduleScan($container)
+  );
+
+  $(document).on('click', '.wcgdf-select-folder', async function (e) {
+    e.preventDefault();
+
+    if (pickerOpen) return;
+    pickerOpen = true;
+
+    const $btn = $(this);
+    const original = $btn.text();
+
+    $btn.prop('disabled', true).text(t('btn_loading', 'Loading...'));
+
+    const $scope = $btn.closest(
+      '.woocommerce_variations, .woocommerce_variable_attributes, .woocommerce_options_panel, .inside, .wrap, body'
+    );
+
+    const $global = $scope.find('#_downloadable');
+    if ($global.length && !$global.is(':checked')) {
+      $global.prop('checked', true).trigger('change');
+      setTimeout(() => scheduleScan($scope), 200);
+    }
+
+    try {
+      await loadGoogleApi();
+
+      const cfg = await getPickerConfig();
+      if (!cfg || !cfg.accessToken || !cfg.apiKey) {
+        throw t('error_config', 'Configuration error');
+      }
+
+      if (!window.google || !google.picker) {
+        throw t('error_picker', 'Google Drive selection window is not available');
+      }
+
+      if (
+        window.gapi &&
+        window.gapi.client &&
+        window.gapi.client.setToken &&
+        cfg.accessToken
+      ) {
+        window.gapi.client.setToken({ access_token: cfg.accessToken });
+      }
+
+      const origin = ddll_picker.origin
+        ? ddll_picker.origin
+        : window.location.protocol + '//' + window.location.host;
+
+      const docsView = new google.picker.DocsView(google.picker.ViewId.DOCS)
+        .setIncludeFolders(true)
+        .setSelectFolderEnabled(true);
+
+      try {
+        if (typeof docsView.setOwnedByMe === 'function') {
+          docsView.setOwnedByMe(true);
+        }
+        if (typeof docsView.setEnableDrives === 'function') {
+          docsView.setEnableDrives(false);
+        }
+        if (typeof docsView.setParent === 'function') {
+          docsView.setParent('root');
+        }
+      } catch (e2) {
+        // ignore
+      }
+
+      const picker = new google.picker.PickerBuilder()
+        .setOAuthToken(cfg.accessToken)
+        .setDeveloperKey(cfg.apiKey)
+        .addView(docsView)
+        .setOrigin(origin)
+        .setTitle(t('picker_title', 'Select from Google Drive'))
+        .setLocale(ddll_picker.locale || 'en')
+        .setCallback(function (data) {
+          const action = data[google.picker.Response.ACTION];
+          if (action !== google.picker.Action.PICKED) {
+            return;
+          }
+
+          const docs = data[google.picker.Response.DOCUMENTS] || [];
+          if (!docs.length) return;
+
+          const doc = docs[0];
+          const url = isFolderDoc(doc) ? buildFolderUrl(doc) : buildFileUrl(doc);
+
+          const $row = $btn.closest('tr, .wc-download-row, .wc-metabox');
+          placeUrlInDownloads(
+            url,
+            $row.length ? $row : $scope,
+            ddll_picker.default_download_name
+          );
+        })
+        .build();
+
+      picker.setVisible(true);
+    } catch (err) {
+      alert(
+        t('error_picker', 'Google Drive selection window is not available') +
+          ': ' +
+          String(err || '')
+      );
+    } finally {
+      pickerOpen = false;
+      $btn.prop('disabled', false).text(original);
+    }
+  });
+});

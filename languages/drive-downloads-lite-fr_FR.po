@@ -1,0 +1,366 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Drive Downloads Lite 2.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/drive-downloads-"
+"lite\n"
+"POT-Creation-Date: 2025-12-01 00:00+0000\n"
+"PO-Revision-Date: 2025-12-01 03:11+0000\n"
+"Last-Translator: Carlos Martinez\n"
+"Language-Team: French (France)\n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: drive-downloads-lite\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"X-Generator: Loco https://localise.biz/\n"
+"X-Loco-Version: 2.8.0; wp-6.8.3; php-8.3.27"
+
+msgid "Drive Downloads Lite requires WooCommerce to be installed and active."
+msgstr ""
+"Drive Downloads Lite nécessite que WooCommerce soit installé et activé."
+
+msgid "Drive Downloads Lite"
+msgstr "Drive Downloads Lite"
+
+msgid "Drive Downloads Lite – Google Drive for WooCommerce"
+msgstr "Drive Downloads Lite – Google Drive pour WooCommerce"
+
+msgid "You do not have permission to access this page."
+msgstr "Vous n’avez pas l’autorisation d’accéder à cette page."
+
+msgid "Settings saved."
+msgstr "Paramètres enregistrés."
+
+msgid "Google Drive connection & API credentials"
+msgstr "Connexion à Google Drive et identifiants d’API"
+
+msgid "Google Client ID"
+msgstr "ID client Google"
+
+msgid "Paste the Client ID from your Google Cloud project."
+msgstr "Collez l’ID client de votre projet Google Cloud."
+
+msgid "Google Client Secret"
+msgstr "Secret client Google"
+
+msgid "Leave empty to keep the current Client Secret."
+msgstr "Laissez vide pour conserver le secret client actuel."
+
+msgid "Google Picker API key"
+msgstr "Clé d’API de Google Picker"
+
+msgid ""
+"Use an API key restricted by HTTP referrers for the Google Drive selector."
+msgstr ""
+"Utilisez une clé d’API restreinte par référents HTTP pour le sélecteur "
+"Google Drive."
+
+msgid "Custom redirect URL (optional)"
+msgstr "URL de redirection personnalisée (facultatif)"
+
+msgid "Default redirect URL:"
+msgstr "URL de redirection par défaut :"
+
+msgid "Save settings"
+msgstr "Enregistrer les réglages"
+
+msgid "Upgrade to Drive Downloads Pro"
+msgstr "Passer à Drive Downloads Pro"
+
+msgid "Unlock advanced Google Drive automation for WooCommerce orders."
+msgstr ""
+"Débloquez l’automatisation avancée de Google Drive pour les commandes "
+"WooCommerce."
+
+msgid "Per-product roles and permission control in Google Drive"
+msgstr "Rôles par produit et contrôle des permissions dans Google Drive"
+
+msgid "Automatic private sharing per order and per customer"
+msgstr "Partage privé automatique par commande et par client"
+
+msgid "Protected folders and links, revocation on refund or cancellation"
+msgstr ""
+"Dossiers et liens protégés, révocation en cas de remboursement ou "
+"d’annulation"
+
+msgid "More control over shared drives and security policies"
+msgstr "Plus de contrôle sur les drives partagés et les règles de sécurité"
+
+msgid "Learn more"
+msgstr "En savoir plus"
+
+msgid "Open Drive Downloads Pro website"
+msgstr "Ouvrir le site de Drive Downloads Pro"
+
+msgid "Default download name"
+msgstr "Nom de téléchargement par défaut"
+
+msgid "This name will be used in the downloads table."
+msgstr "Ce nom sera utilisé dans le tableau des téléchargements."
+
+msgid "Only use top-level folders"
+msgstr "Utiliser uniquement les dossiers de premier niveau"
+
+msgid "When enabled, you can only use top-level folders from \"My Drive\"."
+msgstr ""
+"Lorsque cette option est activée, vous ne pouvez utiliser que les dossiers "
+"de premier niveau de « Mon Drive »."
+
+msgid "Google Drive selection options"
+msgstr "Options de sélection Google Drive"
+
+msgid "Download"
+msgstr "Téléchargement"
+
+msgid "You do not have permission to perform this action."
+msgstr "Vous n’avez pas l’autorisation d’effectuer cette action."
+
+msgid "Security check failed (invalid state). Please try connecting again."
+msgstr ""
+"Le contrôle de sécurité a échoué (état non valide). Veuillez essayer de vous "
+"reconnecter."
+
+msgid "Google connection error: %s"
+msgstr "Erreur de connexion Google : %s"
+
+msgid "Error getting access from Google: %s"
+msgstr "Erreur lors de l’obtention de l’accès auprès de Google : %s"
+
+msgid ""
+"Client ID or Client Secret is not configured. Please add them in the "
+"settings page."
+msgstr ""
+"L’ID client ou le secret client n’est pas configuré. Veuillez les ajouter "
+"sur la page de réglages."
+
+msgid "Google OAuth did not return a valid response. Please try again."
+msgstr "Google OAuth n’a pas renvoyé de réponse valide. Veuillez réessayer."
+
+msgid "Unknown error while talking to Google OAuth."
+msgstr "Erreur inconnue lors de la communication avec Google OAuth."
+
+msgid "We could not get a valid access token from Google."
+msgstr "Nous n’avons pas pu obtenir de jeton d’accès valide de Google."
+
+msgid "API key not configured."
+msgstr "Clé d’API non configurée."
+
+msgid "Could not obtain a valid access token."
+msgstr "Impossible d’obtenir un jeton d’accès valide."
+
+msgid "Google did not return a valid response."
+msgstr "Google n’a pas renvoyé de réponse valide."
+
+msgid ""
+"No Google account is connected yet. Add your credentials and connect to "
+"start using Drive Downloads Lite."
+msgstr ""
+"Aucun compte Google n’est encore connecté. Ajoutez vos identifiants et "
+"connectez-vous pour commencer à utiliser Drive Downloads Lite."
+
+msgid "Google Drive account connected successfully."
+msgstr "Compte Google Drive connecté avec succès."
+
+msgid "Connected"
+msgstr "Connecté"
+
+msgid "Not connected"
+msgstr "Non connecté"
+
+msgid "Connect with Google"
+msgstr "Se connecter avec Google"
+
+msgid "Account connected"
+msgstr "Compte connecté"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Working..."
+msgstr "En cours..."
+
+msgid "Choose Drive file"
+msgstr "Choisir un fichier Drive"
+
+msgid "Choose from Drive"
+msgstr "Choisir depuis Drive"
+
+msgid "Choose Drive folder"
+msgstr "Choisir un dossier Drive"
+
+msgid "Loading..."
+msgstr "Chargement..."
+
+msgid "File name"
+msgstr "Nom du fichier"
+
+msgid "File URL"
+msgstr "URL du fichier"
+
+msgid "Choose file"
+msgstr "Choisir un fichier"
+
+msgid "Insert URL"
+msgstr "Insérer l’URL"
+
+msgid "Remove"
+msgstr "Supprimer"
+
+msgid "URL copied. Paste it into \"File URL\"."
+msgstr "URL copiée. Collez-la dans « URL du fichier »."
+
+msgid "Copy this URL:"
+msgstr "Copiez cette URL :"
+
+msgid "Integration is not configured."
+msgstr "L’intégration n’est pas configurée."
+
+msgid "Configuration error"
+msgstr "Erreur de configuration"
+
+msgid "Connection error."
+msgstr "Erreur de connexion."
+
+msgid "Timeout loading Google API"
+msgstr "Délai dépassé lors du chargement de l’API Google"
+
+msgid "Could not load Google API"
+msgstr "Impossible de charger l’API Google"
+
+msgid "Google Drive selection window is not available"
+msgstr "La fenêtre de sélection Google Drive n’est pas disponible"
+
+msgid "Select a file from Google Drive"
+msgstr "Sélectionnez un fichier depuis Google Drive"
+
+msgid "Select an item from Google Drive"
+msgstr "Sélectionnez un élément depuis Google Drive"
+
+msgid "Select a folder from Google Drive"
+msgstr "Sélectionnez un dossier depuis Google Drive"
+
+msgid "Error opening selection window: "
+msgstr "Erreur lors de l’ouverture de la fenêtre de sélection : "
+
+msgid "Unknown error."
+msgstr "Erreur inconnue."
+
+msgid "Select top-level folders in \"My Drive\" or choose a file."
+msgstr ""
+"Sélectionnez des dossiers de premier niveau dans « Mon Drive » ou choisissez "
+"un fichier."
+
+msgid "Drive settings saved."
+msgstr "Réglages Drive enregistrés."
+
+msgid "Error saving Drive settings."
+msgstr "Erreur lors de l’enregistrement des réglages Drive."
+
+msgid "Unserializing this class is not allowed."
+msgstr "La désérialisation de cette classe n’est pas autorisée."
+
+msgid ""
+"requires WooCommerce to be active to manage product downloads from Google "
+"Drive."
+msgstr ""
+"nécessite que WooCommerce soit actif pour gérer les téléchargements de "
+"produits depuis Google Drive."
+
+msgid "Drive Lite"
+msgstr "Drive Lite"
+
+msgid "Google API key for the Drive picker"
+msgstr "Clé d’API Google pour le sélecteur Drive"
+
+msgid ""
+"Use an API key restricted by HTTP referrers for loading the Google Drive "
+"picker."
+msgstr ""
+"Utilisez une clé d’API restreinte par référents HTTP pour charger le "
+"sélecteur Google Drive."
+
+msgid ""
+"This name will be used when inserting new Google Drive downloads in products."
+msgstr ""
+"Ce nom sera utilisé lors de l’insertion de nouveaux téléchargements Google "
+"Drive dans les produits."
+
+msgid "Need advanced access control?"
+msgstr "Besoin d’un contrôle d’accès avancé ?"
+
+msgid ""
+"Drive Downloads Pro adds private links, automatic access by order status, "
+"link revocation, permissions by roles and more security options for Google "
+"Drive."
+msgstr ""
+"Drive Downloads Pro ajoute des liens privés, un accès automatique selon "
+"l’état de la commande, la révocation des liens, des permissions par rôles et "
+"davantage d’options de sécurité pour Google Drive."
+
+msgid "Discover Drive Downloads Pro"
+msgstr "Découvrir Drive Downloads Pro"
+
+msgid "A Google account is connected."
+msgstr "Un compte Google est connecté."
+
+msgid "Access tokens are stored securely in your database."
+msgstr ""
+"Les jetons d’accès sont stockés en toute sécurité dans votre base de données."
+
+msgid "Disconnect"
+msgstr "Déconnecter"
+
+msgid "Documentation & setup guide"
+msgstr "Documentation et guide de configuration"
+
+msgid ""
+"Follow the official step-by-step guide to create your Google Cloud project, "
+"OAuth credentials and API key."
+msgstr ""
+"Suivez le guide officiel étape par étape pour créer votre projet Google "
+"Cloud, vos identifiants OAuth et votre clé d’API."
+
+msgid "Open documentation"
+msgstr "Ouvrir la documentation"
+
+msgid "No Google account is connected."
+msgstr "Aucun compte Google n’est connecté."
+
+msgid "No tokens available."
+msgstr "Aucun jeton disponible."
+
+msgid "Refresh token: "
+msgstr "Jeton d’actualisation : "
+
+msgid "Access token: "
+msgstr "Jeton d’accès : "
+
+msgid "Yes"
+msgstr "Oui"
+
+msgid "No"
+msgstr "Non"
+
+msgid "Disconnect Google Drive account?"
+msgstr "Déconnecter le compte Google Drive ?"
+
+msgid "Account disconnected."
+msgstr "Compte déconnecté."
+
+msgid "Error while disconnecting."
+msgstr "Erreur lors de la déconnexion."
+
+msgid "Connection successful: "
+msgstr "Connexion réussie : "
+
+msgid "Connection error with Google Drive."
+msgstr "Erreur de connexion avec Google Drive."
+
+msgid "Select from Google Drive"
+msgstr "Sélectionner depuis Google Drive"
+
+msgid "The product must be marked as \"Downloadable\" to add files."
+msgstr ""
+"Le produit doit être marqué comme « Téléchargeable » pour ajouter des "
+"fichiers."

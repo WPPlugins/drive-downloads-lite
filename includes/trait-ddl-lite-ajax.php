@@ -1,0 +1,148 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
+
+	trait Drivdoli_Lite_Ajax_Trait {
+
+		/**
+		 * AJAX: Get connection status for the settings screen.
+		 */
+		public function ajax_get_connection_status() {
+			check_ajax_referer( 'drivdoli_admin_nonce', 'nonce' );
+
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( esc_html__( 'Insufficient permissions', 'drive-downloads-lite' ) );
+			}
+
+			$now         = time();
+			$connected   = $this->is_connected();
+			$has_refresh = ! empty( get_option( self::OPTION_PREFIX . 'oauth_refresh_token' ) );
+			$expires_at  = (int) get_option( self::OPTION_PREFIX . 'oauth_expires_at', 0 );
+
+			$data = array(
+				'connected'         => $connected,
+				'has_refresh_token' => $has_refresh,
+				'token_expires'     => esc_html__( 'No token', 'drive-downloads-lite' ),
+				'user'              => array(
+					'name'  => '',
+					'email' => '',
+					'photo' => '',
+				),
+			);
+
+			if ( $expires_at > $now ) {
+				$minutes = max( 1, (int) round( ( $expires_at - $now ) / 60 ) );
+				$data['token_expires'] = sprintf(
+					/* translators: %d: number of minutes until the token expires. */
+					esc_html__( 'Expires in %d minutes', 'drive-downloads-lite' ),
+					$minutes
+				);
+			} elseif ( $connected ) {
+				$data['token_expires'] = esc_html__( 'Expired (will refresh automatically)', 'drive-downloads-lite' );
+			}
+
+			if ( $connected ) {
+				$user = $this->get_drive_user_info();
+				if ( ! is_wp_error( $user ) && is_array( $user ) && ! empty( $user ) ) {
+					$data['user'] = array(
+						'name'  => isset( $user['displayName'] ) ? (string) $user['displayName'] : '',
+						'email' => isset( $user['emailAddress'] ) ? (string) $user['emailAddress'] : '',
+						'photo' => isset( $user['photoLink'] ) ? (string) $user['photoLink'] : '',
+					);
+				}
+			}
+
+			wp_send_json_success( $data );
+		}
+
+		/**
+		 * AJAX: Disconnect from Google (revoke + clear tokens).
+		 */
+		public function ajax_disconnect() {
+			check_ajax_referer( 'drivdoli_admin_nonce', 'nonce' );
+
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( esc_html__( 'Insufficient permissions', 'drive-downloads-lite' ) );
+			}
+
+			$token = $this->get_access_token();
+			if ( ! is_wp_error( $token ) ) {
+				$token = (string) $token;
+				if ( '' !== $token ) {
+					$this->revoke_token( $token );
+				}
+			}
+
+			$this->clear_tokens();
+
+			wp_send_json_success(
+				array(
+					'connected' => false,
+				)
+			);
+		}
+
+		/**
+		 * AJAX: Config for Google Drive Picker in product editor.
+		 */
+		public function ajax_get_picker_config() {
+			check_ajax_referer( 'drivdoli_picker_nonce', 'nonce' );
+
+			if ( ! current_user_can( 'edit_products' ) ) {
+				wp_send_json_error( esc_html__( 'Insufficient permissions', 'drive-downloads-lite' ) );
+			}
+
+			if ( ! $this->is_connected() ) {
+				wp_send_json_error(
+					esc_html__( 'No Google account is connected.', 'drive-downloads-lite' )
+				);
+			}
+
+			$now        = time();
+			$expires_at = (int) get_option( self::OPTION_PREFIX . 'oauth_expires_at', 0 );
+
+			// Si quedan menos de 2 minutos, intentamos refrescar el token.
+			if ( $expires_at - $now <= 120 ) {
+				$refreshed = $this->refresh_access_token();
+				if ( is_wp_error( $refreshed ) ) {
+					$msg = (string) $refreshed->get_error_message();
+					wp_send_json_error(
+						'' !== $msg ? $msg : esc_html__( 'Could not refresh access token.', 'drive-downloads-lite' )
+					);
+				}
+			}
+
+			$access_token = $this->get_access_token();
+			if ( is_wp_error( $access_token ) ) {
+				$msg = (string) $access_token->get_error_message();
+				wp_send_json_error(
+					'' !== $msg ? $msg : esc_html__( 'Could not obtain a valid access token.', 'drive-downloads-lite' )
+				);
+			}
+
+			$access_token = (string) $access_token;
+			if ( '' === $access_token ) {
+				wp_send_json_error(
+					esc_html__( 'Empty access token received from Google.', 'drive-downloads-lite' )
+				);
+			}
+
+			$api_key = $this->get_picker_api_key();
+			if ( '' === $api_key ) {
+				wp_send_json_error(
+					esc_html__( 'API key not configured', 'drive-downloads-lite' )
+				);
+			}
+
+			wp_send_json_success(
+				array(
+					'accessToken' => $access_token,
+					'apiKey'      => $api_key,
+				)
+			);
+		}
+	}
+}
