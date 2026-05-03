@@ -93,51 +93,52 @@ jQuery(function ($) {
           .addClass('connected')
           .text(t('badge_connected', 'Connected'));
 
-        // User info
-        let userHtml = '';
+        // User info: build DOM nodes instead of injecting HTML from API data.
+        $u.empty();
+
         if (hasPhoto) {
-          userHtml +=
-            '<img class="wcgdf-user-photo" src="' +
-            String(user.photo) +
-            '" alt="' +
-            (user.name ? String(user.name) : '') +
-            '">';
+          const photoUrl = String(user.photo || '');
+          if (/^https:\/\//i.test(photoUrl)) {
+            $('<img>', {
+              class: 'wcgdf-user-photo',
+              src: photoUrl,
+              alt: user.name ? String(user.name) : ''
+            }).appendTo($u);
+          }
         }
-        userHtml += '<div class="wcgdf-user-details">';
-        userHtml += '<h3>' + (user.name ? String(user.name) : '') + '</h3>';
-        userHtml += '<p>' + (user.email ? String(user.email) : '') + '</p>';
-        userHtml += '</div>';
-        $u.html(userHtml);
+
+        const $details = $('<div>', { class: 'wcgdf-user-details' });
+        $('<h3>').text(user.name ? String(user.name) : '').appendTo($details);
+        $('<p>').text(user.email ? String(user.email) : '').appendTo($details);
+        $details.appendTo($u);
 
         // Token info
         const hasRefresh = !!data.has_refresh_token;
         const tokenText = data.token_expires || '';
 
-        let tokenHtml = '<p><strong>' +
-          t('label_refresh_token', 'Refresh token: ') +
-          '</strong>' +
-          (hasRefresh ? t('yes_label', 'Yes') : t('no_label', 'No')) +
-          '</p>';
+        $t.empty();
 
-        tokenHtml += '<p><strong>' +
-          t('label_access_token', 'Access token: ') +
-          '</strong>' +
-          tokenText +
-          '</p>';
+        $('<p>')
+          .append($('<strong>').text(t('label_refresh_token', 'Refresh token: ')))
+          .append(document.createTextNode(hasRefresh ? t('yes_label', 'Yes') : t('no_label', 'No')))
+          .appendTo($t);
 
-        $t.html(tokenHtml);
+        $('<p>')
+          .append($('<strong>').text(t('label_access_token', 'Access token: ')))
+          .append(document.createTextNode(String(tokenText)))
+          .appendTo($t);
       } else {
         $b
           .removeClass('connected')
           .addClass('disconnected')
           .text(t('badge_disconnected', 'Not connected'));
 
-        $u.html(
-          '<p>' + t('user_no_account', 'No Google account is connected.') + '</p>'
+        $u.empty().append(
+          $('<p>').text(t('user_no_account', 'No Google account is connected.'))
         );
 
-        $t.html(
-          '<p>' + t('token_none', 'No tokens available.') + '</p>'
+        $t.empty().append(
+          $('<p>').text(t('token_none', 'No tokens available.'))
         );
       }
     },

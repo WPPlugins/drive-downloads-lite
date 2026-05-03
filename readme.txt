@@ -5,7 +5,7 @@ Tags: google drive woocommerce, google drive downloads, cloud download links, ex
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -170,6 +170,12 @@ Please review Google’s own terms and privacy information here:
 
 == Changelog ==
 
+= 2.0.2 =
+* Hardened the admin connection card rendering so Google profile data is inserted safely.
+* Kept the Google picker button disabled while the picker window is open to avoid duplicate picker windows.
+* Reduced the OAuth scope to Drive read-only for the Lite workflow.
+* Corrected the connection card CSS class while keeping backward compatibility with the previous typo.
+
 = 2.0.1 =
 * Improved marketing-oriented description for the plugin page on WordPress.org.
 * Simplified and clarified the “External services” section to focus on how the plugin connects to your own Google app and links to official documentation.
@@ -183,6 +189,9 @@ Please review Google’s own terms and privacy information here:
 * Pro upgrade banner on the settings page.
 
 == Upgrade Notice ==
+
+= 2.0.2 =
+Security and UI hardening update for the admin connection card and Google Drive picker.
 
 = 2.0.1 =
 Readme and documentation improvements for clearer onboarding and external services explanation.

@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite
  * Plugin URI:  https://drivedownloadspro.com/plugins/drive-downloads-pro/
  * Description: Select public files or folders from Google Drive as WooCommerce downloads using the official Google Drive selector. Lite version, without advanced permissions or per-order control.
- * Version:     2.0.1
+ * Version:     2.0.2
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -32,7 +32,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.0.1';
+		const VERSION           = '2.0.2';
 		const OPTION_PREFIX     = 'drivdoli_';
 		const ENCRYPTION_METHOD = 'aes-256-gcm';
 
@@ -405,7 +405,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 					?>
 					<div class="wcgdf-badge <?php echo esc_attr( $badge_class ); ?>"><?php echo esc_html( $badge_label ); ?></div>
 
-					<div class="wcgdf-user-conecion">
+					<div class="wcgdf-user-connection wcgdf-user-conecion">
 						<div class="wcgdf-user-info">
 							<p><?php echo $connected ? esc_html__( 'A Google account is connected.', 'drive-downloads-lite' ) : esc_html__( 'No Google account is connected.', 'drive-downloads-lite' ); ?></p>
 						</div>

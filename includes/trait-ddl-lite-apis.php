@@ -183,7 +183,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 		 * @return string
 		 */
 		protected function get_oauth_scope() {
-			return 'https://www.googleapis.com/auth/drive';
+			return 'https://www.googleapis.com/auth/drive.readonly';
 		}
 
 		/**

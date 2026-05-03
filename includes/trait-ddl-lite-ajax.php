@@ -48,9 +48,9 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 				$user = $this->get_drive_user_info();
 				if ( ! is_wp_error( $user ) && is_array( $user ) && ! empty( $user ) ) {
 					$data['user'] = array(
-						'name'  => isset( $user['displayName'] ) ? (string) $user['displayName'] : '',
-						'email' => isset( $user['emailAddress'] ) ? (string) $user['emailAddress'] : '',
-						'photo' => isset( $user['photoLink'] ) ? (string) $user['photoLink'] : '',
+						'name'  => isset( $user['displayName'] ) ? sanitize_text_field( (string) $user['displayName'] ) : '',
+						'email' => isset( $user['emailAddress'] ) ? sanitize_email( (string) $user['emailAddress'] ) : '',
+						'photo' => isset( $user['photoLink'] ) ? esc_url_raw( (string) $user['photoLink'] ) : '',
 					);
 				}
 			}

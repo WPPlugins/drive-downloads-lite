@@ -372,6 +372,12 @@ jQuery(function ($) {
 
     $btn.prop('disabled', true).text(t('btn_loading', 'Loading...'));
 
+    let pickerWasShown = false;
+    const restoreButton = () => {
+      pickerOpen = false;
+      $btn.prop('disabled', false).text(original);
+    };
+
     const $scope = $btn.closest(
       '.woocommerce_variations, .woocommerce_variable_attributes, .woocommerce_options_panel, .inside, .wrap, body'
     );
@@ -435,11 +441,15 @@ jQuery(function ($) {
         .setCallback(function (data) {
           const action = data[google.picker.Response.ACTION];
           if (action !== google.picker.Action.PICKED) {
+            restoreButton();
             return;
           }
 
           const docs = data[google.picker.Response.DOCUMENTS] || [];
-          if (!docs.length) return;
+          if (!docs.length) {
+            restoreButton();
+            return;
+          }
 
           const doc = docs[0];
           const url = isFolderDoc(doc) ? buildFolderUrl(doc) : buildFileUrl(doc);
@@ -450,10 +460,12 @@ jQuery(function ($) {
             $row.length ? $row : $scope,
             ddll_picker.default_download_name
           );
+          restoreButton();
         })
         .build();
 
       picker.setVisible(true);
+      pickerWasShown = true;
     } catch (err) {
       alert(
         t('error_picker', 'Google Drive selection window is not available') +
@@ -461,8 +473,9 @@ jQuery(function ($) {
           String(err || '')
       );
     } finally {
-      pickerOpen = false;
-      $btn.prop('disabled', false).text(original);
+      if (!pickerWasShown) {
+        restoreButton();
+      }
     }
   });
 });
