@@ -103,5 +103,47 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 				$product->delete_meta_data( '_drivdoli_download_name' );
 			}
 		}
+
+		/**
+		 * Force redirect mode for Google Drive URLs so WooCommerce does not try to
+		 * proxy remote Drive files through the server.
+		 *
+		 * @param string $method Current WooCommerce download method.
+		 * @param int    $product_id Product ID.
+		 * @param string $file_path Download URL/path.
+		 * @return string
+		 */
+		public function force_redirect_for_drive_downloads( $method, $product_id = 0, $file_path = '' ) {
+			unset( $product_id );
+
+			$file_path = is_string( $file_path ) ? trim( $file_path ) : '';
+			if ( '' === $file_path ) {
+				return $method;
+			}
+
+			return $this->is_google_drive_download_url( $file_path ) ? 'redirect' : $method;
+		}
+
+		/**
+		 * Check whether a URL points to Google Drive/Docs hosted content.
+		 *
+		 * @param string $url URL to check.
+		 * @return bool
+		 */
+		protected function is_google_drive_download_url( $url ) {
+			$host = wp_parse_url( (string) $url, PHP_URL_HOST );
+			$host = is_string( $host ) ? strtolower( $host ) : '';
+			$host = preg_replace( '/^www\./', '', $host );
+
+			if ( '' === $host ) {
+				return false;
+			}
+
+			if ( in_array( $host, array( 'drive.google.com', 'docs.google.com' ), true ) ) {
+				return true;
+			}
+
+			return (bool) preg_match( '/(^|\.)googleusercontent\.com$/', $host );
+		}
+		}
 	}
-}

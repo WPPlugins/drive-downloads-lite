@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite
  * Plugin URI:  https://drivedownloadspro.com/plugins/drive-downloads-pro/
  * Description: Select public files or folders from Google Drive as WooCommerce downloads using the official Google Drive selector. Lite version, without advanced permissions or per-order control.
- * Version:     2.0.2
+ * Version:     2.0.3
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -32,7 +32,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.0.2';
+		const VERSION           = '2.0.3';
 		const OPTION_PREFIX     = 'drivdoli_';
 		const ENCRYPTION_METHOD = 'aes-256-gcm';
 
@@ -114,6 +114,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		 * Register hooks.
 		 */
 		protected function init_hooks() {
+			add_action( 'init', array( $this, 'load_textdomain' ) );
 			add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
 			add_action( 'admin_init', array( $this, 'register_settings' ) );
 			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
@@ -128,9 +129,21 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				add_filter( 'woocommerce_product_data_tabs', array( $this, 'add_product_data_tab' ), 20 );
 				add_action( 'woocommerce_product_data_panels', array( $this, 'render_product_picker_panel' ) );
 				add_action( 'woocommerce_admin_process_product_object', array( $this, 'save_product_picker_options' ) );
+				add_filter( 'woocommerce_file_download_method', array( $this, 'force_redirect_for_drive_downloads' ), 10, 3 );
 			} else {
 				add_action( 'admin_notices', array( $this, 'woocommerce_missing_notice' ) );
 			}
+		}
+
+		/**
+		 * Load plugin translations bundled with the plugin.
+		 */
+		public function load_textdomain() {
+			load_plugin_textdomain(
+				'drive-downloads-lite',
+				false,
+				dirname( plugin_basename( DRIVDOLI_PLUGIN_FILE ) ) . '/languages'
+			);
 		}
 
 		/**

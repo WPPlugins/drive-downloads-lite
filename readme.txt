@@ -5,7 +5,7 @@ Tags: google drive woocommerce, google drive downloads, cloud download links, ex
 Requires at least: 5.8
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.0.2
+Stable tag: 2.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -170,6 +170,10 @@ Please review Google’s own terms and privacy information here:
 
 == Changelog ==
 
+= 2.0.3 =
+* Forced WooCommerce to redirect Google Drive/Docs URLs instead of trying to proxy remote Drive files through the server.
+* Loaded bundled plugin translations from the languages folder.
+
 = 2.0.2 =
 * Hardened the admin connection card rendering so Google profile data is inserted safely.
 * Kept the Google picker button disabled while the picker window is open to avoid duplicate picker windows.
@@ -189,6 +193,9 @@ Please review Google’s own terms and privacy information here:
 * Pro upgrade banner on the settings page.
 
 == Upgrade Notice ==
+
+= 2.0.3 =
+Compatibility update for WooCommerce downloadable products using Google Drive URLs.
 
 = 2.0.2 =
 Security and UI hardening update for the admin connection card and Google Drive picker.
