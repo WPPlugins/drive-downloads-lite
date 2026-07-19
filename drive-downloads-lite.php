@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Drive Downloads Lite
  * Plugin URI:  https://drivedownloadspro.com/
- * Description: Select public files or folders from Google Drive as WooCommerce downloads using the official Google Drive selector. Lite version, without advanced permissions or per-order control.
- * Version:     2.1.0
+ * Description: Select public files and folders from Google Drive as WooCommerce downloads using the official Google Drive picker. The Lite version does not include advanced permissions or per-order access control.
+ * Version:     2.1.2
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -37,7 +37,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.1.0';
+		const VERSION           = '2.1.2';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const OPTION_PREFIX     = 'drivdoli_';
 		const ENCRYPTION_METHOD = 'aes-256-gcm';
@@ -333,21 +333,15 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 							'badge_disconnected'  => esc_html__( 'Not connected', 'drive-downloads-lite' ),
 							'user_no_account'     => esc_html__( 'No Google account is connected.', 'drive-downloads-lite' ),
 							'token_none'          => esc_html__( 'No tokens available.', 'drive-downloads-lite' ),
-							'label_refresh_token' => esc_html__( 'Refresh token: ', 'drive-downloads-lite' ),
-							'label_access_token'  => esc_html__( 'Access token: ', 'drive-downloads-lite' ),
+							'label_refresh_token' => esc_html__( 'Refresh token:', 'drive-downloads-lite' ),
+							'label_access_token'  => esc_html__( 'Access token:', 'drive-downloads-lite' ),
 							'yes_label'           => esc_html__( 'Yes', 'drive-downloads-lite' ),
 							'no_label'            => esc_html__( 'No', 'drive-downloads-lite' ),
-							'btn_connected'       => esc_html__( 'Account connected', 'drive-downloads-lite' ),
-							'btn_connect'         => esc_html__( 'Connect with Google', 'drive-downloads-lite' ),
 							'confirm_disconnect'  => esc_html__( 'Disconnect Google Drive account?', 'drive-downloads-lite' ),
 							'processing'          => esc_html__( 'Working...', 'drive-downloads-lite' ),
 							'alert_disconnected'  => esc_html__( 'Account disconnected.', 'drive-downloads-lite' ),
 							'error_disconnect'    => esc_html__( 'Error while disconnecting.', 'drive-downloads-lite' ),
 							'error_connection'    => esc_html__( 'Connection error.', 'drive-downloads-lite' ),
-							'test_success_prefix' => esc_html__( 'Connection successful: ', 'drive-downloads-lite' ),
-							'error_test'          => esc_html__( 'Connection error with Google Drive.', 'drive-downloads-lite' ),
-							'notice_close'        => esc_html__( 'Close', 'drive-downloads-lite' ),
-							'error_unknown'       => esc_html__( 'Unknown error.', 'drive-downloads-lite' ),
 						),
 					)
 				);
@@ -400,14 +394,16 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 							'btn_loading'        => esc_html__( 'Loading...', 'drive-downloads-lite' ),
 							'placeholder_name'   => esc_html__( 'File name', 'drive-downloads-lite' ),
 							'placeholder_url'    => esc_html__( 'File URL', 'drive-downloads-lite' ),
+							'choose_file'        => esc_html__( 'Choose file', 'drive-downloads-lite' ),
+							'insert_url'         => esc_html__( 'Insert URL', 'drive-downloads-lite' ),
+							'remove'             => esc_html__( 'Remove', 'drive-downloads-lite' ),
 							'error_config'       => esc_html__( 'Configuration error', 'drive-downloads-lite' ),
 							'error_connection'   => esc_html__( 'Connection error.', 'drive-downloads-lite' ),
-							'error_gapi_load'    => esc_html__( 'Could not load Google API', 'drive-downloads-lite' ),
-							'error_picker'       => esc_html__( 'Google Drive selection window is not available', 'drive-downloads-lite' ),
+							'error_gapi_load'    => esc_html__( 'Could not load the Google API.', 'drive-downloads-lite' ),
+							'error_picker'       => esc_html__( 'The Google Drive selection window is not available.', 'drive-downloads-lite' ),
 							'alert_url_copied'   => esc_html__( 'URL copied. Paste it into "File URL".', 'drive-downloads-lite' ),
 							'prompt_copy_url'    => esc_html__( 'Copy this URL:', 'drive-downloads-lite' ),
 							'picker_title'       => esc_html__( 'Select from Google Drive', 'drive-downloads-lite' ),
-							'alert_downloadable' => esc_html__( 'The product must be marked as "Downloadable" to add files.', 'drive-downloads-lite' ),
 						),
 					)
 				);
@@ -511,7 +507,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				</div>
 
 				<div class="wcgdf-card">
-					<h2><?php esc_html_e( 'Google Drive connection & API credentials', 'drive-downloads-lite' ); ?></h2>
+					<h2><?php esc_html_e( 'Google Drive connection and API credentials', 'drive-downloads-lite' ); ?></h2>
 
 					<form method="post" action="">
 						<?php wp_nonce_field( 'drivdoli_save_settings' ); ?>
@@ -546,7 +542,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 						<div class="wcgdf-form-row">
 							<label for="drivdoli_default_download_name"><?php esc_html_e( 'Default download name', 'drive-downloads-lite' ); ?></label>
 							<input type="text" id="drivdoli_default_download_name" name="drivdoli_default_download_name" value="<?php echo esc_attr( $default_name ); ?>" />
-							<small><?php esc_html_e( 'This name will be used when inserting new Google Drive downloads in products.', 'drive-downloads-lite' ); ?></small>
+							<small><?php esc_html_e( 'This name will be used for new Google Drive downloads added to products.', 'drive-downloads-lite' ); ?></small>
 						</div>
 
 						<button type="submit" name="drivdoli_save_settings" class="wcgdf-submit-btn">
@@ -556,7 +552,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				</div>
 
 				<div class="wcgdf-card">
-					<h2><?php esc_html_e( 'Documentation & setup guide', 'drive-downloads-lite' ); ?></h2>
+					<h2><?php esc_html_e( 'Documentation and setup guide', 'drive-downloads-lite' ); ?></h2>
 					<p>
 						<?php esc_html_e( 'Follow the official step-by-step guide to create your Google Cloud project, OAuth credentials and API key.', 'drive-downloads-lite' ); ?>
 					</p>

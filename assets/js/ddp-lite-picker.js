@@ -28,7 +28,7 @@ jQuery(function ($) {
           } else if (Date.now() - start > 15000) {
             clearInterval(tId);
             pickerLoading = false;
-            reject(t('error_gapi_load', 'Could not load Google API'));
+            reject(t('error_gapi_load', 'Could not load the Google API.'));
           }
         }, 50);
       });
@@ -49,12 +49,12 @@ jQuery(function ($) {
           });
         } else {
           pickerLoading = false;
-          reject(t('error_gapi_load', 'Could not load Google API'));
+          reject(t('error_gapi_load', 'Could not load the Google API.'));
         }
       };
       s.onerror = () => {
         pickerLoading = false;
-        reject(t('error_gapi_load', 'Could not load Google API'));
+        reject(t('error_gapi_load', 'Could not load the Google API.'));
       };
       document.head.appendChild(s);
     });
@@ -179,9 +179,9 @@ jQuery(function ($) {
         const escUrl = esc(url);
         const phName = esc(t('placeholder_name', 'File name'));
         const phUrl = esc(t('placeholder_url', 'File URL'));
-        const choose = esc('Choose file');
-        const update = esc('Insert URL');
-        const delTxt = esc('Remove');
+        const choose = esc(t('choose_file', 'Choose file'));
+        const update = esc(t('insert_url', 'Insert URL'));
+        const delTxt = esc(t('remove', 'Remove'));
 
         $tbody.append(
           '<tr>' +
@@ -398,7 +398,7 @@ jQuery(function ($) {
       }
 
       if (!window.google || !google.picker) {
-        throw t('error_picker', 'Google Drive selection window is not available');
+        throw t('error_picker', 'The Google Drive selection window is not available.');
       }
 
       if (
@@ -469,7 +469,7 @@ jQuery(function ($) {
       pickerWasShown = true;
     } catch (err) {
       alert(
-        t('error_picker', 'Google Drive selection window is not available') +
+        t('error_picker', 'The Google Drive selection window is not available.') +
           ': ' +
           String(err || '')
       );

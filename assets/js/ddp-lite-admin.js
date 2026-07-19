@@ -119,13 +119,13 @@ jQuery(function ($) {
         $t.empty();
 
         $('<p>')
-          .append($('<strong>').text(t('label_refresh_token', 'Refresh token: ')))
-          .append(document.createTextNode(hasRefresh ? t('yes_label', 'Yes') : t('no_label', 'No')))
+          .append($('<strong>').text(t('label_refresh_token', 'Refresh token:')))
+          .append(document.createTextNode(' ' + (hasRefresh ? t('yes_label', 'Yes') : t('no_label', 'No'))))
           .appendTo($t);
 
         $('<p>')
-          .append($('<strong>').text(t('label_access_token', 'Access token: ')))
-          .append(document.createTextNode(String(tokenText)))
+          .append($('<strong>').text(t('label_access_token', 'Access token:')))
+          .append(document.createTextNode(' ' + String(tokenText)))
           .appendTo($t);
       } else {
         $b

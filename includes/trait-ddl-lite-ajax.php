@@ -14,7 +14,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 			check_ajax_referer( 'drivdoli_admin_nonce', 'nonce' );
 
 			if ( ! current_user_can( 'manage_options' ) ) {
-				wp_send_json_error( esc_html__( 'Insufficient permissions', 'drive-downloads-lite' ) );
+				wp_send_json_error( esc_html__( 'You do not have sufficient permissions.', 'drive-downloads-lite' ) );
 			}
 
 			$now         = time();
@@ -25,7 +25,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 			$data = array(
 				'connected'         => $connected,
 				'has_refresh_token' => $has_refresh,
-				'token_expires'     => esc_html__( 'No token', 'drive-downloads-lite' ),
+				'token_expires'     => esc_html__( 'No active token', 'drive-downloads-lite' ),
 				'user'              => array(
 					'name'  => '',
 					'email' => '',
@@ -37,11 +37,18 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 				$minutes = max( 1, (int) round( ( $expires_at - $now ) / 60 ) );
 				$data['token_expires'] = sprintf(
 					/* translators: %d: number of minutes until the token expires. */
-					esc_html__( 'Expires in %d minutes', 'drive-downloads-lite' ),
+					esc_html(
+						_n(
+							'Expires in %d minute',
+							'Expires in %d minutes',
+							$minutes,
+							'drive-downloads-lite'
+						)
+					),
 					$minutes
 				);
 			} elseif ( $connected ) {
-				$data['token_expires'] = esc_html__( 'Expired (will refresh automatically)', 'drive-downloads-lite' );
+				$data['token_expires'] = esc_html__( 'Expired (it will refresh automatically)', 'drive-downloads-lite' );
 			}
 
 			if ( $connected ) {
@@ -71,7 +78,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 			check_ajax_referer( 'drivdoli_admin_nonce', 'nonce' );
 
 			if ( ! current_user_can( 'manage_options' ) ) {
-				wp_send_json_error( esc_html__( 'Insufficient permissions', 'drive-downloads-lite' ) );
+				wp_send_json_error( esc_html__( 'You do not have sufficient permissions.', 'drive-downloads-lite' ) );
 			}
 
 			$token = $this->get_refresh_token();
@@ -102,7 +109,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 			$post_id = isset( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : 0;
 
 			if ( ! current_user_can( 'edit_products' ) || ! $post_id || 'product' !== get_post_type( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
-				wp_send_json_error( esc_html__( 'Insufficient permissions', 'drive-downloads-lite' ) );
+				wp_send_json_error( esc_html__( 'You do not have sufficient permissions.', 'drive-downloads-lite' ) );
 			}
 
 			if ( ! $this->is_google_picker_ready() ) {
@@ -120,7 +127,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 				if ( is_wp_error( $refreshed ) ) {
 					$msg = (string) $refreshed->get_error_message();
 					wp_send_json_error(
-						'' !== $msg ? $msg : esc_html__( 'Could not refresh access token.', 'drive-downloads-lite' )
+						'' !== $msg ? $msg : esc_html__( 'Could not refresh the access token.', 'drive-downloads-lite' )
 					);
 				}
 			}
@@ -143,7 +150,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 			$api_key = $this->get_picker_api_key();
 			if ( '' === $api_key ) {
 				wp_send_json_error(
-					esc_html__( 'API key not configured', 'drive-downloads-lite' )
+					esc_html__( 'The API key is not configured.', 'drive-downloads-lite' )
 				);
 			}
 

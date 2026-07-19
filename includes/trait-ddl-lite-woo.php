@@ -52,14 +52,14 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 					'id'          => '_drivdoli_download_name',
 					'label'       => esc_html__( 'Default download name', 'drive-downloads-lite' ),
 					'desc_tip'    => true,
-					'description' => esc_html__( 'This name will be used when adding Google Drive downloads to this product.', 'drive-downloads-lite' ),
+					'description' => esc_html__( 'This name will be used for new Google Drive downloads added to this product.', 'drive-downloads-lite' ),
 					'value'       => $product_default,
 				)
 			);
 
 			echo '<p class="form-field">';
 			if ( $this->is_google_picker_ready() ) {
-				echo '<em>' . esc_html__( 'Use the "Choose from Google Drive" button in the product downloads table to insert public links from Drive.', 'drive-downloads-lite' ) . '</em>';
+				echo '<em>' . esc_html__( 'Use the "Choose from Google Drive" button in the product downloads table to add public Google Drive links.', 'drive-downloads-lite' ) . '</em>';
 			} else {
 				$settings_url = admin_url( 'admin.php?page=drive-downloads-lite' );
 				echo '<em>' . esc_html__( 'Connect and verify Google Drive in Drive Lite settings before the selector button is shown.', 'drive-downloads-lite' ) . '</em> ';

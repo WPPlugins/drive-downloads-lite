@@ -318,7 +318,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 			if ( '' === $client_id || '' === $client_secret ) {
 				return new WP_Error(
 					'missing_credentials',
-					esc_html__( 'Client ID or Client Secret is not configured. Please add them in the settings page.', 'drive-downloads-lite' )
+					esc_html__( 'The Client ID or Client Secret is not configured. Add the missing credentials on the settings page.', 'drive-downloads-lite' )
 				);
 			}
 
@@ -453,7 +453,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 			if ( '' === $refresh ) {
 				return new WP_Error(
 					'no_refresh_token',
-					esc_html__( 'There is no refresh token stored. Please connect your Google Drive account again.', 'drive-downloads-lite' )
+					esc_html__( 'No refresh token is stored. Please reconnect your Google Drive account.', 'drive-downloads-lite' )
 				);
 			}
 
@@ -467,7 +467,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 			if ( '' === $client_id || '' === $client_secret ) {
 				return new WP_Error(
 					'missing_credentials',
-					esc_html__( 'Client ID or Client Secret is not configured. Please add them in the settings page.', 'drive-downloads-lite' )
+					esc_html__( 'The Client ID or Client Secret is not configured. Add the missing credentials on the settings page.', 'drive-downloads-lite' )
 				);
 			}
 
@@ -504,7 +504,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 			if ( ! is_array( $body ) ) {
 				return new WP_Error(
 					'refresh_error',
-					esc_html__( 'Google did not return a valid response when refreshing the access.', 'drive-downloads-lite' )
+					esc_html__( 'Google did not return a valid response while refreshing the access token.', 'drive-downloads-lite' )
 				);
 			}
 
@@ -513,7 +513,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 					$this->clear_tokens();
 					return new WP_Error(
 						'invalid_grant',
-						esc_html__( 'The saved Google access is no longer valid. Please connect your Google Drive account again.', 'drive-downloads-lite' )
+						esc_html__( 'The saved Google authorization is no longer valid. Please reconnect your Google Drive account.', 'drive-downloads-lite' )
 					);
 				}
 				$msg = isset( $body['error_description'] ) ? $body['error_description'] : $body['error'];
