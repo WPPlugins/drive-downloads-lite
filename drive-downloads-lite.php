@@ -3,11 +3,16 @@
  * Plugin Name: Drive Downloads Lite
  * Plugin URI:  https://drivedownloadspro.com/plugins/drive-downloads-pro/
  * Description: Select public files or folders from Google Drive as WooCommerce downloads using the official Google Drive selector. Lite version, without advanced permissions or per-order control.
- * Version:     2.0.3
+ * Version:     2.0.4
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
  * Domain Path: /languages
+ * Requires at least: 5.8
+ * Requires PHP: 7.4
+ * Requires Plugins: woocommerce
+ * WC requires at least: 7.0
+ * WC tested up to: 10.9
  * License:     GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
@@ -32,7 +37,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.0.3';
+		const VERSION           = '2.0.4';
 		const OPTION_PREFIX     = 'drivdoli_';
 		const ENCRYPTION_METHOD = 'aes-256-gcm';
 
@@ -83,28 +88,46 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		}
 
 		/**
+		 * Generate a cryptographically strong 32-byte key.
+		 *
+		 * @return string
+		 */
+		protected function generate_encryption_key() {
+			try {
+				return random_bytes( 32 );
+			} catch ( Throwable $e ) {
+				// Continue with a compatible fallback.
+			}
+
+			if ( function_exists( 'openssl_random_pseudo_bytes' ) ) {
+				$strong = false;
+				$bytes  = openssl_random_pseudo_bytes( 32, $strong );
+				if ( false !== $bytes && 32 === strlen( $bytes ) && $strong ) {
+					return $bytes;
+				}
+			}
+
+			return hash(
+				'sha256',
+				wp_salt( 'auth' ) . '|' . microtime( true ) . '|' . wp_rand(),
+				true
+			);
+		}
+
+		/**
 		 * Initialize encryption key.
 		 */
 		protected function init_encryption_key() {
 			$key = get_option( self::OPTION_PREFIX . 'encryption_key' );
-			if ( ! $key ) {
-				try {
-					$key = bin2hex( random_bytes( 32 ) );
-				} catch ( Exception $e ) {
-					$key = bin2hex( openssl_random_pseudo_bytes( 32 ) );
-				}
-				update_option( self::OPTION_PREFIX . 'encryption_key', $key, false );
+			$bin = false;
+
+			if ( is_string( $key ) && 64 === strlen( $key ) && 1 === preg_match( '/^[a-f0-9]{64}$/iD', $key ) ) {
+				$bin = hex2bin( $key );
 			}
 
-			$bin = @hex2bin( $key );
 			if ( false === $bin || 32 !== strlen( $bin ) ) {
-				try {
-					$key = bin2hex( random_bytes( 32 ) );
-				} catch ( Exception $e ) {
-					$key = bin2hex( openssl_random_pseudo_bytes( 32 ) );
-				}
-				update_option( self::OPTION_PREFIX . 'encryption_key', $key, false );
-				$bin = hex2bin( $key );
+				$bin = $this->generate_encryption_key();
+				update_option( self::OPTION_PREFIX . 'encryption_key', bin2hex( $bin ), false );
 			}
 
 			$this->encryption_key = $bin;
@@ -166,8 +189,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		 * @return bool
 		 */
 		protected function is_connected() {
-			$refresh_enc = get_option( self::OPTION_PREFIX . 'oauth_refresh_token' );
-			return ! empty( $refresh_enc );
+			return '' !== $this->get_refresh_token();
 		}
 
 		/**
@@ -317,6 +339,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				);
 
 				$default_name  = get_option( self::OPTION_PREFIX . 'default_download_name', esc_html__( 'Download', 'drive-downloads-lite' ) );
+				$default_name  = is_string( $default_name ) && '' !== trim( $default_name ) ? $default_name : esc_html__( 'Download', 'drive-downloads-lite' );
 				$site_locale   = function_exists( 'get_user_locale' ) ? get_user_locale() : get_locale();
 				$picker_locale = 'en';
 				if ( is_string( $site_locale ) && '' !== $site_locale ) {
@@ -379,6 +402,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 			$api_key       = get_option( self::OPTION_PREFIX . 'api_key', '' );
 			$redirect_uri  = get_option( self::OPTION_PREFIX . 'redirect_uri', '' );
 			$default_name  = get_option( self::OPTION_PREFIX . 'default_download_name', esc_html__( 'Download', 'drive-downloads-lite' ) );
+			$default_name  = is_string( $default_name ) && '' !== trim( $default_name ) ? $default_name : esc_html__( 'Download', 'drive-downloads-lite' );
 			$auth_url      = $this->get_authorization_url();
 			$has_client_id = ( is_string( $client_id ) && '' !== trim( $client_id ) );
 
@@ -463,7 +487,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 
 						<div class="wcgdf-form-row">
 							<label for="drivdoli_gsec"><?php esc_html_e( 'Google Client Secret', 'drive-downloads-lite' ); ?></label>
-							<input type="password" id="drivdoli_gsec" name="drivdoli_gsec" value="" autocomplete="new-password" placeholder="<?php echo get_option( self::OPTION_PREFIX . 'gsec' ) ? '••••••••••••' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" />
+							<input type="password" id="drivdoli_gsec" name="drivdoli_gsec" value="" autocomplete="new-password" placeholder="<?php echo esc_attr( get_option( self::OPTION_PREFIX . 'gsec' ) ? '••••••••••••' : '' ); ?>" />
 							<small><?php esc_html_e( 'Leave empty to keep the current Client Secret.', 'drive-downloads-lite' ); ?></small>
 						</div>
 
@@ -530,14 +554,28 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 
 			check_admin_referer( 'drivdoli_save_settings' );
 
+			if ( ! current_user_can( 'manage_options' ) ) {
+				return false;
+			}
+
+			$oauth_settings_changed = false;
+
 			if ( isset( $_POST['drivdoli_client_id'] ) ) {
-				$client_id = sanitize_text_field( wp_unslash( $_POST['drivdoli_client_id'] ) );
+				$client_id     = sanitize_text_field( wp_unslash( $_POST['drivdoli_client_id'] ) );
+				$old_client_id = get_option( self::OPTION_PREFIX . 'client_id', '' );
+				$old_client_id = is_string( $old_client_id ) ? $old_client_id : '';
+
+				if ( $client_id !== $old_client_id ) {
+					$oauth_settings_changed = true;
+				}
+
 				update_option( self::OPTION_PREFIX . 'client_id', $client_id, false );
 			}
 
 			if ( ! empty( $_POST['drivdoli_gsec'] ) ) {
 				$gsec_raw = sanitize_text_field( wp_unslash( $_POST['drivdoli_gsec'] ) );
 				update_option( self::OPTION_PREFIX . 'gsec', $this->encrypt( $gsec_raw ), false );
+				$oauth_settings_changed = true;
 			}
 
 			if ( isset( $_POST['drivdoli_api_key'] ) ) {
@@ -548,6 +586,13 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 			if ( isset( $_POST['drivdoli_redirect_uri'] ) ) {
 				$redirect_uri_raw = sanitize_text_field( wp_unslash( $_POST['drivdoli_redirect_uri'] ) );
 				$redirect_uri     = '' !== $redirect_uri_raw ? esc_url_raw( $redirect_uri_raw ) : '';
+				$old_redirect_uri = get_option( self::OPTION_PREFIX . 'redirect_uri', '' );
+				$old_redirect_uri = is_string( $old_redirect_uri ) ? $old_redirect_uri : '';
+
+				if ( $redirect_uri !== $old_redirect_uri ) {
+					$oauth_settings_changed = true;
+				}
+
 				update_option( self::OPTION_PREFIX . 'redirect_uri', $redirect_uri, false );
 			}
 
@@ -559,10 +604,23 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				update_option( self::OPTION_PREFIX . 'default_download_name', $default, false );
 			}
 
+			if ( $oauth_settings_changed ) {
+				$this->clear_tokens();
+			}
+
 			return true;
 		}
 	}
 }
+
+add_action(
+	'before_woocommerce_init',
+	static function () {
+		if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', DRIVDOLI_PLUGIN_FILE, true );
+		}
+	}
+);
 
 add_action(
 	'plugins_loaded',

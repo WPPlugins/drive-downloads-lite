@@ -68,12 +68,14 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 				wp_send_json_error( esc_html__( 'Insufficient permissions', 'drive-downloads-lite' ) );
 			}
 
-			$token = $this->get_access_token();
-			if ( ! is_wp_error( $token ) ) {
-				$token = (string) $token;
-				if ( '' !== $token ) {
-					$this->revoke_token( $token );
-				}
+			$token = $this->get_refresh_token();
+			if ( '' === $token ) {
+				$access_token = $this->get_access_token();
+				$token        = is_wp_error( $access_token ) ? '' : (string) $access_token;
+			}
+
+			if ( '' !== $token ) {
+				$this->revoke_token( $token );
 			}
 
 			$this->clear_tokens();
@@ -91,7 +93,9 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 		public function ajax_get_picker_config() {
 			check_ajax_referer( 'drivdoli_picker_nonce', 'nonce' );
 
-			if ( ! current_user_can( 'edit_products' ) ) {
+			$post_id = isset( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : 0;
+
+			if ( ! current_user_can( 'edit_products' ) || ! $post_id || 'product' !== get_post_type( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
 				wp_send_json_error( esc_html__( 'Insufficient permissions', 'drive-downloads-lite' ) );
 			}
 

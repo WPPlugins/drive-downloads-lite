@@ -73,7 +73,8 @@ jQuery(function ($) {
         dataType: 'json',
         data: {
           action: 'drivdoli_get_picker_config',
-          nonce: ddll_picker.nonce
+          nonce: ddll_picker.nonce,
+          post_id: Number.parseInt(ddll_picker.post_id, 10) || 0
         },
         timeout: 15000
       })

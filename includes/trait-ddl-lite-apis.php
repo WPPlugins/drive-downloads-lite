@@ -20,55 +20,48 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 
 			$data = (string) $data;
 
-			// Prefer libsodium when available.
-			if ( function_exists( 'sodium_crypto_secretbox' ) && function_exists( 'random_bytes' ) && $this->encryption_key ) {
+			if ( function_exists( 'sodium_crypto_secretbox' ) && $this->encryption_key ) {
 				try {
 					$nonce = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
+					$key   = hash( 'sha256', (string) $this->encryption_key, true );
+					$key   = substr( $key, 0, SODIUM_CRYPTO_SECRETBOX_KEYBYTES );
+					$data  = sodium_crypto_secretbox( $data, $nonce, $key );
 
-					$key = hash( 'sha256', (string) $this->encryption_key, true );
-					$key = substr( $key, 0, SODIUM_CRYPTO_SECRETBOX_KEYBYTES );
-
-					$cipher = sodium_crypto_secretbox( $data, $nonce, $key );
-					return base64_encode( $nonce . $cipher );
+					return 'sodium:' . base64_encode( $nonce . $data );
 				} catch ( Throwable $e ) {
-					// Fallback handled below.
+					// Continue with OpenSSL.
 				}
 			}
 
-			// Fallback to OpenSSL AEAD.
 			if ( function_exists( 'openssl_encrypt' ) && $this->encryption_key ) {
 				$iv_length = openssl_cipher_iv_length( self::ENCRYPTION_METHOD );
-				if ( false === $iv_length || $iv_length <= 0 ) {
-					return base64_encode( $data );
+				if ( false !== $iv_length && $iv_length > 0 ) {
+					try {
+						$iv = random_bytes( $iv_length );
+					} catch ( Throwable $e ) {
+						$iv = '';
+					}
+
+					if ( '' !== $iv ) {
+						$tag    = '';
+						$cipher = openssl_encrypt(
+							$data,
+							self::ENCRYPTION_METHOD,
+							$this->encryption_key,
+							OPENSSL_RAW_DATA,
+							$iv,
+							$tag
+						);
+
+						if ( false !== $cipher && 16 === strlen( $tag ) ) {
+							return 'openssl:' . base64_encode( $iv . $tag . $cipher );
+						}
+					}
 				}
-
-				try {
-					$iv = random_bytes( $iv_length );
-				} catch ( Exception $e ) {
-					return base64_encode( $data );
-				}
-
-				$tag    = '';
-				$cipher = openssl_encrypt(
-					$data,
-					self::ENCRYPTION_METHOD,
-					$this->encryption_key,
-					0,
-					$iv,
-					$tag
-				);
-
-				if ( false === $cipher ) {
-					return base64_encode( $data );
-				}
-
-				$tag = (string) $tag;
-
-				return base64_encode( $iv . $tag . $cipher );
 			}
 
-			// Last resort: reversible but not encrypted.
-			return base64_encode( $data );
+			// Compatibility fallback for hosts without Sodium or OpenSSL.
+			return 'base64:' . base64_encode( $data );
 		}
 
 		/**
@@ -82,41 +75,58 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 				return '';
 			}
 
-			$raw = base64_decode( $encrypted_data, true );
+			$format  = 'legacy';
+			$payload = $encrypted_data;
+
+			foreach ( array( 'sodium', 'openssl', 'base64' ) as $known_format ) {
+				$prefix = $known_format . ':';
+				if ( 0 === strpos( $encrypted_data, $prefix ) ) {
+					$format  = $known_format;
+					$payload = substr( $encrypted_data, strlen( $prefix ) );
+					break;
+				}
+			}
+
+			$raw = base64_decode( $payload, true );
 			if ( false === $raw ) {
 				return '';
 			}
 
-			// Try libsodium first.
-			if ( function_exists( 'sodium_crypto_secretbox_open' ) && $this->encryption_key ) {
+			if ( 'base64' === $format ) {
+				return $raw;
+			}
+
+			if ( in_array( $format, array( 'sodium', 'legacy' ), true ) && function_exists( 'sodium_crypto_secretbox_open' ) && $this->encryption_key ) {
 				if ( strlen( $raw ) > SODIUM_CRYPTO_SECRETBOX_NONCEBYTES ) {
 					$nonce      = substr( $raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
 					$ciphertext = substr( $raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
+					$key        = hash( 'sha256', (string) $this->encryption_key, true );
+					$key        = substr( $key, 0, SODIUM_CRYPTO_SECRETBOX_KEYBYTES );
+					$plain      = sodium_crypto_secretbox_open( $ciphertext, $nonce, $key );
 
-					$key = hash( 'sha256', (string) $this->encryption_key, true );
-					$key = substr( $key, 0, SODIUM_CRYPTO_SECRETBOX_KEYBYTES );
-
-					$plain = sodium_crypto_secretbox_open( $ciphertext, $nonce, $key );
 					if ( false !== $plain ) {
 						return $plain;
 					}
 				}
+
+				if ( 'sodium' === $format ) {
+					return '';
+				}
 			}
 
-			// Fallback to OpenSSL AEAD.
-			if ( function_exists( 'openssl_decrypt' ) && $this->encryption_key ) {
-				$iv_len = openssl_cipher_iv_length( self::ENCRYPTION_METHOD );
+			if ( in_array( $format, array( 'openssl', 'legacy' ), true ) && function_exists( 'openssl_decrypt' ) && $this->encryption_key ) {
+				$iv_length = openssl_cipher_iv_length( self::ENCRYPTION_METHOD );
 
-				if ( false !== $iv_len && $iv_len > 0 && strlen( $raw ) > $iv_len + 16 ) {
-					$iv         = substr( $raw, 0, $iv_len );
-					$tag        = substr( $raw, $iv_len, 16 );
-					$ciphertext = substr( $raw, $iv_len + 16 );
-
-					$plain = openssl_decrypt(
+				if ( false !== $iv_length && $iv_length > 0 && strlen( $raw ) > $iv_length + 16 ) {
+					$iv         = substr( $raw, 0, $iv_length );
+					$tag        = substr( $raw, $iv_length, 16 );
+					$ciphertext = substr( $raw, $iv_length + 16 );
+					$options    = 'legacy' === $format ? 0 : OPENSSL_RAW_DATA;
+					$plain      = openssl_decrypt(
 						$ciphertext,
 						self::ENCRYPTION_METHOD,
 						$this->encryption_key,
-						0,
+						$options,
 						$iv,
 						$tag
 					);
@@ -125,11 +135,22 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 						return $plain;
 					}
 				}
+
+				if ( 'openssl' === $format ) {
+					return '';
+				}
 			}
 
-			// If nothing works, best effort base64 decode again.
-			$fallback = base64_decode( $encrypted_data, true );
-			return false !== $fallback ? $fallback : '';
+			// Support legacy plain base64 values, including UTF-8, but never return binary ciphertext.
+			if (
+				'legacy' === $format
+				&& 1 === preg_match( '//u', $raw )
+				&& 0 === preg_match( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $raw )
+			) {
+				return $raw;
+			}
+
+			return '';
 		}
 
 		/**
@@ -386,6 +407,19 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 		}
 
 		/**
+		 * Get the stored refresh token.
+		 *
+		 * @return string
+		 */
+		protected function get_refresh_token() {
+			$encrypted = get_option( self::OPTION_PREFIX . 'oauth_refresh_token' );
+			$encrypted = is_string( $encrypted ) ? $encrypted : '';
+			$refresh   = $this->decrypt( $encrypted );
+
+			return is_string( $refresh ) ? trim( $refresh ) : '';
+		}
+
+		/**
 		 * Get a valid access token (refreshing if needed).
 		 *
 		 * @return string|\WP_Error
@@ -396,7 +430,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 
 			$exp = (int) get_option( self::OPTION_PREFIX . 'oauth_expires_at', 0 );
 
-			if ( $exp > time() && '' !== $enc ) {
+			if ( $exp > time() + 60 && '' !== $enc ) {
 				$plain = $this->decrypt( $enc );
 				if ( is_string( $plain ) && '' !== $plain ) {
 					return $plain;
@@ -412,18 +446,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 		 * @return string|\WP_Error
 		 */
 		protected function refresh_access_token() {
-			$enc_refresh = get_option( self::OPTION_PREFIX . 'oauth_refresh_token' );
-			$enc_refresh = is_string( $enc_refresh ) ? $enc_refresh : '';
-
-			if ( '' === $enc_refresh ) {
-				return new WP_Error(
-					'no_refresh_token',
-					esc_html__( 'There is no refresh token stored. Please connect your Google Drive account again.', 'drive-downloads-lite' )
-				);
-			}
-
-			$refresh = $this->decrypt( $enc_refresh );
-			$refresh = is_string( $refresh ) ? trim( $refresh ) : '';
+			$refresh = $this->get_refresh_token();
 
 			if ( '' === $refresh ) {
 				return new WP_Error(

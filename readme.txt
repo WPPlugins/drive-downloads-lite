@@ -3,9 +3,9 @@ Contributors: drivedownloads
 Donate link: https://drivedownloadspro.com/plugins/drive-downloads-pro/
 Tags: google drive woocommerce, google drive downloads, cloud download links, external file downloads, woocommerce digital products
 Requires at least: 5.8
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -170,6 +170,14 @@ Please review Google’s own terms and privacy information here:
 
 == Changelog ==
 
+= 2.0.4 =
+* Declared compatibility with WordPress 7.0 and WooCommerce 10.9.
+* Added the native WooCommerce dependency header and declared HPOS compatibility.
+* Hardened Google Picker AJAX authorization by validating the exact product being edited.
+* Improved encrypted credential storage while retaining compatibility with existing saved credentials.
+* Cleared stale OAuth tokens when OAuth credentials or the callback URL changes.
+* Revoked the refresh token when disconnecting the Google account.
+
 = 2.0.3 =
 * Forced WooCommerce to redirect Google Drive/Docs URLs instead of trying to proxy remote Drive files through the server.
 * Loaded bundled plugin translations from the languages folder.
@@ -193,6 +201,9 @@ Please review Google’s own terms and privacy information here:
 * Pro upgrade banner on the settings page.
 
 == Upgrade Notice ==
+
+= 2.0.4 =
+Compatibility and security hardening for WordPress 7.0 and WooCommerce 10.9. Reconnect Google only if you change the OAuth Client ID, Client Secret or redirect URL.
 
 = 2.0.3 =
 Compatibility update for WooCommerce downloadable products using Google Drive URLs.
