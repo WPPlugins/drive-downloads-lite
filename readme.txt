@@ -5,7 +5,7 @@ Tags: google drive woocommerce, google drive downloads, cloud download links, ex
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.0.5
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -170,6 +170,35 @@ Please review Google’s own terms and privacy information here:
 
 == Changelog ==
 
+= 2.1.0 =
+* Standardized the Google connection button across available, unavailable and connected states.
+* Kept identical width, height, padding, alignment and rounded shape in every state.
+* Removed hover, focus and active visual changes so the button keeps its design while interacting.
+* Prevented WordPress admin styles from overriding the button border radius after clicking.
+* Kept the connection button responsive at full width on smaller screens.
+
+= 2.0.11 =
+* Kept the Google connection button fully rounded while clicking, focusing or changing connection state.
+
+= 2.0.10 =
+* Kept the Google connection button visually unchanged on hover, focus and click.
+* Preserved the same border, background, shadow and dimensions in enabled, disabled and connected states.
+
+= 2.0.9 =
+* Kept the Google connection button border visible while clicking or focusing.
+* Prevented WordPress interaction styles from changing the button outline.
+
+= 2.0.8 =
+* Matched the available, unavailable and connected Google button states to the same dimensions and alignment.
+* Kept the connection button responsive at full width on mobile screens.
+
+= 2.0.7 =
+* Refined the Google connection button so enabled, disabled and connected states keep the same size and visual structure.
+* Added a restrained hover, clearer disabled styling and a subtle connected indicator.
+
+= 2.0.6 =
+* Improved the Connect with Google button hover, focus and pressed states for clearer feedback and better contrast.
+
 = 2.0.5 =
 * Updated every Drive Downloads Pro link to the official homepage.
 * Redesigned the Pro upgrade banner with clearer feature and migration information.
@@ -208,6 +237,27 @@ Please review Google’s own terms and privacy information here:
 * Pro upgrade banner on the settings page.
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+Standardizes the Google connection button and preserves its dimensions, border and rounded shape before, during and after connecting.
+
+= 2.0.11 =
+Keeps the Google connection button border radius unchanged during every interaction.
+
+= 2.0.10 =
+Keeps the Google connection button styling completely stable during all mouse and keyboard interactions.
+
+= 2.0.9 =
+Keeps the Google connection button border visible while clicking and focusing.
+
+= 2.0.8 =
+Keeps the available and connected Google button states exactly the same size.
+
+= 2.0.7 =
+Improves the Google connection button styling while keeping all connection states visually consistent.
+
+= 2.0.6 =
+Improves the Connect with Google button interaction and visual feedback in the Drive Lite settings screen.
 
 = 2.0.5 =
 Corrects website links, improves the Pro banner and hides the Drive selector until Google is fully connected. Compatible with Drive Downloads Pro 2.4.0.

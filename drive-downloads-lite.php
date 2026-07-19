@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite
  * Plugin URI:  https://drivedownloadspro.com/
  * Description: Select public files or folders from Google Drive as WooCommerce downloads using the official Google Drive selector. Lite version, without advanced permissions or per-order control.
- * Version:     2.0.5
+ * Version:     2.1.0
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -37,7 +37,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.0.5';
+		const VERSION           = '2.1.0';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const OPTION_PREFIX     = 'drivdoli_';
 		const ENCRYPTION_METHOD = 'aes-256-gcm';
@@ -490,7 +490,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 
 					<div class="wcgdf-buttons">
 						<?php if ( $connected ) : ?>
-							<button type="button" class="wcgdf-btn wcgdf-btn-primary wcgdf-btn-connect" disabled>
+							<button type="button" class="wcgdf-btn wcgdf-btn-primary wcgdf-btn-connect is-connected" disabled aria-disabled="true">
 								<?php esc_html_e( 'Account connected', 'drive-downloads-lite' ); ?>
 							</button>
 							<button id="drivdoli-disconnect" class="wcgdf-btn wcgdf-btn-secondary">
@@ -498,11 +498,11 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 							</button>
 						<?php else : ?>
 							<?php if ( $has_client_id && $auth_url ) : ?>
-								<a href="<?php echo esc_url( $auth_url ); ?>" class="wcgdf-btn wcgdf-btn-primary wcgdf-btn-connect">
+								<a href="<?php echo esc_url( $auth_url ); ?>" class="wcgdf-btn wcgdf-btn-primary wcgdf-btn-connect is-ready">
 									<?php esc_html_e( 'Connect with Google', 'drive-downloads-lite' ); ?>
 								</a>
 							<?php else : ?>
-								<button type="button" class="wcgdf-btn wcgdf-btn-primary wcgdf-btn-connect" disabled>
+								<button type="button" class="wcgdf-btn wcgdf-btn-primary wcgdf-btn-connect is-unavailable" disabled aria-disabled="true">
 									<?php esc_html_e( 'Connect with Google', 'drive-downloads-lite' ); ?>
 								</button>
 							<?php endif; ?>

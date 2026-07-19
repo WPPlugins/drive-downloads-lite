@@ -269,17 +269,109 @@
   box-shadow: 0 10px 24px rgba(148, 163, 255, .28);
 }
 
-.wcgdf-status-card .wcgdf-btn-primary {
+/* Keep the Google connection action visually identical during every interaction. */
+.wcgdf-status-card .wcgdf-btn-connect {
+  width: 230px;
+  min-width: 230px;
+  max-width: 230px;
+  height: 42px;
+  min-height: 42px;
+  padding: 10px 18px;
+  box-sizing: border-box;
+  font-family: inherit;
+  line-height: 20px;
+  white-space: nowrap;
+  appearance: none !important;
+  -webkit-appearance: none !important;
   background: #ffffff;
-  border-color: #ffffff;
+  background-clip: padding-box !important;
+  border: 1px solid #dbeafe !important;
+  border-radius: 999px !important;
+  -webkit-border-radius: 999px !important;
   color: var(--wcgdf-primary-700);
+  box-shadow: 0 7px 18px rgba(15, 23, 42, .14);
+  overflow: hidden !important;
+  clip-path: inset(0 round 999px);
+  transform: none !important;
+  transition: none !important;
+  text-decoration: none !important;
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.wcgdf-status-card .wcgdf-btn-primary:hover {
-  background: #f9fafb;
-  border-color: #e5e7eb;
-  transform: translateY(-1px);
-  box-shadow: 0 12px 26px rgba(15, 23, 42, .25);
+/* Prevent WordPress/browser interaction states from drawing a square focus shape. */
+.wp-admin .wcgdf-status-card .wcgdf-btn.wcgdf-btn-connect,
+.wp-admin .wcgdf-status-card .wcgdf-btn.wcgdf-btn-connect:hover,
+.wp-admin .wcgdf-status-card .wcgdf-btn.wcgdf-btn-connect:focus,
+.wp-admin .wcgdf-status-card .wcgdf-btn.wcgdf-btn-connect:focus-visible,
+.wp-admin .wcgdf-status-card .wcgdf-btn.wcgdf-btn-connect:active,
+.wp-admin .wcgdf-status-card .wcgdf-btn.wcgdf-btn-connect:visited {
+  border-radius: 999px !important;
+  -webkit-border-radius: 999px !important;
+  overflow: hidden !important;
+  outline: 0 !important;
+}
+
+/* Do not alter the enabled button on hover, focus or click. */
+.wcgdf-status-card a.wcgdf-btn-connect.is-ready,
+.wcgdf-status-card a.wcgdf-btn-connect.is-ready:hover,
+.wcgdf-status-card a.wcgdf-btn-connect.is-ready:focus,
+.wcgdf-status-card a.wcgdf-btn-connect.is-ready:focus-visible,
+.wcgdf-status-card a.wcgdf-btn-connect.is-ready:active,
+.wcgdf-status-card a.wcgdf-btn-connect.is-ready:visited {
+  background: #ffffff !important;
+  border: 1px solid #dbeafe !important;
+  color: var(--wcgdf-primary-700) !important;
+  box-shadow: 0 7px 18px rgba(15, 23, 42, .14) !important;
+  transform: none !important;
+  text-decoration: none !important;
+  outline: none !important;
+}
+
+.wcgdf-status-card .wcgdf-btn-connect::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+}
+
+.wcgdf-status-card .wcgdf-btn-connect.is-unavailable[disabled],
+.wcgdf-status-card .wcgdf-btn-connect.is-unavailable[disabled]:hover,
+.wcgdf-status-card .wcgdf-btn-connect.is-unavailable[disabled]:focus,
+.wcgdf-status-card .wcgdf-btn-connect.is-unavailable[disabled]:active {
+  background: rgba(255, 255, 255, .72) !important;
+  border: 1px solid #d8dee8 !important;
+  color: #64748b !important;
+  opacity: 1;
+  box-shadow: none !important;
+  transform: none !important;
+  outline: none !important;
+}
+
+.wcgdf-status-card .wcgdf-btn-connect.is-unavailable::before {
+  background: #94a3b8;
+  box-shadow: 0 0 0 3px rgba(148, 163, 184, .14);
+}
+
+.wcgdf-status-card .wcgdf-btn-connect.is-connected[disabled],
+.wcgdf-status-card .wcgdf-btn-connect.is-connected[disabled]:hover,
+.wcgdf-status-card .wcgdf-btn-connect.is-connected[disabled]:focus,
+.wcgdf-status-card .wcgdf-btn-connect.is-connected[disabled]:active {
+  background: #ffffff !important;
+  border: 1px solid #86efac !important;
+  color: #047857 !important;
+  opacity: 1;
+  box-shadow: 0 7px 18px rgba(15, 23, 42, .12) !important;
+  transform: none !important;
+  outline: none !important;
+}
+
+.wcgdf-status-card .wcgdf-btn-connect.is-connected::before {
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, .14);
 }
 
 .wcgdf-status-card .wcgdf-btn-secondary {
@@ -392,8 +484,9 @@
     border-color: rgba(255, 255, 255, .9);
   }
 }
-.wcgdf-container a:active, .wcgdf-container a:hover{
-    color: #fff;
+.wcgdf-container a:not(.wcgdf-btn):active,
+.wcgdf-container a:not(.wcgdf-btn):hover {
+  color: #fff;
 }
 @keyframes wcgdf-spin {
   to {
@@ -455,6 +548,12 @@
   .wcgdf-btn {
     width: 100%;
     justify-content: center;
+  }
+
+  .wcgdf-status-card .wcgdf-btn-connect {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
   }
 
   .wcgdf-card {
