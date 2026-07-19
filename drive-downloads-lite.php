@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: Drive Downloads Lite
- * Plugin URI:  https://drivedownloadspro.com/plugins/drive-downloads-pro/
+ * Plugin URI:  https://drivedownloadspro.com/
  * Description: Select public files or folders from Google Drive as WooCommerce downloads using the official Google Drive selector. Lite version, without advanced permissions or per-order control.
- * Version:     2.0.4
+ * Version:     2.0.5
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -37,7 +37,8 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.0.4';
+		const VERSION           = '2.0.5';
+		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const OPTION_PREFIX     = 'drivdoli_';
 		const ENCRYPTION_METHOD = 'aes-256-gcm';
 
@@ -193,6 +194,31 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		}
 
 		/**
+		 * Check whether all local requirements for the Google picker are present.
+		 *
+		 * The verification flag is written only after Google Drive responds
+		 * successfully on the settings screen. This keeps the product-editor
+		 * picker hidden until the connection has actually been confirmed.
+		 *
+		 * @return bool
+		 */
+		protected function is_google_picker_ready() {
+			$client_id = $this->get_oauth_client_id();
+			$api_key   = $this->get_picker_api_key();
+
+			$secret_enc = get_option( self::OPTION_PREFIX . 'gsec', '' );
+			$secret_enc = is_string( $secret_enc ) ? $secret_enc : '';
+			$secret     = '' !== $secret_enc ? $this->decrypt( $secret_enc ) : '';
+			$secret     = is_string( $secret ) ? trim( $secret ) : '';
+
+			return '' !== $client_id
+				&& '' !== $secret
+				&& '' !== $api_key
+				&& $this->is_connected()
+				&& 1 === (int) get_option( self::OPTION_PREFIX . 'connection_verified', 0 );
+		}
+
+		/**
 		 * Add admin menu.
 		 */
 		public function add_admin_menu() {
@@ -327,7 +353,12 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				);
 			}
 
-			if ( in_array( $hook, array( 'post.php', 'post-new.php' ), true ) && 'product' === get_post_type() && class_exists( 'WooCommerce' ) ) {
+			if (
+				in_array( $hook, array( 'post.php', 'post-new.php' ), true )
+				&& 'product' === get_post_type()
+				&& class_exists( 'WooCommerce' )
+				&& $this->is_google_picker_ready()
+			) {
 				$js_picker_rel = 'assets/js/ddp-lite-picker.js';
 
 				wp_enqueue_script(
@@ -416,21 +447,27 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 					</div>
 				<?php endif; ?>
 
-				<div class="wcgdf-card">
-					<h2><?php esc_html_e( 'Need advanced access control?', 'drive-downloads-lite' ); ?></h2>
-					<p>
-						<?php esc_html_e( 'Drive Downloads Pro adds private links, automatic access by order status, link revocation, permissions by roles and more security options for Google Drive.', 'drive-downloads-lite' ); ?>
-					</p>
-					<p>
+				<div class="wcgdf-card wcgdf-pro-upgrade">
+					<div class="wcgdf-pro-upgrade__icon" aria-hidden="true">
+						<span class="dashicons dashicons-shield-alt"></span>
+					</div>
+					<div class="wcgdf-pro-upgrade__content">
+						<h2><?php esc_html_e( 'Ready to automate Google Drive access?', 'drive-downloads-lite' ); ?></h2>
+						<p>
+							<?php esc_html_e( 'Upgrade to Drive Downloads Pro for private buyer-only access, automatic permission management based on WooCommerce order status, configurable revocation, per-product roles and advanced Google Drive security. Compatible Lite settings can be migrated safely.', 'drive-downloads-lite' ); ?>
+						</p>
+					</div>
+					<div class="wcgdf-pro-upgrade__action">
 						<a
 							class="wcgdf-btn wcgdf-btn-primary"
-							href="<?php echo esc_url( 'https://drivedownloadspro.com/plugins/drive-downloads-pro/' ); ?>"
+							href="<?php echo esc_url( self::PRO_URL ); ?>"
 							target="_blank"
 							rel="noopener noreferrer"
 						>
-							<?php esc_html_e( 'Discover Drive Downloads Pro', 'drive-downloads-lite' ); ?>
+							<?php esc_html_e( 'Explore Drive Downloads Pro', 'drive-downloads-lite' ); ?>
+							<span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span>
 						</a>
-					</p>
+					</div>
 				</div>
 
 				<div id="drivdoli-status" class="wcgdf-status-card">

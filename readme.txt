@@ -1,11 +1,11 @@
 === Drive Downloads Lite ===
 Contributors: drivedownloads
-Donate link: https://drivedownloadspro.com/plugins/drive-downloads-pro/
+Donate link: https://drivedownloadspro.com/
 Tags: google drive woocommerce, google drive downloads, cloud download links, external file downloads, woocommerce digital products
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.0.4
+Stable tag: 2.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,7 +66,7 @@ Drive Downloads Pro adds full **access control** on top of the same integration.
 
 Start with the free Lite version to validate your workflow and upgrade to Pro at any time to add automated, private access control:
 
-[Drive Downloads Pro](https://drivedownloadspro.com/plugins/drive-downloads-pro/)
+[Drive Downloads Pro](https://drivedownloadspro.com/)
 
 == Installation ==
 
@@ -92,7 +92,7 @@ Start with the free Lite version to validate your workflow and upgrade to Pro at
 
 No. The Lite version only helps you select Google Drive folders/files and insert their URLs into WooCommerce downloads. It **does not** manage individual user permissions or per-order access.
 
-If you need automatic grant/revoke of access per order, private links or more advanced control, you will need the Pro version: [Drive Downloads Pro](https://drivedownloadspro.com/plugins/drive-downloads-pro/)
+If you need automatic grant/revoke of access per order, private links or more advanced control, you will need the Pro version: [Drive Downloads Pro](https://drivedownloadspro.com/)
 
 = Are the links public or private? =
 
@@ -170,6 +170,13 @@ Please review Google’s own terms and privacy information here:
 
 == Changelog ==
 
+= 2.0.5 =
+* Updated every Drive Downloads Pro link to the official homepage.
+* Redesigned the Pro upgrade banner with clearer feature and migration information.
+* Hidden the Google Drive selector button until credentials and the Google connection are verified.
+* Kept the native WooCommerce remove action unchanged.
+* Confirmed compatibility with Drive Downloads Pro 2.4.0 migration and conflict prevention.
+
 = 2.0.4 =
 * Declared compatibility with WordPress 7.0 and WooCommerce 10.9.
 * Added the native WooCommerce dependency header and declared HPOS compatibility.
@@ -201,6 +208,9 @@ Please review Google’s own terms and privacy information here:
 * Pro upgrade banner on the settings page.
 
 == Upgrade Notice ==
+
+= 2.0.5 =
+Corrects website links, improves the Pro banner and hides the Drive selector until Google is fully connected. Compatible with Drive Downloads Pro 2.4.0.
 
 = 2.0.4 =
 Compatibility and security hardening for WordPress 7.0 and WooCommerce 10.9. Reconnect Google only if you change the OAuth Client ID, Client Secret or redirect URL.

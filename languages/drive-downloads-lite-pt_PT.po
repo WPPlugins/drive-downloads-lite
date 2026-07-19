@@ -1,22 +1,24 @@
+
 msgid ""
 msgstr ""
-"Project-Id-Version: Drive Downloads Lite 2.0.4\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/drive-downloads-"
-"lite\n"
+"Project-Id-Version: Drive Downloads Lite 2.0.5\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/drive-downloads-lite\n"
 "POT-Creation-Date: 2025-12-01 00:00+0000\n"
 "PO-Revision-Date: 2025-12-01 03:12+0000\n"
 "Last-Translator: \n"
-"Language-Team: Portuguese (Portugal)\n"
 "Language: pt_PT\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"X-Domain: drive-downloads-lite\n"
+"Language-Team: Portuguese (Portugal)\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Loco https://localise.biz/"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
 
 msgid "A Google account is connected."
 msgstr "Uma conta Google está ligada."
+
+msgid "API key not configured."
+msgstr "Chave de API não configurada."
 
 msgid "Access token: "
 msgstr "Token de acesso: "
@@ -29,9 +31,6 @@ msgstr "Conta ligada"
 
 msgid "Account disconnected."
 msgstr "Conta desligada."
-
-msgid "API key not configured."
-msgstr "Chave de API não configurada."
 
 msgid "Automatic private sharing per order and per customer"
 msgstr "Partilha privada automática por encomenda e por cliente"
@@ -48,18 +47,19 @@ msgstr "Escolher ficheiro"
 msgid "Choose from Drive"
 msgstr "Escolher a partir do Drive"
 
-msgid ""
-"Client ID or Client Secret is not configured. Please add them in the "
-"settings page."
-msgstr ""
-"O ID de cliente ou o segredo de cliente não está configurado. Adicione-os na "
-"página de definições."
+msgid "Client ID or Client Secret is not configured. Please add them in the settings page."
+msgstr "O ID de cliente ou o segredo de cliente não está configurado. Adicione-os na página de definições."
 
 msgid "Close"
 msgstr "Fechar"
 
 msgid "Configuration error"
 msgstr "Erro de configuração"
+
+msgid "Connect and verify Google Drive in Drive Lite settings before the selector button is shown."
+msgstr ""
+"Ligue e verifique o Google Drive nas definições do Drive Lite antes de o botão do seletor ser "
+"apresentado."
 
 msgid "Connect with Google"
 msgstr "Ligar com o Google"
@@ -100,9 +100,6 @@ msgstr "Desligar"
 msgid "Disconnect Google Drive account?"
 msgstr "Desligar a conta Google Drive?"
 
-msgid "Discover Drive Downloads Pro"
-msgstr "Descobrir o Drive Downloads Pro"
-
 msgid "Documentation & setup guide"
 msgstr "Documentação e guia de configuração"
 
@@ -113,20 +110,10 @@ msgid "Drive Downloads Lite"
 msgstr "Drive Downloads Lite"
 
 msgid "Drive Downloads Lite requires WooCommerce to be installed and active."
-msgstr ""
-"O Drive Downloads Lite requer que o WooCommerce esteja instalado e activo."
+msgstr "O Drive Downloads Lite requer que o WooCommerce esteja instalado e activo."
 
 msgid "Drive Downloads Lite – Google Drive for WooCommerce"
 msgstr "Drive Downloads Lite – Google Drive para WooCommerce"
-
-msgid ""
-"Drive Downloads Pro adds private links, automatic access by order status, "
-"link revocation, permissions by roles and more security options for Google "
-"Drive."
-msgstr ""
-"O Drive Downloads Pro adiciona ligações privadas, acesso automático por "
-"estado da encomenda, revogação de ligações, permissões por funções e mais "
-"opções de segurança para o Google Drive."
 
 msgid "Drive Lite"
 msgstr "Drive Lite"
@@ -134,6 +121,7 @@ msgstr "Drive Lite"
 msgid "Drive settings saved."
 msgstr "Definições do Drive guardadas."
 
+#, python-format
 msgid "Error getting access from Google: %s"
 msgstr "Erro ao obter acesso do Google: %s"
 
@@ -146,18 +134,22 @@ msgstr "Erro ao guardar as definições do Drive."
 msgid "Error while disconnecting."
 msgstr "Erro ao desligar."
 
-msgid "File name"
-msgstr "Nome do ficheiro"
+#: drive-downloads-lite.php:425
+msgid "Explore Drive Downloads Pro"
+msgstr "Descobrir o Drive Downloads Pro"
 
 msgid "File URL"
 msgstr "URL do ficheiro"
 
+msgid "File name"
+msgstr "Nome do ficheiro"
+
 msgid ""
-"Follow the official step-by-step guide to create your Google Cloud project, "
-"OAuth credentials and API key."
+"Follow the official step-by-step guide to create your Google Cloud project, OAuth credentials and"
+" API key."
 msgstr ""
-"Siga o guia oficial passo a passo para criar o seu projecto Google Cloud, "
-"credenciais OAuth e chave de API."
+"Siga o guia oficial passo a passo para criar o seu projecto Google Cloud, credenciais OAuth e "
+"chave de API."
 
 msgid "Google API key for the Drive picker"
 msgstr "Chave de API Google para o selector Drive"
@@ -168,17 +160,16 @@ msgstr "ID de cliente Google"
 msgid "Google Client Secret"
 msgstr "Segredo de cliente Google"
 
-msgid "Google connection error: %s"
-msgstr "Erro de ligação ao Google: %s"
-
-msgid "Google did not return a valid response."
-msgstr "O Google não devolveu uma resposta válida."
-
 msgid "Google Drive account connected successfully."
 msgstr "Conta Google Drive ligada com sucesso."
 
 msgid "Google Drive connection & API credentials"
 msgstr "Ligação ao Google Drive e credenciais da API"
+
+msgid "Google Drive is not fully configured or connected. Complete the setup in Drive Lite settings."
+msgstr ""
+"O Google Drive não está totalmente configurado ou ligado. Conclua a configuração nas definições "
+"do Drive Lite."
 
 msgid "Google Drive selection options"
 msgstr "Opções de selecção do Google Drive"
@@ -191,6 +182,13 @@ msgstr "O Google OAuth não devolveu uma resposta válida. Tente novamente."
 
 msgid "Google Picker API key"
 msgstr "Chave de API do Google Picker"
+
+#, python-format
+msgid "Google connection error: %s"
+msgstr "Erro de ligação ao Google: %s"
+
+msgid "Google did not return a valid response."
+msgstr "O Google não devolveu uma resposta válida."
 
 msgid "Insert URL"
 msgstr "Inserir URL"
@@ -210,18 +208,15 @@ msgstr "A carregar..."
 msgid "More control over shared drives and security policies"
 msgstr "Mais controlo sobre unidades partilhadas e políticas de segurança"
 
-msgid "Need advanced access control?"
-msgstr "Precisa de um controlo de acesso avançado?"
-
 msgid "No"
 msgstr "Não"
 
 msgid ""
-"No Google account is connected yet. Add your credentials and connect to "
-"start using Drive Downloads Lite."
+"No Google account is connected yet. Add your credentials and connect to start using Drive "
+"Downloads Lite."
 msgstr ""
-"Ainda não existe nenhuma conta Google ligada. Adicione as suas credenciais e "
-"ligue-se para começar a usar o Drive Downloads Lite."
+"Ainda não existe nenhuma conta Google ligada. Adicione as suas credenciais e ligue-se para "
+"começar a usar o Drive Downloads Lite."
 
 msgid "No Google account is connected."
 msgstr "Nenhuma conta Google está ligada."
@@ -235,11 +230,14 @@ msgstr "Não ligado"
 msgid "Only use top-level folders"
 msgstr "Utilizar apenas pastas de nível superior"
 
-msgid "Open documentation"
-msgstr "Abrir documentação"
-
 msgid "Open Drive Downloads Pro website"
 msgstr "Abrir o site do Drive Downloads Pro"
+
+msgid "Open Drive Lite settings"
+msgstr "Abrir as definições do Drive Lite"
+
+msgid "Open documentation"
+msgstr "Abrir documentação"
 
 msgid "Paste the Client ID from your Google Cloud project."
 msgstr "Cole o ID de cliente do seu projecto Google Cloud."
@@ -248,8 +246,11 @@ msgid "Per-product roles and permission control in Google Drive"
 msgstr "Funções por produto e controlo de permissões no Google Drive"
 
 msgid "Protected folders and links, revocation on refund or cancellation"
-msgstr ""
-"Pastas e ligações protegidas, revogação em caso de reembolso ou cancelamento"
+msgstr "Pastas e ligações protegidas, revogação em caso de reembolso ou cancelamento"
+
+#: drive-downloads-lite.php:425
+msgid "Ready to automate Google Drive access?"
+msgstr "Pronto para automatizar o acesso ao Google Drive?"
 
 msgid "Refresh token: "
 msgstr "Token de actualização: "
@@ -257,19 +258,11 @@ msgstr "Token de actualização: "
 msgid "Remove"
 msgstr "Remover"
 
-msgid ""
-"requires WooCommerce to be active to manage product downloads from Google "
-"Drive."
-msgstr ""
-"requer que o WooCommerce esteja activo para gerir transferências de produtos "
-"a partir do Google Drive."
-
 msgid "Save settings"
 msgstr "Guardar definições"
 
 msgid "Security check failed (invalid state). Please try connecting again."
-msgstr ""
-"Verificação de segurança falhou (estado inválido). Tente ligar-se novamente."
+msgstr "Verificação de segurança falhou (estado inválido). Tente ligar-se novamente."
 
 msgid "Select a file from Google Drive"
 msgstr "Seleccione um ficheiro a partir do Google Drive"
@@ -284,27 +277,25 @@ msgid "Select from Google Drive"
 msgstr "Seleccionar a partir do Google Drive"
 
 msgid "Select top-level folders in \"My Drive\" or choose a file."
-msgstr ""
-"Seleccione pastas de nível superior em «O Meu Drive» ou escolha um ficheiro."
+msgstr "Seleccione pastas de nível superior em «O Meu Drive» ou escolha um ficheiro."
 
 msgid "Settings saved."
 msgstr "Definições guardadas."
 
 msgid "The product must be marked as \"Downloadable\" to add files."
-msgstr ""
-"O produto tem de estar marcado como «Transferível» para adicionar ficheiros."
+msgstr "O produto tem de estar marcado como «Transferível» para adicionar ficheiros."
 
 msgid "This name will be used in the downloads table."
 msgstr "Este nome será utilizado na tabela de transferências."
 
-msgid ""
-"This name will be used when inserting new Google Drive downloads in products."
-msgstr ""
-"Este nome será utilizado ao inserir novas transferências do Google Drive nos "
-"produtos."
+msgid "This name will be used when inserting new Google Drive downloads in products."
+msgstr "Este nome será utilizado ao inserir novas transferências do Google Drive nos produtos."
 
 msgid "Timeout loading Google API"
 msgstr "Tempo esgotado ao carregar a API do Google"
+
+msgid "URL copied. Paste it into \"File URL\"."
+msgstr "URL copiado. Cole-o em «URL do ficheiro»."
 
 msgid "Unknown error while talking to Google OAuth."
 msgstr "Erro desconhecido ao comunicar com o Google OAuth."
@@ -313,8 +304,7 @@ msgid "Unknown error."
 msgstr "Erro desconhecido."
 
 msgid "Unlock advanced Google Drive automation for WooCommerce orders."
-msgstr ""
-"Desbloqueie a automação avançada do Google Drive para encomendas WooCommerce."
+msgstr "Desbloqueie a automação avançada do Google Drive para encomendas WooCommerce."
 
 msgid "Unserializing this class is not allowed."
 msgstr "Não é permitido desserializar esta classe."
@@ -322,28 +312,28 @@ msgstr "Não é permitido desserializar esta classe."
 msgid "Upgrade to Drive Downloads Pro"
 msgstr "Actualizar para o Drive Downloads Pro"
 
-msgid "URL copied. Paste it into \"File URL\"."
-msgstr "URL copiado. Cole-o em «URL do ficheiro»."
-
+#: drive-downloads-lite.php:425
 msgid ""
-"Use an API key restricted by HTTP referrers for loading the Google Drive "
-"picker."
+"Upgrade to Drive Downloads Pro for private buyer-only access, automatic permission management "
+"based on WooCommerce order status, configurable revocation, per-product roles and advanced Google"
+" Drive security. Compatible Lite settings can be migrated safely."
 msgstr ""
-"Use uma chave de API restringida por referências HTTP para carregar o "
-"selector do Google Drive."
+"Atualize para o Drive Downloads Pro para obter acesso privado exclusivo para compradores, gestão "
+"automática de permissões com base no estado da encomenda do WooCommerce, revogação configurável, "
+"funções por produto e segurança avançada do Google Drive. As definições compatíveis da versão "
+"Lite podem ser migradas com segurança."
 
-msgid ""
-"Use an API key restricted by HTTP referrers for the Google Drive selector."
-msgstr ""
-"Use uma chave de API restringida por referências HTTP para o selector do "
-"Google Drive."
+msgid "Use an API key restricted by HTTP referrers for loading the Google Drive picker."
+msgstr "Use uma chave de API restringida por referências HTTP para carregar o selector do Google Drive."
+
+msgid "Use an API key restricted by HTTP referrers for the Google Drive selector."
+msgstr "Use uma chave de API restringida por referências HTTP para o selector do Google Drive."
 
 msgid "We could not get a valid access token from Google."
 msgstr "Não foi possível obter um token de acesso válido do Google."
 
 msgid "When enabled, you can only use top-level folders from \"My Drive\"."
-msgstr ""
-"Quando activado, só pode utilizar pastas de nível superior em «O Meu Drive»."
+msgstr "Quando activado, só pode utilizar pastas de nível superior em «O Meu Drive»."
 
 msgid "Working..."
 msgstr "A processar..."
@@ -356,3 +346,9 @@ msgstr "Não tem permissão para aceder a esta página."
 
 msgid "You do not have permission to perform this action."
 msgstr "Não tem permissão para efectuar esta acção."
+
+msgid "requires WooCommerce to be active to manage product downloads from Google Drive."
+msgstr ""
+"requer que o WooCommerce esteja activo para gerir transferências de produtos a partir do Google "
+"Drive."
+

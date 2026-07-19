@@ -378,6 +378,8 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 				return;
 			}
 
+			delete_option( self::OPTION_PREFIX . 'connection_verified' );
+
 			if ( ! empty( $tokens['access_token'] ) && is_string( $tokens['access_token'] ) ) {
 				update_option(
 					self::OPTION_PREFIX . 'oauth_access_token',
@@ -552,6 +554,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 			delete_option( self::OPTION_PREFIX . 'oauth_access_token' );
 			delete_option( self::OPTION_PREFIX . 'oauth_refresh_token' );
 			delete_option( self::OPTION_PREFIX . 'oauth_expires_at' );
+			delete_option( self::OPTION_PREFIX . 'connection_verified' );
 		}
 
 		/**

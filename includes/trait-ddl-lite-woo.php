@@ -58,7 +58,13 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 			);
 
 			echo '<p class="form-field">';
-			echo '<em>' . esc_html__( 'Use the "Choose from Google Drive" button in the product downloads table to insert public links from Drive.', 'drive-downloads-lite' ) . '</em>';
+			if ( $this->is_google_picker_ready() ) {
+				echo '<em>' . esc_html__( 'Use the "Choose from Google Drive" button in the product downloads table to insert public links from Drive.', 'drive-downloads-lite' ) . '</em>';
+			} else {
+				$settings_url = admin_url( 'admin.php?page=drive-downloads-lite' );
+				echo '<em>' . esc_html__( 'Connect and verify Google Drive in Drive Lite settings before the selector button is shown.', 'drive-downloads-lite' ) . '</em> ';
+				echo '<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Open Drive Lite settings', 'drive-downloads-lite' ) . '</a>';
+			}
 			echo '</p>';
 
 			echo '</div>';

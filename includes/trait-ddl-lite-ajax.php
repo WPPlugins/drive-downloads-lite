@@ -47,12 +47,18 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 			if ( $connected ) {
 				$user = $this->get_drive_user_info();
 				if ( ! is_wp_error( $user ) && is_array( $user ) && ! empty( $user ) ) {
+					update_option( self::OPTION_PREFIX . 'connection_verified', 1, false );
 					$data['user'] = array(
 						'name'  => isset( $user['displayName'] ) ? sanitize_text_field( (string) $user['displayName'] ) : '',
 						'email' => isset( $user['emailAddress'] ) ? sanitize_email( (string) $user['emailAddress'] ) : '',
 						'photo' => isset( $user['photoLink'] ) ? esc_url_raw( (string) $user['photoLink'] ) : '',
 					);
+				} else {
+					delete_option( self::OPTION_PREFIX . 'connection_verified' );
+					$data['connected'] = false;
 				}
+			} else {
+				delete_option( self::OPTION_PREFIX . 'connection_verified' );
 			}
 
 			wp_send_json_success( $data );
@@ -99,9 +105,9 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 				wp_send_json_error( esc_html__( 'Insufficient permissions', 'drive-downloads-lite' ) );
 			}
 
-			if ( ! $this->is_connected() ) {
+			if ( ! $this->is_google_picker_ready() ) {
 				wp_send_json_error(
-					esc_html__( 'No Google account is connected.', 'drive-downloads-lite' )
+					esc_html__( 'Google Drive is not fully configured or connected. Complete the setup in Drive Lite settings.', 'drive-downloads-lite' )
 				);
 			}
 
