@@ -5,7 +5,7 @@ Tags: google drive woocommerce, google drive downloads, cloud download links, ex
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.1.2
+Stable tag: 2.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -170,6 +170,33 @@ Please review Google’s own terms and privacy information here:
 
 == Changelog ==
 
+= 2.2.1 =
+* Expanded the settings interface to the full available WordPress admin width.
+* Updated the main heading area with the Drive Downloads Pro gradient header style.
+* Migrated the default OAuth callback to `wcgdf_oauth_callback` while retaining the previous callback for compatibility.
+* Removed legacy custom redirect URL handling without deleting existing OAuth tokens.
+
+= 2.2.0 =
+* Redesigned the settings screen to match the modern visual language of Drive Downloads Pro.
+* Added a clearer Google account connection card with separate account and OAuth token details.
+* Reorganized Google Cloud credentials and WooCommerce download defaults into responsive settings cards.
+* Modernized notices, documentation and Pro upgrade sections without adding external assets.
+* Redesigned the Drive Lite product-data tab to match the Pro product editor panel.
+* Improved the Google Drive picker button layout and mobile behavior in WooCommerce download rows.
+* Updated Spanish, French and Portuguese translations.
+
+= 2.1.4 =
+* Removed visual focus and active effects from links, buttons and form controls across the plugin settings interface.
+* Prevented WordPress admin focus styles from changing borders, shadows, colors or rounded corners after clicking.
+* Kept each control visually identical to its resting state while focused or pressed.
+* Fixed the “Open documentation” button so it stays inside its card on mobile screens.
+
+= 2.1.3 =
+* Refined the “Explore Drive Downloads Pro” button in the upgrade banner.
+* Preserved clear white text and consistent colors on hover, focus and click.
+* Removed the exaggerated vertical movement and reduced the button shadow.
+* Kept the button shape, spacing and rounded border unchanged during interaction.
+
 = 2.1.2 =
 * Audited and synchronized every translatable string used by the plugin.
 * Completed and reviewed the bundled Spanish, French and European Portuguese translations.
@@ -250,6 +277,18 @@ Please review Google’s own terms and privacy information here:
 * Pro upgrade banner on the settings page.
 
 == Upgrade Notice ==
+
+= 2.2.1 =
+Uses the full WordPress admin width, adds the Pro gradient header and migrates OAuth to the shared Pro-compatible callback without deleting existing tokens.
+
+= 2.2.0 =
+Modernizes the settings screen, product tab and Google Drive picker controls to match the current Drive Downloads Pro interface.
+
+= 2.1.4 =
+Removes focus and active visual changes throughout the settings interface and fixes the documentation button overflow on mobile.
+
+= 2.1.3 =
+Improves the Drive Downloads Pro banner button by preserving text contrast and removing excessive hover movement and shadow.
 
 = 2.1.2 =
 Completes and synchronizes the bundled Spanish, French and European Portuguese translations, including picker actions and token-expiry messages.

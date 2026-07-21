@@ -84,6 +84,10 @@ jQuery(function ($) {
 
       const connected = !!(data && data.connected);
 
+      this.$status
+        .toggleClass('is-connected', connected)
+        .toggleClass('is-disconnected', !connected);
+
       if (connected) {
         const user = data.user || {};
         const hasPhoto = !!user.photo;
@@ -153,7 +157,7 @@ jQuery(function ($) {
         return;
       }
 
-      const original = $btn.text();
+      const originalHtml = $btn.html();
       $btn.addClass('wcgdf-loading').prop('disabled', true).text(t('processing', 'Working...'));
 
       $.post(
@@ -176,7 +180,7 @@ jQuery(function ($) {
           alert(t('error_connection', 'Connection error.'));
         })
         .always(() => {
-          $btn.removeClass('wcgdf-loading').prop('disabled', false).text(original);
+          $btn.removeClass('wcgdf-loading').prop('disabled', false).html(originalHtml);
         });
     }
   };

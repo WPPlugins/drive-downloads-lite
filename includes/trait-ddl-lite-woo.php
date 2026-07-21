@@ -44,31 +44,58 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 			$default_name    = get_option( Drivdoli_Drive_Downloads_Lite::OPTION_PREFIX . 'default_download_name', esc_html__( 'Download', 'drive-downloads-lite' ) );
 			$product_default = $product->get_meta( '_drivdoli_download_name', true );
 			$product_default = is_string( $product_default ) && '' !== $product_default ? $product_default : $default_name;
+			$picker_ready    = $this->is_google_picker_ready();
 
-			echo '<div class="options_group">';
+			echo '<div id="ddll-product-settings-panel" class="ddll-product-settings-panel">';
+			echo '<header class="ddll-product-settings-panel__header">';
+			echo '<span class="ddll-product-settings-panel__icon dashicons dashicons-cloud" aria-hidden="true"></span>';
+			echo '<div class="ddll-product-settings-panel__heading">';
+			echo '<h3>' . esc_html__( 'Google Drive selection options', 'drive-downloads-lite' ) . '</h3>';
+			echo '<p>' . esc_html__( 'Configure the label used when adding Google Drive items to this product.', 'drive-downloads-lite' ) . '</p>';
+			echo '</div>';
+			echo '<span class="ddll-product-settings-panel__badge">' . esc_html__( 'Lite', 'drive-downloads-lite' ) . '</span>';
+			echo '</header>';
+
+			echo '<div class="ddll-product-settings-panel__content">';
+			echo '<section class="ddll-product-settings-section">';
+			echo '<div class="ddll-product-settings-section__heading">';
+			echo '<span class="dashicons dashicons-download" aria-hidden="true"></span>';
+			echo '<h4>' . esc_html__( 'Download settings', 'drive-downloads-lite' ) . '</h4>';
+			echo '</div>';
+			echo '<div class="ddll-product-settings-grid">';
 
 			woocommerce_wp_text_input(
 				array(
-					'id'          => '_drivdoli_download_name',
-					'label'       => esc_html__( 'Default download name', 'drive-downloads-lite' ),
-					'desc_tip'    => true,
-					'description' => esc_html__( 'This name will be used for new Google Drive downloads added to this product.', 'drive-downloads-lite' ),
-					'value'       => $product_default,
+					'id'            => '_drivdoli_download_name',
+					'wrapper_class' => 'ddll-product-field',
+					'label'         => esc_html__( 'Default download name', 'drive-downloads-lite' ),
+					'desc_tip'      => true,
+					'description'   => esc_html__( 'This name will be used for new Google Drive downloads added to this product.', 'drive-downloads-lite' ),
+					'value'         => $product_default,
 				)
 			);
 
-			echo '<p class="form-field">';
-			if ( $this->is_google_picker_ready() ) {
-				echo '<em>' . esc_html__( 'Use the "Choose from Google Drive" button in the product downloads table to add public Google Drive links.', 'drive-downloads-lite' ) . '</em>';
+			echo '</div>';
+			echo '</section>';
+
+			$status_class = $picker_ready ? 'is-ready' : 'needs-setup';
+			$status_icon  = $picker_ready ? 'dashicons-yes-alt' : 'dashicons-info-outline';
+			echo '<div class="ddll-product-picker-status ' . esc_attr( $status_class ) . '">';
+			echo '<span class="dashicons ' . esc_attr( $status_icon ) . '" aria-hidden="true"></span>';
+			echo '<div>';
+			if ( $picker_ready ) {
+				echo '<strong>' . esc_html__( 'Google Drive picker ready', 'drive-downloads-lite' ) . '</strong>';
+				echo '<p>' . esc_html__( 'Use the "Choose from Google Drive" button in the product downloads table to add public Google Drive links.', 'drive-downloads-lite' ) . '</p>';
 			} else {
 				$settings_url = admin_url( 'admin.php?page=drive-downloads-lite' );
-				echo '<em>' . esc_html__( 'Connect and verify Google Drive in Drive Lite settings before the selector button is shown.', 'drive-downloads-lite' ) . '</em> ';
-				echo '<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Open Drive Lite settings', 'drive-downloads-lite' ) . '</a>';
+				echo '<strong>' . esc_html__( 'Google Drive setup required', 'drive-downloads-lite' ) . '</strong>';
+				echo '<p>' . esc_html__( 'Connect and verify Google Drive before the selector button is shown.', 'drive-downloads-lite' ) . ' ';
+				echo '<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Open Drive Lite settings', 'drive-downloads-lite' ) . '</a></p>';
 			}
-			echo '</p>';
-
 			echo '</div>';
-
+			echo '</div>';
+			echo '</div>';
+			echo '</div>';
 			echo '</div>';
 		}
 

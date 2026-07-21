@@ -24,11 +24,14 @@ function drivdoli_uninstall() {
 		'api_key',
 		'gsec',
 		'redirect_uri',
+		'manual_redirect_uri',
+		'runtime_version',
 		'default_download_name',
 		'encryption_key',
 		'oauth_access_token',
 		'oauth_refresh_token',
 		'oauth_expires_at',
+		'connection_verified',
 	);
 
 	foreach ( $option_keys as $key ) {

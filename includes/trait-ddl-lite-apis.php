@@ -181,20 +181,29 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 		 * @return string
 		 */
 		protected function get_default_redirect_uri() {
+			return admin_url( 'admin-post.php?action=wcgdf_oauth_callback' );
+		}
+
+
+		/**
+		 * Legacy redirect URI accepted during migration from versions before 2.2.1.
+		 *
+		 * @return string
+		 */
+		protected function get_legacy_redirect_uri() {
 			return admin_url( 'admin-post.php?action=drivdoli_oauth_callback' );
 		}
 
 		/**
-		 * Redirect URI (custom or default).
+		 * Fixed Pro-compatible redirect URI used for OAuth.
 		 *
 		 * @return string
 		 */
 		protected function get_redirect_uri() {
-			$custom = get_option( self::OPTION_PREFIX . 'redirect_uri' );
-			$custom = is_string( $custom ) ? trim( $custom ) : '';
-			if ( '' !== $custom ) {
-				return esc_url_raw( $custom );
+			if ( is_string( $this->oauth_redirect_uri_override ) && '' !== $this->oauth_redirect_uri_override ) {
+				return $this->oauth_redirect_uri_override;
 			}
+
 			return $this->get_default_redirect_uri();
 		}
 
@@ -218,17 +227,29 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 				return '';
 			}
 
-			$scope = $this->get_oauth_scope();
+			$scope        = $this->get_oauth_scope();
+			$state        = wp_create_nonce( 'drivdoli_oauth_state' );
+			$redirect_uri = $this->get_redirect_uri();
+
+			/*
+			 * Preserve the exact redirect URI used to start this OAuth request.
+			 * Google requires the same value during the token exchange.
+			 */
+			set_transient(
+				'drivdoli_oauth_redirect_' . hash( 'sha256', $state ),
+				$redirect_uri,
+				15 * MINUTE_IN_SECONDS
+			);
 
 			$params = array(
 				'client_id'              => $client_id,
-				'redirect_uri'           => $this->get_redirect_uri(),
+				'redirect_uri'           => $redirect_uri,
 				'response_type'          => 'code',
 				'scope'                  => $scope,
 				'access_type'            => 'offline',
 				'prompt'                 => 'consent',
 				'include_granted_scopes' => 'false',
-				'state'                  => wp_create_nonce( 'drivdoli_oauth_state' ),
+				'state'                  => $state,
 			);
 
 			return 'https://accounts.google.com/o/oauth2/v2/auth?' . http_build_query( $params, '', '&' );
@@ -238,6 +259,10 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 		 * Handle OAuth callback from Google.
 		 */
 		public function handle_oauth_callback() {
+			if ( class_exists( 'WC_Google_Drive_Folders' ) ) {
+				return;
+			}
+
 			if ( ! current_user_can( 'manage_options' ) ) {
 				wp_die( esc_html__( 'You do not have permission to perform this action.', 'drive-downloads-lite' ) );
 			}
@@ -245,6 +270,22 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 			$state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
 			if ( empty( $state ) || ! wp_verify_nonce( $state, 'drivdoli_oauth_state' ) ) {
 				wp_die( esc_html__( 'Security check failed (invalid state). Please try connecting again.', 'drive-downloads-lite' ) );
+			}
+
+			$redirect_transient_key = 'drivdoli_oauth_redirect_' . hash( 'sha256', $state );
+			$stored_redirect         = get_transient( $redirect_transient_key );
+			delete_transient( $redirect_transient_key );
+
+			if ( is_string( $stored_redirect ) && '' !== $stored_redirect ) {
+				$this->oauth_redirect_uri_override = esc_url_raw( $stored_redirect );
+			} else {
+				$callback_action = isset( $_REQUEST['action'] )
+					? sanitize_key( wp_unslash( $_REQUEST['action'] ) )
+					: '';
+
+				if ( 'drivdoli_oauth_callback' === $callback_action ) {
+					$this->oauth_redirect_uri_override = $this->get_legacy_redirect_uri();
+				}
 			}
 
 			if ( empty( $_GET['code'] ) ) {

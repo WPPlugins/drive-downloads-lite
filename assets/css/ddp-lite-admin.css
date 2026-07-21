@@ -1,692 +1,1189 @@
-:root {
-  --wcgdf-bg: #f7f8fb;
-  --wcgdf-surface: #ffffff;
-  --wcgdf-surface-2: #fafbff;
-  --wcgdf-border: #e6e7ec;
-  --wcgdf-text: #111827;
-  --wcgdf-muted: #6b7280;
-  --wcgdf-primary: #6366f1;
-  --wcgdf-primary-600: #4f46e5;
-  --wcgdf-primary-700: #4338ca;
-  --wcgdf-success: #10b981;
-  --wcgdf-danger: #ef4444;
-  --wcgdf-danger-600: #dc2626;
-  --wcgdf-ring: rgba(99, 102, 241, .38);
-  --wcgdf-radius: 12px;
-  --wcgdf-input-radius: 10px;
-  --wcgdf-shadow: 0 8px 28px rgba(16, 24, 40, .08);
-  --wcgdf-shadow-sm: 0 2px 8px rgba(16, 24, 40, .05);
+/* Drive Downloads Lite 2.2.1 — admin interface aligned with Drive Downloads Pro. */
+.ddll-settings-page {
+  --ddll-bg: #f6f7fb;
+  --ddll-surface: #ffffff;
+  --ddll-surface-soft: #f8fafc;
+  --ddll-border: #dfe4ec;
+  --ddll-border-strong: #cbd3df;
+  --ddll-text: #172033;
+  --ddll-muted: #667085;
+  --ddll-primary: #2563eb;
+  --ddll-primary-dark: #1d4ed8;
+  --ddll-primary-soft: #eff6ff;
+  --ddll-success: #15803d;
+  --ddll-success-soft: #f0fdf4;
+  --ddll-danger: #b42318;
+  --ddll-danger-soft: #fff1f2;
+  --ddll-warning: #9a6700;
+  --ddll-warning-soft: #fffbeb;
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  margin: 20px 20px 40px 0;
+  color: var(--ddll-text);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --wcgdf-bg: #0e1015;
-    --wcgdf-surface: #121521;
-    --wcgdf-surface-2: #151a28;
-    --wcgdf-border: #1f2536;
-    --wcgdf-text: #eef2ff;
-    --wcgdf-muted: #a8b0c3;
-    --wcgdf-shadow: 0 10px 28px rgba(0, 0, 0, .45);
-    --wcgdf-shadow-sm: 0 4px 12px rgba(0, 0, 0, .35);
-  }
+.ddll-settings-page *,
+.ddll-settings-page *::before,
+.ddll-settings-page *::after {
+  box-sizing: border-box;
 }
 
-.wcgdf-container {
-  max-width: 100%;
-  padding: 0 2px;
-  color: var(--wcgdf-text);
+.ddll-settings-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 92px;
+  margin: 0 0 18px;
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(135deg, #7c8cf7 0%, #6a63f6 40%, #7a5ad1 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  box-shadow: 0 16px 38px rgba(84, 68, 190, 0.20);
 }
 
-.wcgdf-container h1 {
-  margin: 0 0 14px;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: .2px;
-  color: var(--wcgdf-text);
-}
-
-.wcgdf-card {
-  background: var(--wcgdf-surface);
-  border: 1px solid var(--wcgdf-border);
-  border-radius: var(--wcgdf-radius);
-  padding: 22px 22px;
-  margin: 18px 0;
-  box-shadow: var(--wcgdf-shadow);
-}
-
-.wcgdf-card h2 {
-  margin: 0 0 14px;
-  font-size: 16px;
-  letter-spacing: .2px;
-  font-weight: 700;
-  color: var(--wcgdf-text);
-}
-
-.wcgdf-card + .wcgdf-card {
-  margin-top: 22px;
-}
-
-.wcgdf-form-row {
-  margin-bottom: 18px;
-}
-
-.wcgdf-form-row label {
+.ddll-settings-hero::before,
+.ddll-settings-hero::after {
+  position: absolute;
+  z-index: -1;
   display: block;
-  font-weight: 600;
-  margin: 0 0 8px;
-  color: var(--wcgdf-text);
+  content: "";
+  pointer-events: none;
+  border-radius: 999px;
 }
 
-.wcgdf-form-row small {
-  display: block;
-  margin-top: 12px;
-  color: var(--wcgdf-muted);
-  font-size: 12px;
+.ddll-settings-hero::before {
+  top: -92px;
+  right: 8%;
+  width: 220px;
+  height: 220px;
+  background: rgba(255, 255, 255, 0.10);
 }
 
-.wcgdf-form-row input[type="text"],
-.wcgdf-form-row input[type="password"],
-.wcgdf-form-row input[type="url"],
-.wcgdf-form-row input[type="email"],
-.wcgdf-form-row input[type="number"],
-.wcgdf-form-row select,
-.wcgdf-form-row textarea {
-  width: 100%;
-  max-width: 560px;
-  padding: 10px 12px;
-  border: 1px solid var(--wcgdf-border);
-  border-radius: var(--wcgdf-input-radius);
-  background: var(--wcgdf-surface-2);
-  box-shadow: var(--wcgdf-shadow-sm);
-  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+.ddll-settings-hero::after {
+  right: -68px;
+  bottom: -118px;
+  width: 250px;
+  height: 250px;
+  background: rgba(255, 255, 255, 0.08);
 }
 
-.wcgdf-form-row textarea {
-  min-height: 110px;
-  resize: vertical;
+.ddll-settings-hero__icon,
+.ddll-status-card__icon,
+.ddll-settings-card__icon,
+.ddll-documentation-card__icon,
+.ddll-upgrade-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: var(--ddll-primary);
+  background: var(--ddll-primary-soft);
+  border: 1px solid #dbeafe;
 }
 
-.wcgdf-form-row input:focus,
-.wcgdf-form-row select:focus,
-.wcgdf-form-row textarea:focus {
-  outline: none;
-  border-color: var(--wcgdf-primary-600);
-  box-shadow: 0 0 0 3px var(--wcgdf-ring);
-  background: #fff;
+.ddll-settings-hero__icon {
+  width: 48px;
+  height: 48px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.24);
+  border-radius: 13px;
+  backdrop-filter: saturate(160%) blur(4px);
 }
 
-.wcgdf-user-connection,
-.wcgdf-user-conecion {
+.ddll-settings-hero__icon .dashicons {
+  width: 25px;
+  height: 25px;
+  font-size: 25px;
+  line-height: 25px;
+}
+
+.ddll-settings-hero__content {
+  min-width: 0;
+}
+
+.ddll-settings-hero__title-row {
   display: flex;
   align-items: center;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 9px;
 }
 
-.wcgdf-status-card {
-  position: relative;
-  border-radius: var(--wcgdf-radius);
-  padding: 26px 22px;
-  margin: 18px 0 24px;
+.ddll-settings-page .ddll-settings-hero h1 {
+  margin: 0;
+  padding: 0;
   color: #fff;
-  overflow: hidden;
-  background: linear-gradient(135deg, #7c8cf7 0%, #6a63f6 40%, #7a5ad1 100%);
-  box-shadow: var(--wcgdf-shadow);
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
+  font-size: 23px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
-.wcgdf-status-card:after {
-  content: "";
-  position: absolute;
-  inset: -40% -10% auto auto;
-  width: 65%;
-  height: 200%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, .18), transparent 60%);
-  transform: rotate(18deg);
-  pointer-events: none;
+.ddll-settings-hero p {
+  max-width: 790px;
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.ddll-edition-badge,
+.ddll-product-settings-panel__badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ddll-edition-badge {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: saturate(160%) blur(4px);
+}
+
+.ddll-product-settings-panel__badge {
+  color: #4338ca;
+  background: #eef2ff;
+  border: 1px solid #d9ddff;
+}
+
+.ddll-page-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 0 0 18px;
+  padding: 13px 15px;
+  border: 1px solid;
+  border-radius: 12px;
+}
+
+.ddll-page-notice p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ddll-page-notice .dashicons {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  font-size: 18px;
+  line-height: 18px;
+}
+
+.ddll-page-notice--success {
+  color: #166534;
+  background: var(--ddll-success-soft);
+  border-color: #bbf7d0;
+}
+
+.ddll-status-card,
+.ddll-settings-card,
+.ddll-documentation-card,
+.ddll-upgrade-card {
+  background: var(--ddll-surface);
+  border: 1px solid var(--ddll-border);
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(16, 24, 40, 0.045);
+}
+
+.ddll-status-card {
+  margin: 0 0 18px;
+  overflow: hidden;
+}
+
+.ddll-status-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 19px 21px;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border-bottom: 1px solid var(--ddll-border);
+}
+
+.ddll-status-card__heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.ddll-status-card__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+}
+
+.ddll-status-card__icon .dashicons {
+  width: 21px;
+  height: 21px;
+  font-size: 21px;
+  line-height: 21px;
+}
+
+.ddll-status-card__heading h2,
+.ddll-settings-card__header h2,
+.ddll-documentation-card h2,
+.ddll-upgrade-card h2 {
+  margin: 0;
+  padding: 0;
+  color: var(--ddll-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.ddll-status-card__heading p,
+.ddll-settings-card__header p,
+.ddll-documentation-card p,
+.ddll-upgrade-card p {
+  margin: 4px 0 0;
+  color: var(--ddll-muted);
+  font-size: 13px;
+  line-height: 1.55;
 }
 
 .wcgdf-badge {
-  display: inline-block;
-  align-self: flex-start;
-  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  min-height: 29px;
+  padding: 6px 10px;
+  border: 1px solid;
   border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .3px;
-  background: rgba(255, 255, 255, .22);
-  border: 1px solid rgba(255, 255, 255, .25);
-  backdrop-filter: saturate(180%) blur(4px);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.wcgdf-badge > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .wcgdf-badge.connected {
-  background: rgba(16, 185, 129, .9);
-  border-color: rgba(5, 150, 105, 1);
+  color: var(--ddll-success);
+  background: var(--ddll-success-soft);
+  border-color: #bbf7d0;
 }
 
 .wcgdf-badge.disconnected {
-  background: rgba(239, 68, 68, .9);
-  border-color: rgba(220, 38, 38, 1);
+  color: var(--ddll-danger);
+  background: var(--ddll-danger-soft);
+  border-color: #fecdd3;
+}
+
+.ddll-status-card__body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--ddll-surface-soft);
+}
+
+.ddll-status-detail {
+  min-width: 0;
+  padding: 15px;
+  background: #fff;
+  border: 1px solid var(--ddll-border);
+  border-radius: 12px;
+}
+
+.ddll-status-detail__label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  color: var(--ddll-muted);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.ddll-status-detail__label .dashicons {
+  width: 16px;
+  height: 16px;
+  color: var(--ddll-primary);
+  font-size: 16px;
+  line-height: 16px;
+}
+
+.wcgdf-user-info,
+.wcgdf-token-info {
+  min-width: 0;
+  color: var(--ddll-text);
 }
 
 .wcgdf-user-info {
   display: flex;
   align-items: center;
-  gap: 14px;
-  background: #fff;
-  color: #4b5563;
-  padding: 14px;
-  border-radius: 10px;
-}
-
-.wcgdf-user-photo {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, .85);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, .18);
-  object-fit: cover;
-}
-
-.wcgdf-user-details h3 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.wcgdf-user-details p {
-  margin: 4px 0 0;
-  opacity: .95;
-}
-
-.wcgdf-token-info {
-  background: rgba(255, 255, 255, .12);
-  padding: 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, .2);
+  gap: 11px;
 }
 
 .wcgdf-user-info p,
 .wcgdf-token-info p {
-  margin: 6px 0;
+  margin: 4px 0;
+  color: var(--ddll-text);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.wcgdf-user-photo {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border: 1px solid var(--ddll-border);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.wcgdf-user-details {
+  min-width: 0;
+}
+
+.wcgdf-user-details h3 {
+  margin: 0;
+  color: var(--ddll-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.wcgdf-user-details p {
+  margin: 3px 0 0;
+  color: var(--ddll-muted);
+  font-size: 12px;
+}
+
+.ddll-status-card__actions,
+.ddll-settings-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 15px 20px;
+  background: #fff;
+  border-top: 1px solid var(--ddll-border);
 }
 
 .wcgdf-buttons {
-  display: flex;
-  gap: 10px;
   flex-wrap: wrap;
 }
 
-.wcgdf-btn {
+.wcgdf-btn,
+.ddll-documentation-card__button,
+.ddll-upgrade-card__button {
   appearance: none;
   -webkit-appearance: none;
-  padding: 10px 18px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease, color .2s ease, opacity .2s ease, border-color .2s ease;
-  box-shadow: var(--wcgdf-shadow-sm);
-  will-change: transform;
+  min-height: 40px;
+  margin: 0;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  box-shadow: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-decoration: none;
+  text-shadow: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
 }
 
-.wcgdf-btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--wcgdf-ring), var(--wcgdf-shadow);
+.wcgdf-btn .dashicons,
+.ddll-documentation-card__button .dashicons,
+.ddll-upgrade-card__button .dashicons {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+  line-height: 17px;
 }
 
-.wcgdf-btn-primary {
-  background: var(--wcgdf-primary);
-  border-color: var(--wcgdf-primary-600);
+.wcgdf-btn-primary,
+.wcgdf-btn-primary:visited,
+.ddll-upgrade-card__button,
+.ddll-upgrade-card__button:visited {
   color: #fff;
+  background: var(--ddll-primary);
+  border-color: var(--ddll-primary);
 }
 
-.wcgdf-btn-primary:hover {
-  background: var(--wcgdf-primary-600);
-  border-color: var(--wcgdf-primary-700);
-  transform: translateY(-1px);
-  box-shadow: 0 12px 26px rgba(99, 102, 241, .28);
-}
-
-/* Keep primary actions rounded and remove the extra WordPress focus ring. */
-.wp-admin .wcgdf-container .wcgdf-btn.wcgdf-btn-primary,
-.wp-admin .wcgdf-container .wcgdf-btn.wcgdf-btn-primary:visited {
-  box-sizing: border-box;
-  border-width: 1px !important;
-  border-style: solid !important;
-  border-radius: 999px !important;
-  -webkit-border-radius: 999px !important;
-  background-clip: padding-box;
-  overflow: hidden;
-  text-decoration: none !important;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.wp-admin .wcgdf-container .wcgdf-btn.wcgdf-btn-primary:focus,
-.wp-admin .wcgdf-container .wcgdf-btn.wcgdf-btn-primary:focus-visible,
-.wp-admin .wcgdf-container .wcgdf-btn.wcgdf-btn-primary:active {
-  background: var(--wcgdf-primary) !important;
-  border-color: var(--wcgdf-primary-600) !important;
-  border-radius: 999px !important;
-  -webkit-border-radius: 999px !important;
-  color: #fff !important;
-  outline: 0 !important;
-  box-shadow: var(--wcgdf-shadow-sm) !important;
-  transform: none !important;
-  text-decoration: none !important;
-}
-
-.wcgdf-btn-secondary {
-  background: #f3f4ff;
-  color: var(--wcgdf-primary-700);
-  border-color: #e0e7ff;
-}
-
-.wcgdf-btn-secondary:hover {
-  background: #e0e7ff;
-  border-color: var(--wcgdf-primary-600);
-  color: var(--wcgdf-primary-700)!important;
-  transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(148, 163, 255, .28);
-}
-
-/* Keep the Google connection action visually identical during every interaction. */
-.wcgdf-status-card .wcgdf-btn-connect {
-  width: 230px;
-  min-width: 230px;
-  max-width: 230px;
-  height: 42px;
-  min-height: 42px;
-  padding: 10px 18px;
-  box-sizing: border-box;
-  font-family: inherit;
-  line-height: 20px;
-  white-space: nowrap;
-  appearance: none !important;
-  -webkit-appearance: none !important;
-  background: #ffffff;
-  background-clip: padding-box !important;
-  border: 1px solid #dbeafe !important;
-  border-radius: 999px !important;
-  -webkit-border-radius: 999px !important;
-  color: var(--wcgdf-primary-700);
-  box-shadow: 0 7px 18px rgba(15, 23, 42, .14);
-  overflow: hidden !important;
-  clip-path: inset(0 round 999px);
-  transform: none !important;
-  transition: none !important;
-  text-decoration: none !important;
-  outline: none !important;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Prevent WordPress/browser interaction states from drawing a square focus shape. */
-.wp-admin .wcgdf-status-card .wcgdf-btn.wcgdf-btn-connect,
-.wp-admin .wcgdf-status-card .wcgdf-btn.wcgdf-btn-connect:hover,
-.wp-admin .wcgdf-status-card .wcgdf-btn.wcgdf-btn-connect:focus,
-.wp-admin .wcgdf-status-card .wcgdf-btn.wcgdf-btn-connect:focus-visible,
-.wp-admin .wcgdf-status-card .wcgdf-btn.wcgdf-btn-connect:active,
-.wp-admin .wcgdf-status-card .wcgdf-btn.wcgdf-btn-connect:visited {
-  border-radius: 999px !important;
-  -webkit-border-radius: 999px !important;
-  overflow: hidden !important;
-  outline: 0 !important;
-}
-
-/* Do not alter the enabled button on hover, focus or click. */
-.wcgdf-status-card a.wcgdf-btn-connect.is-ready,
-.wcgdf-status-card a.wcgdf-btn-connect.is-ready:hover,
-.wcgdf-status-card a.wcgdf-btn-connect.is-ready:focus,
-.wcgdf-status-card a.wcgdf-btn-connect.is-ready:focus-visible,
-.wcgdf-status-card a.wcgdf-btn-connect.is-ready:active,
-.wcgdf-status-card a.wcgdf-btn-connect.is-ready:visited {
-  background: #ffffff !important;
-  border: 1px solid #dbeafe !important;
-  color: var(--wcgdf-primary-700) !important;
-  box-shadow: 0 7px 18px rgba(15, 23, 42, .14) !important;
-  transform: none !important;
-  text-decoration: none !important;
-  outline: none !important;
-}
-
-.wcgdf-status-card .wcgdf-btn-connect::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  flex: 0 0 8px;
-  border-radius: 50%;
-  background: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
-}
-
-.wcgdf-status-card .wcgdf-btn-connect.is-unavailable[disabled],
-.wcgdf-status-card .wcgdf-btn-connect.is-unavailable[disabled]:hover,
-.wcgdf-status-card .wcgdf-btn-connect.is-unavailable[disabled]:focus,
-.wcgdf-status-card .wcgdf-btn-connect.is-unavailable[disabled]:active {
-  background: rgba(255, 255, 255, .72) !important;
-  border: 1px solid #d8dee8 !important;
-  color: #64748b !important;
-  opacity: 1;
-  box-shadow: none !important;
-  transform: none !important;
-  outline: none !important;
-}
-
-.wcgdf-status-card .wcgdf-btn-connect.is-unavailable::before {
-  background: #94a3b8;
-  box-shadow: 0 0 0 3px rgba(148, 163, 184, .14);
-}
-
-.wcgdf-status-card .wcgdf-btn-connect.is-connected[disabled],
-.wcgdf-status-card .wcgdf-btn-connect.is-connected[disabled]:hover,
-.wcgdf-status-card .wcgdf-btn-connect.is-connected[disabled]:focus,
-.wcgdf-status-card .wcgdf-btn-connect.is-connected[disabled]:active {
-  background: #ffffff !important;
-  border: 1px solid #86efac !important;
-  color: #047857 !important;
-  opacity: 1;
-  box-shadow: 0 7px 18px rgba(15, 23, 42, .12) !important;
-  transform: none !important;
-  outline: none !important;
-}
-
-.wcgdf-status-card .wcgdf-btn-connect.is-connected::before {
-  background: #10b981;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, .14);
-}
-
-.wcgdf-status-card .wcgdf-btn-secondary {
-  background: transparent;
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, .8);
-}
-
-.wcgdf-status-card .wcgdf-btn-secondary:hover {
-  background: rgba(255, 255, 255, .1);
-  border-color: #ffffff;
-  color: #ffffff;
-  transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(15, 23, 42, .25);
-}
-
-.wcgdf-btn-danger {
-  background: var(--wcgdf-danger);
-  border-color: var(--wcgdf-danger-600);
+.wcgdf-btn-primary:hover,
+.ddll-upgrade-card__button:hover {
   color: #fff;
+  background: var(--ddll-primary-dark);
+  border-color: var(--ddll-primary-dark);
 }
 
-.wcgdf-btn-danger:hover {
-  background: var(--wcgdf-danger-600);
-  border-color: #b91c1c;
-  transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(248, 113, 113, .35);
+.wcgdf-btn-secondary,
+.wcgdf-btn-secondary:visited,
+.ddll-documentation-card__button,
+.ddll-documentation-card__button:visited {
+  color: #344054;
+  background: #fff;
+  border-color: var(--ddll-border-strong);
+}
+
+.wcgdf-btn-secondary:hover,
+.ddll-documentation-card__button:hover {
+  color: var(--ddll-primary-dark);
+  background: var(--ddll-primary-soft);
+  border-color: #bfdbfe;
 }
 
 .wcgdf-btn[disabled],
 .wcgdf-btn.is-disabled {
-  opacity: .55;
-  pointer-events: none;
+  opacity: 0.55;
   cursor: default;
-  filter: grayscale(.1);
-}
-
-.wcgdf-submit-btn {
-  background: var(--wcgdf-primary);
-  color: #fff;
-  padding: 12px 28px;
-  border: none;
-  border-radius: 999px;
-  font-size: 15px;
-  font-weight: 800;
-  box-shadow: 0 10px 24px rgba(99, 102, 241, .28);
-  cursor: pointer;
-  transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease, color .2s ease, opacity .2s ease;
-}
-
-.wcgdf-submit-btn:hover {
-  background: var(--wcgdf-primary-600);
-  transform: translateY(-1px);
-  box-shadow: 0 12px 26px rgba(79, 70, 229, .35);
-}
-
-.wcgdf-submit-btn:active {
-  transform: translateY(0);
+  pointer-events: none;
 }
 
 .wcgdf-loading {
-  opacity: .65;
-  pointer-events: none;
   position: relative;
-  padding-right: 34px;
+  opacity: 0.7;
+  pointer-events: none;
 }
 
 .wcgdf-loading::after {
   content: "";
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  width: 16px;
-  height: 16px;
-  margin-top: -8px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, .7);
-  border-top-color: transparent;
-  animation: wcgdf-spin .8s linear infinite;
+  animation: ddll-spin 0.75s linear infinite;
 }
 
-.wcgdf-form-row input:disabled,
-.wcgdf-form-row select:disabled,
-.wcgdf-form-row textarea:disabled {
-  opacity: .7;
-  cursor: not-allowed;
-  background: none;
+.ddll-settings-form {
+  display: grid;
+  gap: 18px;
+  margin: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  .wcgdf-card {
-    background: var(--wcgdf-surface);
-    border-color: var(--wcgdf-border);
-  }
-
-  .wcgdf-form-row input,
-  .wcgdf-form-row select,
-  .wcgdf-form-row textarea {
-    background: var(--wcgdf-surface-2);
-    color: var(--wcgdf-text);
-  }
-
-  .wcgdf-status-card .wcgdf-btn-primary {
-    background: #f9fafb;
-    border-color: #e5e7eb;
-    color: var(--wcgdf-primary-700);
-  }
-
-  .wcgdf-status-card .wcgdf-btn-secondary {
-    border-color: rgba(255, 255, 255, .9);
-  }
-}
-.wcgdf-container a:not(.wcgdf-btn):active,
-.wcgdf-container a:not(.wcgdf-btn):hover {
-  color: #fff;
-}
-@keyframes wcgdf-spin {
-  to {
-    transform: rotate(360deg);
-  }
+.ddll-settings-card {
+  overflow: hidden;
 }
 
-@media (max-width: 1024px) {
-  .wcgdf-container {
-    padding: 0 10px;
-  }
-
-  .wcgdf-status-card {
-    padding: 22px 18px;
-  }
-
-  .wcgdf-user-connection,
-  .wcgdf-user-conecion {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .wcgdf-user-info {
-    flex-direction: row;
-  }
-
-  .wcgdf-buttons {
-    justify-content: flex-start;
-  }
+.ddll-settings-card__header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 18px 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border-bottom: 1px solid var(--ddll-border);
 }
 
-@media (max-width: 768px) {
-  .wcgdf-container {
-    padding: 0 8px;
-  }
-
-  .wcgdf-status-card {
-    padding: 20px 14px;
-    gap: 20px;
-  }
-
-  .wcgdf-user-connection,
-  .wcgdf-user-conecion {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 14px;
-  }
-
-  .wcgdf-user-info {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .wcgdf-buttons {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .wcgdf-btn {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .wcgdf-status-card .wcgdf-btn-connect {
-    width: 100%;
-    min-width: 0;
-    max-width: none;
-  }
-
-  .wcgdf-card {
-    padding: 18px 14px;
-  }
-
-  .wcgdf-form-row input[type="text"],
-  .wcgdf-form-row input[type="password"],
-  .wcgdf-form-row input[type="url"],
-  .wcgdf-form-row input[type="email"],
-  .wcgdf-form-row input[type="number"],
-  .wcgdf-form-row select,
-  .wcgdf-form-row textarea {
-    max-width: 100%;
-  }
+.ddll-settings-card__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
 }
 
+.ddll-settings-card__icon .dashicons {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  line-height: 20px;
+}
 
-/* Drive Downloads Pro upgrade banner. */
-.wcgdf-pro-upgrade {
+.ddll-settings-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 17px 20px 0;
+  padding: 12px 13px;
+  color: #7a5100;
+  background: var(--ddll-warning-soft);
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+}
+
+.ddll-settings-warning .dashicons {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  font-size: 18px;
+  line-height: 18px;
+}
+
+.ddll-settings-warning p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.ddll-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px;
+}
+
+.ddll-settings-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ddll-field {
+  min-width: 0;
+}
+
+.ddll-field--wide {
+  grid-column: 1 / -1;
+}
+
+.ddll-field > label {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--ddll-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.ddll-field input[type="text"],
+.ddll-field input[type="password"],
+.ddll-field input[type="url"] {
+  width: 100%;
+  max-width: none;
+  min-height: 43px;
+  margin: 0;
+  padding: 9px 11px;
+  color: var(--ddll-text);
+  background: #fff;
+  border: 1px solid var(--ddll-border-strong);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.035);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.ddll-field input:hover {
+  border-color: #aeb8c7;
+}
+
+.ddll-field > p {
+  margin: 7px 0 0;
+  color: var(--ddll-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ddll-redirect-url {
+  display: block;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 10px 11px;
+  color: #344054;
+  background: var(--ddll-surface-soft);
+  border: 1px solid var(--ddll-border);
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ddll-settings-actions {
+  margin-top: -18px;
+  border: 1px solid var(--ddll-border);
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 4px 16px rgba(16, 24, 40, 0.035);
+}
+
+.ddll-save-button {
+  min-width: 150px;
+}
+
+.ddll-documentation-card,
+.ddll-upgrade-card {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 18px;
   align-items: center;
-  padding: 20px 22px;
-  background: var(--wcgdf-surface);
-  border-color: rgba(99, 102, 241, .28);
-  box-shadow: var(--wcgdf-shadow-sm);
+  gap: 16px;
+  margin-top: 18px;
+  padding: 19px 20px;
 }
 
-.wcgdf-pro-upgrade__icon {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  border-radius: 12px;
-  background: #eef2ff;
-  color: var(--wcgdf-primary-700);
+.ddll-documentation-card__icon,
+.ddll-upgrade-card__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
 }
 
-.wcgdf-pro-upgrade__icon .dashicons {
-  width: 24px;
-  height: 24px;
-  font-size: 24px;
+.ddll-documentation-card__icon .dashicons,
+.ddll-upgrade-card__icon .dashicons {
+  width: 21px;
+  height: 21px;
+  font-size: 21px;
+  line-height: 21px;
 }
 
-.wcgdf-pro-upgrade__content h2 {
-  margin-bottom: 6px;
-  font-size: 17px;
-  font-weight: 650;
+.ddll-documentation-card__content,
+.ddll-upgrade-card__content {
+  min-width: 0;
 }
 
-.wcgdf-pro-upgrade__content p {
-  max-width: 820px;
-  margin: 0;
-  color: var(--wcgdf-muted);
-  line-height: 1.6;
-}
-
-.wcgdf-pro-upgrade__action {
-  margin-left: 8px;
-}
-
-.wcgdf-pro-upgrade__action .wcgdf-btn {
+.ddll-documentation-card__button,
+.ddll-upgrade-card__button {
   white-space: nowrap;
 }
 
-.wcgdf-pro-upgrade__action .dashicons {
+.ddll-upgrade-card {
+  border-color: #d9ddff;
+  background: linear-gradient(135deg, #ffffff 0%, #fafaff 100%);
+}
+
+.ddll-upgrade-card__eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: #4f46e5;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Keep WordPress interaction styles from changing the plugin controls after click. */
+.wp-admin .ddll-settings-page a:focus,
+.wp-admin .ddll-settings-page a:focus-visible,
+.wp-admin .ddll-settings-page a:active,
+.wp-admin .ddll-settings-page button:focus,
+.wp-admin .ddll-settings-page button:focus-visible,
+.wp-admin .ddll-settings-page button:active,
+.wp-admin .ddll-settings-page input:focus,
+.wp-admin .ddll-settings-page input:focus-visible,
+.wp-admin .ddll-settings-page input:active {
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+.wp-admin .ddll-settings-page .ddll-field input:focus,
+.wp-admin .ddll-settings-page .ddll-field input:focus-visible,
+.wp-admin .ddll-settings-page .ddll-field input:active {
+  color: var(--ddll-text) !important;
+  background: #fff !important;
+  border-color: var(--ddll-border-strong) !important;
+}
+
+.wp-admin .ddll-settings-page .wcgdf-btn:focus,
+.wp-admin .ddll-settings-page .wcgdf-btn:focus-visible,
+.wp-admin .ddll-settings-page .wcgdf-btn:active,
+.wp-admin .ddll-settings-page .ddll-documentation-card__button:focus,
+.wp-admin .ddll-settings-page .ddll-documentation-card__button:active,
+.wp-admin .ddll-settings-page .ddll-upgrade-card__button:focus,
+.wp-admin .ddll-settings-page .ddll-upgrade-card__button:active {
+  text-decoration: none !important;
+  transform: none !important;
+}
+
+/* WooCommerce product editor — Lite panel aligned with the Pro product panel. */
+#woocommerce-product-data #ddll-product-settings-panel.ddll-product-settings-panel {
+  --ddll-product-accent: #2563eb;
+  --ddll-product-accent-dark: #1d4ed8;
+  --ddll-product-accent-soft: #eff6ff;
+  --ddll-product-text: #172033;
+  --ddll-product-muted: #667085;
+  --ddll-product-border: #dfe4ec;
+  --ddll-product-border-strong: #cbd3df;
+  box-sizing: border-box;
+  width: auto;
+  margin: 18px;
+  overflow: hidden;
+  clear: both;
+  color: var(--ddll-product-text);
+  background: #fff;
+  border: 1px solid var(--ddll-product-border);
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel *,
+#woocommerce-product-data #ddll-product-settings-panel *::before,
+#woocommerce-product-data #ddll-product-settings-panel *::after {
+  box-sizing: border-box;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-panel__header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  min-height: 74px;
+  padding: 17px 19px;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
+  border-bottom: 1px solid var(--ddll-product-border);
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-panel__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 41px;
+  height: 41px;
+  margin: 0;
+  color: var(--ddll-product-accent);
+  background: var(--ddll-product-accent-soft);
+  border: 1px solid #dbeafe;
+  border-radius: 11px;
+  font-size: 21px;
+  line-height: 1;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-panel__heading {
+  min-width: 0;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-panel__heading h3 {
+  margin: 0;
+  padding: 0;
+  color: var(--ddll-product-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-panel__heading p {
+  margin: 4px 0 0;
+  color: var(--ddll-product-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-panel__content {
+  display: grid;
+  gap: 14px;
+  padding: 17px;
+  background: #f7f9fc;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-section {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--ddll-product-border);
+  border-radius: 12px;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-section__heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 47px;
+  padding: 12px 15px;
+  background: #fcfdff;
+  border-bottom: 1px solid var(--ddll-product-border);
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-section__heading .dashicons {
   width: 18px;
   height: 18px;
+  color: var(--ddll-product-accent);
   font-size: 18px;
+  line-height: 18px;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-section__heading h4 {
+  margin: 0;
+  color: var(--ddll-product-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 15px;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel p.form-field.ddll-product-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: auto;
+  margin: 0 !important;
+  padding: 14px !important;
+  float: none !important;
+  clear: none !important;
+  background: #fff;
+  border: 1px solid var(--ddll-product-border);
+  border-radius: 10px;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel p.form-field.ddll-product-field > label {
+  width: auto;
+  margin: 0 0 8px;
+  padding: 0;
+  float: none;
+  color: var(--ddll-product-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel p.form-field.ddll-product-field > input[type="text"] {
+  width: 100%;
+  min-height: 41px;
+  margin: 0;
+  padding: 8px 10px;
+  float: none;
+  color: var(--ddll-product-text);
+  background: #fff;
+  border: 1px solid var(--ddll-product-border-strong);
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .woocommerce-help-tip {
+  margin: 0 0 0 5px;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel input:focus,
+#woocommerce-product-data #ddll-product-settings-panel input:focus-visible,
+#woocommerce-product-data #ddll-product-settings-panel input:active,
+#woocommerce-product-data #ddll-product-settings-panel a:focus,
+#woocommerce-product-data #ddll-product-settings-panel a:active {
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel p.form-field.ddll-product-field > input[type="text"]:focus,
+#woocommerce-product-data #ddll-product-settings-panel p.form-field.ddll-product-field > input[type="text"]:active {
+  border-color: var(--ddll-product-border-strong) !important;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-picker-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 14px;
+  border: 1px solid;
+  border-radius: 11px;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-picker-status > .dashicons {
+  flex: 0 0 19px;
+  width: 19px;
+  height: 19px;
+  margin-top: 1px;
+  font-size: 19px;
+  line-height: 19px;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-picker-status strong {
+  display: block;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-picker-status p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-picker-status.is-ready {
+  color: #166534;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-picker-status.needs-setup {
+  color: #7a5100;
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-picker-status a {
+  color: inherit;
+  font-weight: 650;
+}
+
+/* Google Drive picker button in WooCommerce download rows. */
+#woocommerce-product-data .wcgdf-picker-summary-wrap {
+  vertical-align: middle;
+}
+
+#woocommerce-product-data .wcgdf-picker-btn-wrap {
+  width: 1%;
+  min-width: 194px;
+  padding-left: 8px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+#woocommerce-product-data .wcgdf-select-folder,
+.woocommerce_variation .wcgdf-select-folder,
+.woocommerce_variable_attributes .wcgdf-select-folder {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  margin: 0 !important;
+  padding: 6px 11px !important;
+  float: none !important;
+  color: #1d4ed8 !important;
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  line-height: 1.25 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+}
+
+#woocommerce-product-data .wcgdf-select-folder:hover,
+.woocommerce_variation .wcgdf-select-folder:hover,
+.woocommerce_variable_attributes .wcgdf-select-folder:hover {
+  color: #1e40af !important;
+  background: #dbeafe !important;
+  border-color: #93c5fd !important;
+}
+
+#woocommerce-product-data .wcgdf-select-folder:focus,
+#woocommerce-product-data .wcgdf-select-folder:focus-visible,
+#woocommerce-product-data .wcgdf-select-folder:active,
+.woocommerce_variation .wcgdf-select-folder:focus,
+.woocommerce_variation .wcgdf-select-folder:active,
+.woocommerce_variable_attributes .wcgdf-select-folder:focus,
+.woocommerce_variable_attributes .wcgdf-select-folder:active {
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+@keyframes ddll-spin {
+  to { transform: rotate(360deg); }
 }
 
 @media (max-width: 900px) {
-  .wcgdf-pro-upgrade {
+  .ddll-status-card__body,
+  .ddll-settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ddll-field--wide {
+    grid-column: auto;
+  }
+
+  .ddll-documentation-card,
+  .ddll-upgrade-card {
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .wcgdf-pro-upgrade__action {
+  .ddll-documentation-card__button,
+  .ddll-upgrade-card__button {
     grid-column: 2;
-    margin: 0;
+    justify-self: start;
   }
 }
 
-@media (max-width: 600px) {
-  .wcgdf-pro-upgrade {
-    grid-template-columns: 1fr;
+@media (max-width: 782px) {
+  .ddll-settings-page {
+    width: calc(100% - 12px);
+    margin: 14px 12px 30px 0;
   }
 
-  .wcgdf-pro-upgrade__icon {
+  .ddll-settings-hero,
+  .ddll-status-card__header {
+    align-items: flex-start;
+  }
+
+  .ddll-status-card__header {
+    flex-direction: column;
+  }
+
+  .ddll-status-card__actions,
+  .ddll-settings-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .wcgdf-btn,
+  .ddll-documentation-card__button,
+  .ddll-upgrade-card__button {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .ddll-documentation-card,
+  .ddll-upgrade-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ddll-documentation-card__icon,
+  .ddll-upgrade-card__icon {
     display: none;
   }
 
-  .wcgdf-pro-upgrade__action {
-    grid-column: 1;
+  .ddll-documentation-card__button,
+  .ddll-upgrade-card__button {
+    grid-column: auto;
   }
 
-  .wcgdf-pro-upgrade__action .wcgdf-btn {
-    width: 100%;
+  #woocommerce-product-data #ddll-product-settings-panel.ddll-product-settings-panel {
+    margin: 12px;
+  }
+
+  #woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-panel__header {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  #woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-panel__badge {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  #woocommerce-product-data .wcgdf-picker-btn-wrap {
+    min-width: 0;
+    white-space: normal;
+  }
+
+  #woocommerce-product-data .wcgdf-select-folder,
+  .woocommerce_variation .wcgdf-select-folder,
+  .woocommerce_variable_attributes .wcgdf-select-folder {
+    width: 100% !important;
+    white-space: normal !important;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  .wcgdf-pro-upgrade__icon {
-    background: rgba(99, 102, 241, .18);
-    color: #c7d2fe;
+@media (prefers-reduced-motion: reduce) {
+  .wcgdf-btn,
+  .ddll-documentation-card__button,
+  .ddll-upgrade-card__button,
+  #woocommerce-product-data .wcgdf-select-folder {
+    transition: none;
+  }
+
+  .wcgdf-loading::after {
+    animation: none;
+  }
+}
+
+.ddll-settings-form .ddll-settings-card:last-of-type {
+  border-radius: 16px 16px 0 0;
+}
+
+/* Keep Google Drive and native WooCommerce actions together, as in Pro. */
+#woocommerce-product-data .wcgdf-picker-btn-wrap,
+.woocommerce_variation .wcgdf-picker-btn-wrap,
+.woocommerce_variable_attributes .wcgdf-picker-btn-wrap {
+  width: 255px !important;
+  min-width: 255px !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+  vertical-align: middle !important;
+}
+
+#woocommerce-product-data .wcgdf-download-actions,
+.woocommerce_variation .wcgdf-download-actions,
+.woocommerce_variable_attributes .wcgdf-download-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+  vertical-align: middle !important;
+}
+
+#woocommerce-product-data .wcgdf-download-actions .button,
+.woocommerce_variation .wcgdf-download-actions .button,
+.woocommerce_variable_attributes .wcgdf-download-actions .button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  float: none !important;
+  clear: none !important;
+  white-space: nowrap !important;
+}
+
+#woocommerce-product-data .wcgdf-delete-cell,
+.woocommerce_variation .wcgdf-delete-cell,
+.woocommerce_variable_attributes .wcgdf-delete-cell {
+  width: 38px !important;
+  min-width: 38px !important;
+  padding-left: 12px !important;
+  vertical-align: middle !important;
+}
+
+#woocommerce-product-data ul.wc-tabs li.drivdoli_drive_options a::before {
+  content: "\f176";
+  font-family: dashicons;
+}
+
+@media (max-width: 1280px) {
+  #woocommerce-product-data .wcgdf-picker-btn-wrap,
+  .woocommerce_variation .wcgdf-picker-btn-wrap,
+  .woocommerce_variable_attributes .wcgdf-picker-btn-wrap {
+    width: 230px !important;
+    min-width: 230px !important;
+  }
+
+  #woocommerce-product-data .wcgdf-download-actions,
+  .woocommerce_variation .wcgdf-download-actions,
+  .woocommerce_variable_attributes .wcgdf-download-actions {
+    gap: 8px !important;
+  }
+}
+
+@media (max-width: 782px) {
+  #woocommerce-product-data .wcgdf-picker-btn-wrap,
+  .woocommerce_variation .wcgdf-picker-btn-wrap,
+  .woocommerce_variable_attributes .wcgdf-picker-btn-wrap {
+    width: auto !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+  }
+
+  #woocommerce-product-data .wcgdf-download-actions,
+  .woocommerce_variation .wcgdf-download-actions,
+  .woocommerce_variable_attributes .wcgdf-download-actions {
+    align-items: stretch !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    white-space: normal !important;
+  }
+
+  #woocommerce-product-data .wcgdf-download-actions .button,
+  .woocommerce_variation .wcgdf-download-actions .button,
+  .woocommerce_variable_attributes .wcgdf-download-actions .button {
+    width: 100% !important;
+    white-space: normal !important;
   }
 }

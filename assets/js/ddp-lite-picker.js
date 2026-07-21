@@ -274,33 +274,36 @@ jQuery(function ($) {
     const $rowTable = $uploadBtn.closest('tr');
     const $rowLike = $uploadBtn.closest('.wc-download-row, .wc-metabox');
 
-    let $btn;
+    const $btn = $('<button type="button" class="button wcgdf-select-folder wcgdf-select-folder-inline"></button>').text(label);
 
     if ($rowTable.length) {
       $rowTable.addClass('wcgdf-picker-summary-wrap');
+      const $targetCell = $uploadBtn.closest('td, .file_url_choose');
 
-      let $targetCell = $uploadBtn.closest('td, .file_url_choose');
-      if (!$targetCell.length) {
-        $targetCell = $rowTable.children('td').last();
+      if ($targetCell.length) {
+        $targetCell.addClass('wcgdf-picker-btn-wrap file_url_choose');
+
+        let $actions = $targetCell.children('.wcgdf-download-actions').first();
+        if (!$actions.length) {
+          $actions = $('<span class="wcgdf-download-actions"></span>');
+          $uploadBtn.before($actions);
+          $actions.append($uploadBtn.detach());
+        }
+
+        $actions.prepend($btn);
+      } else {
+        $uploadBtn.before($btn);
       }
 
-      $btn = $('<button type="button" class="button wcgdf-select-folder"></button>').text(label);
-      const $btnCell = $('<td class="wcgdf-picker-btn-wrap"></td>').append($btn);
-      $btnCell.insertAfter($targetCell);
+      const $deleteCell = $rowTable.find('a.delete').first().closest('td');
+      if ($deleteCell.length) {
+        $deleteCell.addClass('wcgdf-delete-cell');
+      }
     } else if ($rowLike.length) {
       $rowLike.addClass('wcgdf-picker-summary-wrap');
-
-      $btn = $('<button type="button" class="button wcgdf-select-folder"></button>')
-        .text(label)
-        .css('margin-top', '8px');
-
-      $btn.insertAfter($uploadBtn);
+      $uploadBtn.before($btn);
     } else {
-      $btn = $('<button type="button" class="button wcgdf-select-folder"></button>')
-        .text(label)
-        .css('margin-top', '8px');
-
-      $btn.insertAfter($uploadBtn);
+      $uploadBtn.before($btn);
     }
 
     $uploadBtn.data('drivdoli-bound', true);
