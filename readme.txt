@@ -5,7 +5,7 @@ Tags: google drive woocommerce, google drive downloads, cloud download links, ex
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.2.1
+Stable tag: 2.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,12 @@ Connect WooCommerce downloads to Google Drive and insert shared folders or files
 Drive Downloads Lite connects WooCommerce with Google Drive so you can turn your Drive files and folders into product downloads in just a few clicks.
 
 Instead of copying and pasting long sharing URLs, you get a clear **“Choose from Google Drive”** button inside the WooCommerce product editor. You pick a folder or file with the official Google picker and the plugin automatically fills the WooCommerce **“File URL”** field for you.
+
+= Google Drive API Setup Video =
+
+Follow this step-by-step video to create and configure the Google Drive API credentials required by Drive Downloads Lite:
+
+https://www.youtube.com/watch?v=Jmpbb_EQMkY
 
 The Lite version is designed to be **simple, safe and fast**:
 
@@ -55,13 +61,20 @@ Drive Downloads Pro adds full **access control** on top of the same integration.
 
 **What you get in Drive Downloads Pro (paid upgrade)**
 
-* Automatic access per order: grant access in Google Drive when the order is completed.
-* Automatic revoke: remove access when an order is cancelled, refunded or trashed.
-* Private, email-based access (buyer-only folders/files – no public links).
-* Multiple access types (customer only, public link, Gmail-only, etc.).
-* Permission levels (view, comment, edit) and extra security options  
-  (block download/copy for viewers, prevent editors from re-sharing, and more).
-* Activity logs and WooCommerce order notes for access changes.
+* Automatic Google Drive access when an order is completed.
+* Safe access revocation for cancelled, refunded, failed, deleted or expired-download orders.
+* More reliable Google Drive operations with automatic retries.
+* Protection against duplicate permissions and incorrect access revocations.
+* Full WooCommerce Subscriptions support, including pause, restore, renewal, cancellation and expiration workflows.
+* Let customers use a Google email address different from their billing email.
+* Automatic customer emails when Google Drive access is ready.
+* Connect and manage multiple Google Drive accounts from one WordPress installation.
+* Select and assign multiple files or folders in a single Google Drive Picker session.
+* Operations dashboard for pending, completed and failed tasks, with manual retry controls.
+* Private customer-only access, public links and Gmail-only access rules.
+* View, comment or edit permission levels with download, copy and re-sharing restrictions.
+* Improved protection for OAuth credentials, tokens and Google Drive permissions.
+* Detailed activity logs and WooCommerce order notes.
 * Priority support, ongoing updates and new features.
 
 Start with the free Lite version to validate your workflow and upgrade to Pro at any time to add automated, private access control:
@@ -170,11 +183,17 @@ Please review Google’s own terms and privacy information here:
 
 == Changelog ==
 
+= 2.2.2 =
+* Added a step-by-step Google Drive API setup video to the WordPress.org plugin description.
+* Updated the Drive Downloads Pro comparison with the latest reliability, subscription, multi-account, operations and security improvements.
+
 = 2.2.1 =
 * Expanded the settings interface to the full available WordPress admin width.
 * Updated the main heading area with the Drive Downloads Pro gradient header style.
 * Migrated the default OAuth callback to `wcgdf_oauth_callback` while retaining the previous callback for compatibility.
 * Removed legacy custom redirect URL handling without deleting existing OAuth tokens.
+* Added a Google Drive API setup video to the WordPress.org description.
+* Updated the Drive Downloads Pro feature comparison with the latest access, subscription, multi-account, reliability and security improvements.
 
 = 2.2.0 =
 * Redesigned the settings screen to match the modern visual language of Drive Downloads Pro.
@@ -277,6 +296,9 @@ Please review Google’s own terms and privacy information here:
 * Pro upgrade banner on the settings page.
 
 == Upgrade Notice ==
+
+= 2.2.2 =
+Adds the Google Drive API setup video and updates the Pro feature comparison with the latest improvements.
 
 = 2.2.1 =
 Uses the full WordPress admin width, adds the Pro gradient header and migrates OAuth to the shared Pro-compatible callback without deleting existing tokens.
