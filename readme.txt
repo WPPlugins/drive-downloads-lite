@@ -5,7 +5,7 @@ Tags: google drive woocommerce, google drive downloads, cloud download links, ex
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.2.2
+Stable tag: 2.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -182,6 +182,12 @@ Please review Google’s own terms and privacy information here:
 4. WooCommerce downloads table with a Drive URL inserted as the file URL.
 
 == Changelog ==
+= 2.2.3 =
+* Fixed the OAuth fallback when Pro is installed but its commercial runtime is inactive.
+* Prevented new Client Secrets and OAuth tokens from being stored with reversible base64 encoding.
+* Automatically migrates legacy base64-protected credentials to authenticated encryption when available.
+* OAuth connection now fails safely if the server cannot store tokens securely.
+
 
 = 2.2.2 =
 * Added a step-by-step Google Drive API setup video to the WordPress.org plugin description.
@@ -297,8 +303,8 @@ Please review Google’s own terms and privacy information here:
 
 == Upgrade Notice ==
 
-= 2.2.2 =
-Adds the Google Drive API setup video and updates the Pro feature comparison with the latest improvements.
+= 2.2.3 =
+Fixes Lite/Pro OAuth fallback and prevents OAuth credentials or tokens from being stored with reversible base64 encoding.
 
 = 2.2.1 =
 Uses the full WordPress admin width, adds the Pro gradient header and migrates OAuth to the shared Pro-compatible callback without deleting existing tokens.

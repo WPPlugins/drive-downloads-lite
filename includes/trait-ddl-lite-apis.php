@@ -8,6 +8,53 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 	trait Drivdoli_Lite_Apis_Trait {
 
 		/**
+		 * Whether authenticated encryption is available for sensitive values.
+		 *
+		 * @return bool
+		 */
+		protected function has_secure_encryption() {
+			if ( ! $this->encryption_key ) {
+				return false;
+			}
+
+			if ( function_exists( 'sodium_crypto_secretbox' ) ) {
+				return true;
+			}
+
+			if ( function_exists( 'openssl_encrypt' ) ) {
+				$iv_length = openssl_cipher_iv_length( self::ENCRYPTION_METHOD );
+				return false !== $iv_length && $iv_length > 0;
+			}
+
+			return false;
+		}
+
+		/**
+		 * Upgrade legacy base64-only sensitive values when secure encryption exists.
+		 *
+		 * @return void
+		 */
+		protected function migrate_legacy_sensitive_options() {
+			if ( ! $this->has_secure_encryption() ) {
+				return;
+			}
+
+			foreach ( array( 'gsec', 'oauth_access_token', 'oauth_refresh_token' ) as $suffix ) {
+				$option = self::OPTION_PREFIX . $suffix;
+				$value  = get_option( $option, '' );
+				if ( ! is_string( $value ) || 0 !== strpos( $value, 'base64:' ) ) {
+					continue;
+				}
+
+				$plain = $this->decrypt( $value );
+				$secure = '' !== $plain ? $this->encrypt( $plain ) : '';
+				if ( '' !== $secure && 0 !== strpos( $secure, 'base64:' ) ) {
+					update_option( $option, $secure, false );
+				}
+			}
+		}
+
+		/**
 		 * Encrypt string data for secure storage.
 		 *
 		 * @param string $data Plain string.
@@ -60,8 +107,8 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 				}
 			}
 
-			// Compatibility fallback for hosts without Sodium or OpenSSL.
-			return 'base64:' . base64_encode( $data );
+			// Never create new reversible plaintext storage for credentials or tokens.
+			return '';
 		}
 
 		/**
@@ -259,7 +306,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 		 * Handle OAuth callback from Google.
 		 */
 		public function handle_oauth_callback() {
-			if ( class_exists( 'WC_Google_Drive_Folders' ) ) {
+			if ( defined( 'WCGDF_PRO_RUNTIME_ACTIVE' ) && WCGDF_PRO_RUNTIME_ACTIVE ) {
 				return;
 			}
 
@@ -328,7 +375,17 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 				exit;
 			}
 
-			$this->save_tokens( $tokens );
+			if ( ! $this->save_tokens( $tokens ) ) {
+				$this->revoke_token( (string) $tokens['access_token'] );
+				wp_safe_redirect(
+					add_query_arg(
+						'drivdoli_error',
+						'secure_storage_unavailable',
+						admin_url( 'admin.php?page=drive-downloads-lite' )
+					)
+				);
+				exit;
+			}
 
 			wp_safe_redirect(
 				add_query_arg(
@@ -416,25 +473,26 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 		 */
 		protected function save_tokens( $tokens ) {
 			if ( ! is_array( $tokens ) ) {
-				return;
+				return false;
+			}
+
+			$access_plain  = ! empty( $tokens['access_token'] ) && is_string( $tokens['access_token'] ) ? $tokens['access_token'] : '';
+			$refresh_plain = ! empty( $tokens['refresh_token'] ) && is_string( $tokens['refresh_token'] ) ? $tokens['refresh_token'] : '';
+			$access_enc    = '' !== $access_plain ? $this->encrypt( $access_plain ) : '';
+			$refresh_enc   = '' !== $refresh_plain ? $this->encrypt( $refresh_plain ) : '';
+
+			if ( ( '' !== $access_plain && '' === $access_enc ) || ( '' !== $refresh_plain && '' === $refresh_enc ) ) {
+				return false;
 			}
 
 			delete_option( self::OPTION_PREFIX . 'connection_verified' );
 
-			if ( ! empty( $tokens['access_token'] ) && is_string( $tokens['access_token'] ) ) {
-				update_option(
-					self::OPTION_PREFIX . 'oauth_access_token',
-					$this->encrypt( $tokens['access_token'] ),
-					false
-				);
+			if ( '' !== $access_enc ) {
+				update_option( self::OPTION_PREFIX . 'oauth_access_token', $access_enc, false );
 			}
 
-			if ( ! empty( $tokens['refresh_token'] ) && is_string( $tokens['refresh_token'] ) ) {
-				update_option(
-					self::OPTION_PREFIX . 'oauth_refresh_token',
-					$this->encrypt( $tokens['refresh_token'] ),
-					false
-				);
+			if ( '' !== $refresh_enc ) {
+				update_option( self::OPTION_PREFIX . 'oauth_refresh_token', $refresh_enc, false );
 			}
 
 			$expires_in = isset( $tokens['expires_in'] ) ? (int) $tokens['expires_in'] : 3600;
@@ -442,11 +500,8 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 				$expires_in = 3600;
 			}
 
-			update_option(
-				self::OPTION_PREFIX . 'oauth_expires_at',
-				time() + $expires_in,
-				false
-			);
+			update_option( self::OPTION_PREFIX . 'oauth_expires_at', time() + $expires_in, false );
+			return true;
 		}
 
 		/**
@@ -568,9 +623,17 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 				);
 			}
 
+			$encrypted_access_token = $this->encrypt( $body['access_token'] );
+			if ( '' === $encrypted_access_token ) {
+				return new WP_Error(
+					'secure_storage_unavailable',
+					esc_html__( 'The refreshed access token could not be stored securely on this server.', 'drive-downloads-lite' )
+				);
+			}
+
 			update_option(
 				self::OPTION_PREFIX . 'oauth_access_token',
-				$this->encrypt( $body['access_token'] ),
+				$encrypted_access_token,
 				false
 			);
 

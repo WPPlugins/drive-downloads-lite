@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Drive Downloads Lite 2.2.2\n"
+"Project-Id-Version: Drive Downloads Lite 2.2.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/drive-downloads-lite\n"
 "POT-Creation-Date: 2026-07-21 15:00+0000\n"
 "PO-Revision-Date: 2026-07-19 12:00+0000\n"
@@ -465,4 +465,16 @@ msgstr ""
 
 #: drive-downloads-lite.php:560
 msgid "Changing the Client ID or Client Secret disconnects the current Google account so it can authorize the new application securely."
+msgstr ""
+
+msgid "The Client Secret was not saved because secure encryption is not available on this server."
+msgstr ""
+
+msgid "Google did not return a refresh token. Remove the app access from your Google Account and connect again."
+msgstr ""
+
+msgid "Google was not connected because this server could not store OAuth tokens with secure encryption."
+msgstr ""
+
+msgid "The refreshed access token could not be stored securely on this server."
 msgstr ""

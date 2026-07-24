@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite
  * Plugin URI:  https://drivedownloadspro.com/
  * Description: Select public files and folders from Google Drive as WooCommerce downloads using the official Google Drive picker. The Lite version does not include advanced permissions or per-order access control.
- * Version:     2.2.2
+ * Version:     2.2.3
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -37,7 +37,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.2.2';
+		const VERSION           = '2.2.3';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const OPTION_PREFIX     = 'drivdoli_';
 		const ENCRYPTION_METHOD = 'aes-256-gcm';
@@ -61,6 +61,13 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		protected $oauth_redirect_uri_override = '';
 
 		/**
+		 * Last settings validation error.
+		 *
+		 * @var string
+		 */
+		protected $settings_error = '';
+
+		/**
 		 * Singleton.
 		 *
 		 * @return Drivdoli_Drive_Downloads_Lite
@@ -77,6 +84,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		 */
 		private function __construct() {
 			$this->init_encryption_key();
+			$this->migrate_legacy_sensitive_options();
 			$this->maybe_upgrade_runtime();
 			$this->init_hooks();
 		}
@@ -449,6 +457,17 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 
 			$saved = false;
 
+			if ( isset( $_GET['drivdoli_error'] ) ) {
+				$error_code = sanitize_key( wp_unslash( $_GET['drivdoli_error'] ) );
+				$errors = [
+					'no_refresh_token'            => __( 'Google did not return a refresh token. Remove the app access from your Google Account and connect again.', 'drive-downloads-lite' ),
+					'secure_storage_unavailable' => __( 'Google was not connected because this server could not store OAuth tokens with secure encryption.', 'drive-downloads-lite' ),
+				];
+				if ( isset( $errors[ $error_code ] ) ) {
+					$this->settings_error = $errors[ $error_code ];
+				}
+			}
+
 			if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 				$saved = $this->save_settings();
 			}
@@ -484,6 +503,11 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 					<div class="ddll-page-notice ddll-page-notice--success" role="status" aria-live="polite">
 						<span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>
 						<p><?php esc_html_e( 'Settings saved.', 'drive-downloads-lite' ); ?></p>
+					</div>
+				<?php elseif ( '' !== $this->settings_error ) : ?>
+					<div class="ddll-page-notice ddll-page-notice--error notice-error" role="alert" aria-live="assertive">
+						<span class="dashicons dashicons-warning" aria-hidden="true"></span>
+						<p><?php echo esc_html( $this->settings_error ); ?></p>
 					</div>
 				<?php endif; ?>
 
@@ -678,6 +702,18 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 			}
 
 			$oauth_settings_changed = false;
+			$gsec_raw               = '';
+			$gsec_encrypted         = '';
+
+			if ( ! empty( $_POST['drivdoli_gsec'] ) ) {
+				$gsec_raw       = sanitize_text_field( wp_unslash( $_POST['drivdoli_gsec'] ) );
+				$gsec_encrypted = $this->encrypt( $gsec_raw );
+
+				if ( '' === $gsec_encrypted ) {
+					$this->settings_error = __( 'The Client Secret was not saved because secure encryption is not available on this server.', 'drive-downloads-lite' );
+					return false;
+				}
+			}
 
 			if ( isset( $_POST['drivdoli_client_id'] ) ) {
 				$client_id     = sanitize_text_field( wp_unslash( $_POST['drivdoli_client_id'] ) );
@@ -691,9 +727,8 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				update_option( self::OPTION_PREFIX . 'client_id', $client_id, false );
 			}
 
-			if ( ! empty( $_POST['drivdoli_gsec'] ) ) {
-				$gsec_raw = sanitize_text_field( wp_unslash( $_POST['drivdoli_gsec'] ) );
-				update_option( self::OPTION_PREFIX . 'gsec', $this->encrypt( $gsec_raw ), false );
+			if ( '' !== $gsec_raw ) {
+				update_option( self::OPTION_PREFIX . 'gsec', $gsec_encrypted, false );
 				$oauth_settings_changed = true;
 			}
 
