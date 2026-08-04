@@ -5,7 +5,7 @@ Tags: google drive woocommerce, google drive downloads, cloud download links, ex
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.2.3
+Stable tag: 2.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -125,7 +125,7 @@ The plugin stores in your WordPress database:
 * Your Google Client ID / Client Secret / API key.
 * The selected Google Drive URLs linked to each product.
 
-Access tokens and secrets are stored as WordPress options and may be additionally encrypted using PHP’s encryption functions when available (libsodium or OpenSSL). No file contents are copied into your WordPress site.
+Access tokens and the Client Secret are stored as WordPress options using authenticated encryption through libsodium or OpenSSL. New OAuth connections fail safely when secure encryption is unavailable, and supported legacy values are migrated when possible. No file contents are copied into your WordPress site.
 
 = Is this plugin GDPR compliant? =
 
@@ -182,6 +182,12 @@ Please review Google’s own terms and privacy information here:
 4. WooCommerce downloads table with a Drive URL inserted as the file URL.
 
 == Changelog ==
+= 2.2.4 =
+* Declared compatibility with WordPress 7.0 and WooCommerce 11.0.
+* Prevented the Lite runtime from loading when Drive Downloads Pro is already active.
+* Corrected the connection status when a stored refresh token cannot be decrypted.
+* Hardened request handling and refreshed the bundled translation metadata.
+
 = 2.2.3 =
 * Fixed the OAuth fallback when Pro is installed but its commercial runtime is inactive.
 * Prevented new Client Secrets and OAuth tokens from being stored with reversible base64 encoding.
@@ -302,6 +308,9 @@ Please review Google’s own terms and privacy information here:
 * Pro upgrade banner on the settings page.
 
 == Upgrade Notice ==
+
+= 2.2.4 =
+Compatibility and reliability update for WordPress 7.0, WooCommerce 11.0 and sites that switch between the Lite and Pro editions.
 
 = 2.2.3 =
 Fixes Lite/Pro OAuth fallback and prevents OAuth credentials or tokens from being stored with reversible base64 encoding.

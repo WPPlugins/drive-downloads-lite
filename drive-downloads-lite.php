@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite
  * Plugin URI:  https://drivedownloadspro.com/
  * Description: Select public files and folders from Google Drive as WooCommerce downloads using the official Google Drive picker. The Lite version does not include advanced permissions or per-order access control.
- * Version:     2.2.3
+ * Version:     2.2.4
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -12,7 +12,7 @@
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
  * WC requires at least: 7.0
- * WC tested up to: 10.9
+ * WC tested up to: 11.0
  * License:     GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
@@ -37,7 +37,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.2.3';
+		const VERSION           = '2.2.4';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const OPTION_PREFIX     = 'drivdoli_';
 		const ENCRYPTION_METHOD = 'aes-256-gcm';
@@ -468,7 +468,11 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				}
 			}
 
-			if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
+			$request_method = isset( $_SERVER['REQUEST_METHOD'] )
+				? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) )
+				: '';
+
+			if ( 'POST' === $request_method ) {
 				$saved = $this->save_settings();
 			}
 
@@ -687,7 +691,11 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		 * @return bool
 		 */
 		protected function save_settings() {
-			if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] ) {
+			$request_method = isset( $_SERVER['REQUEST_METHOD'] )
+				? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) )
+				: '';
+
+			if ( 'POST' !== $request_method ) {
 				return false;
 			}
 
@@ -767,7 +775,12 @@ add_action(
 add_action(
 	'plugins_loaded',
 	static function () {
+		// Drive Downloads Pro owns the shared OAuth callback and product UI when active.
+		if ( defined( 'WCGDF_PRO_RUNTIME_ACTIVE' ) && WCGDF_PRO_RUNTIME_ACTIVE ) {
+			return;
+		}
+
 		Drivdoli_Drive_Downloads_Lite::instance();
 	},
-	11
+	20
 );

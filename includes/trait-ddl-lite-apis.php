@@ -326,8 +326,8 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 			if ( is_string( $stored_redirect ) && '' !== $stored_redirect ) {
 				$this->oauth_redirect_uri_override = esc_url_raw( $stored_redirect );
 			} else {
-				$callback_action = isset( $_REQUEST['action'] )
-					? sanitize_key( wp_unslash( $_REQUEST['action'] ) )
+				$callback_action = isset( $_GET['action'] )
+					? sanitize_key( wp_unslash( $_GET['action'] ) )
 					: '';
 
 				if ( 'drivdoli_oauth_callback' === $callback_action ) {
@@ -360,7 +360,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 				);
 			}
 
-			// Lite necesita refresh_token para poder usar el picker de forma estable.
+			// Lite requires a refresh token so the picker can keep working after access-token expiry.
 			if ( empty( $tokens['refresh_token'] ) ) {
 				if ( ! empty( $tokens['access_token'] ) && is_string( $tokens['access_token'] ) ) {
 					$this->revoke_token( $tokens['access_token'] );

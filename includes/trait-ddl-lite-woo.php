@@ -121,7 +121,6 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 
 			// Check current user permissions.
 			if ( ! current_user_can( 'edit_product', $product->get_id() ) ) {
-				// Alternativa: current_user_can( 'edit_post', $product->get_id() ).
 				return;
 			}
 

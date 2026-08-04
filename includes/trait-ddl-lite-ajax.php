@@ -17,10 +17,11 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 				wp_send_json_error( esc_html__( 'You do not have sufficient permissions.', 'drive-downloads-lite' ) );
 			}
 
-			$now         = time();
-			$connected   = $this->is_connected();
-			$has_refresh = ! empty( get_option( self::OPTION_PREFIX . 'oauth_refresh_token' ) );
-			$expires_at  = (int) get_option( self::OPTION_PREFIX . 'oauth_expires_at', 0 );
+			$now           = time();
+			$refresh_token = $this->get_refresh_token();
+			$has_refresh   = '' !== $refresh_token;
+			$connected     = $has_refresh;
+			$expires_at    = (int) get_option( self::OPTION_PREFIX . 'oauth_expires_at', 0 );
 
 			$data = array(
 				'connected'         => $connected,
@@ -121,7 +122,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 			$now        = time();
 			$expires_at = (int) get_option( self::OPTION_PREFIX . 'oauth_expires_at', 0 );
 
-			// Si quedan menos de 2 minutos, intentamos refrescar el token.
+			// Refresh the access token when fewer than two minutes remain.
 			if ( $expires_at - $now <= 120 ) {
 				$refreshed = $this->refresh_access_token();
 				if ( is_wp_error( $refreshed ) ) {
