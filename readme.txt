@@ -3,9 +3,9 @@ Contributors: drivedownloads
 Donate link: https://drivedownloadspro.com/
 Tags: google drive woocommerce, google drive downloads, cloud download links, external file downloads, woocommerce digital products
 Requires at least: 5.8
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.4
+Stable tag: 2.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -182,6 +182,10 @@ Please review Google’s own terms and privacy information here:
 4. WooCommerce downloads table with a Drive URL inserted as the file URL.
 
 == Changelog ==
+= 2.2.5 =
+* Verified compatibility with WordPress 7.1 and WooCommerce 11.1.
+* Updated plugin compatibility metadata without changing runtime behavior.
+
 = 2.2.4 =
 * Declared compatibility with WordPress 7.0 and WooCommerce 11.0.
 * Prevented the Lite runtime from loading when Drive Downloads Pro is already active.
@@ -308,6 +312,9 @@ Please review Google’s own terms and privacy information here:
 * Pro upgrade banner on the settings page.
 
 == Upgrade Notice ==
+
+= 2.2.5 =
+Compatibility metadata updated for WordPress 7.1 and WooCommerce 11.1 after reviewing the current plugin APIs and runtime behavior.
 
 = 2.2.4 =
 Compatibility and reliability update for WordPress 7.0, WooCommerce 11.0 and sites that switch between the Lite and Pro editions.
