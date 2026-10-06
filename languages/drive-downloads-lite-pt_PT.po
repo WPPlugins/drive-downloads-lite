@@ -5,10 +5,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Drive Downloads Lite 2.2.6\n"
+"Project-Id-Version: Drive Downloads Lite 2.2.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/drive-downloads-lite\n"
 "POT-Creation-Date: 2026-07-21 15:00+0000\n"
-"PO-Revision-Date: 2026-07-21 15:00+0000\n"
+"PO-Revision-Date: 2026-10-06 03:38+0000\n"
 "Last-Translator: DDP <drivedownloadspro@gmail.com>\n"
 "Language: pt_PT\n"
 "Language-Team: Português\n"
@@ -37,6 +37,32 @@ msgstr "Conta ligada"
 #: drive-downloads-lite.php:342
 msgid "Account disconnected."
 msgstr "Conta desligada."
+
+#: drive-downloads-lite.php:584
+msgid "Add this exact URL to the Authorized redirect URIs of your Google OAuth client."
+msgstr "Adicione este URL exato aos URI de redirecionamento autorizados do seu cliente OAuth da Google."
+
+msgid "Allow Shop Managers to use Drive Lite product tools"
+msgstr "Permitir que os gestores de loja utilizem as ferramentas de produto do Drive Lite"
+
+#: drive-downloads-lite.php:584
+msgid "Authorized redirect URI"
+msgstr "URI de redirecionamento autorizado"
+
+msgid ""
+"Before reconnecting, add https://www.googleapis.com/auth/drive.file under Google Auth Platform → "
+"Data Access."
+msgstr ""
+"Antes de voltar a ligar, adicione https://www.googleapis.com/auth/drive.file em Google Auth "
+"Platform → Acesso a dados."
+
+#: drive-downloads-lite.php:560
+msgid ""
+"Changing the Client ID or Client Secret disconnects the current Google account so it can "
+"authorize the new application securely."
+msgstr ""
+"Alterar o ID do cliente ou o segredo do cliente desliga a conta Google atual para que possa "
+"autorizar a nova aplicação em segurança."
 
 #: drive-downloads-lite.php:542
 msgid ""
@@ -221,6 +247,9 @@ msgstr "Segredo de cliente Google"
 msgid "Google Cloud credentials"
 msgstr "Credenciais do Google Cloud"
 
+msgid "Google Cloud project number (App ID)"
+msgstr "Número do projeto Google Cloud (App ID)"
+
 #: drive-downloads-lite.php:469
 msgid "Google Drive connection"
 msgstr "Ligação ao Google Drive"
@@ -264,9 +293,28 @@ msgstr "Conta Google"
 msgid "Google connection error: %s"
 msgstr "Erro de ligação ao Google: %s"
 
+msgid ""
+"Google did not return a refresh token. Remove the app access from your Google Account and connect"
+" again."
+msgstr ""
+"A Google não devolveu um token de atualização. Remova o acesso da aplicação na sua Conta Google e"
+" volte a ligar."
+
 #: includes/trait-ddl-lite-apis.php:507
 msgid "Google did not return a valid response while refreshing the access token."
 msgstr "O Google não devolveu uma resposta válida ao atualizar o token de acesso."
+
+msgid "Google was not connected because this server could not store OAuth tokens with secure encryption."
+msgstr ""
+"A Google não foi ligada porque este servidor não conseguiu guardar os tokens OAuth com "
+"encriptação segura."
+
+msgid ""
+"In Google Auth Platform → Data Access, add the https://www.googleapis.com/auth/drive.file scope "
+"used by Drive Lite."
+msgstr ""
+"Em Google Auth Platform → Acesso a dados, adicione o âmbito "
+"https://www.googleapis.com/auth/drive.file utilizado pelo Drive Lite."
 
 #: drive-downloads-lite.php:398
 msgid "Insert URL"
@@ -279,6 +327,10 @@ msgstr "Deixe em branco para manter o segredo de cliente atual."
 #: drive-downloads-lite.php:567
 msgid "Leave empty to use the default redirect URL shown below."
 msgstr "Deixe vazio para utilizar o URL de redirecionamento predefinido apresentado abaixo."
+
+#, python-format
+msgid "Leave empty to use the global default: %s"
+msgstr "Deixe vazio para utilizar o valor global predefinido: %s"
 
 #: drive-downloads-lite.php:449 includes/trait-ddl-lite-woo.php:56
 msgid "Lite"
@@ -332,6 +384,9 @@ msgstr "Cole o ID de cliente OAuth 2.0 do seu projeto Google Cloud."
 msgid "Ready to automate Google Drive access?"
 msgstr "Pronto para automatizar o acesso ao Google Drive?"
 
+msgid "Reconnect with limited permissions"
+msgstr "Voltar a ligar com permissões limitadas"
+
 #: drive-downloads-lite.php:336
 msgid "Refresh token:"
 msgstr "Token de atualização:"
@@ -339,6 +394,13 @@ msgstr "Token de atualização:"
 #: drive-downloads-lite.php:399
 msgid "Remove"
 msgstr "Remover"
+
+msgid ""
+"Restrict the key to Google Picker API and Google Drive API. For HTTP referrers, allow this site "
+"and https://docs.google.com/*."
+msgstr ""
+"Restrinja a chave à Google Picker API e Google Drive API. Para os referenciadores HTTP, permita "
+"este site e https://docs.google.com/*."
 
 #: drive-downloads-lite.php:470
 msgid "Review the connected account and OAuth token status."
@@ -386,13 +448,39 @@ msgstr ""
 "O ID de cliente ou o segredo de cliente não está configurado. Adicione as credenciais em falta na"
 " página de definições."
 
+msgid "The Client Secret was not saved because secure encryption is not available on this server."
+msgstr ""
+"O segredo do cliente não foi guardado porque a encriptação segura não está disponível neste "
+"servidor."
+
+msgid "The Google Cloud project number (App ID) must contain digits only."
+msgstr "O número do projeto Google Cloud (App ID) deve conter apenas dígitos."
+
 #: drive-downloads-lite.php:403
 msgid "The Google Drive selection window is not available."
 msgstr "A janela de seleção do Google Drive não está disponível."
 
+msgid "The refreshed access token could not be stored securely on this server."
+msgstr "O token de acesso atualizado não pôde ser guardado de forma segura neste servidor."
+
 #: includes/trait-ddl-lite-apis.php:516
 msgid "The saved Google authorization is no longer valid. Please reconnect your Google Drive account."
 msgstr "A autorização Google guardada já não é válida. Volte a ligar a sua conta Google Drive."
+
+msgid ""
+"This account was connected by an older Lite version with full Drive read-only access. Reconnect "
+"once to switch to Google's narrower drive.file permission without changing your products."
+msgstr ""
+"Esta conta foi ligada com uma versão anterior do Lite com acesso só de leitura a todo o Drive. "
+"Volte a ligá-la uma vez para mudar para a permissão drive.file mais limitada da Google sem "
+"alterar os seus produtos."
+
+msgid ""
+"This lets trusted Shop Managers open Google Picker using the connected Drive account. Keep "
+"disabled unless they need to manage Drive downloads."
+msgstr ""
+"Isto permite que gestores de loja de confiança abram o Google Picker utilizando a conta Drive "
+"ligada. Mantenha desativado, salvo se precisarem de gerir downloads do Drive."
 
 #: drive-downloads-lite.php:545 drive-downloads-lite.php:588
 msgid "This name will be used for new Google Drive downloads added to products."
@@ -441,6 +529,9 @@ msgstr ""
 "Utilize o botão «Escolher no Google Drive» da tabela de transferências do produto para adicionar "
 "ligações públicas do Google Drive."
 
+msgid "Use the numeric Project number from Google Cloud, not the Project ID."
+msgstr "Utilize o número numérico do projeto do Google Cloud, e não o ID do projeto."
+
 #: includes/trait-ddl-lite-apis.php:596
 msgid "We could not get a valid access token from Google."
 msgstr "Não foi possível obter um token de acesso válido do Google."
@@ -476,30 +567,3 @@ msgstr ""
 "requer que o WooCommerce esteja ativo para gerir transferências de produtos a partir do Google "
 "Drive."
 
-
-
-#: drive-downloads-lite.php:584
-msgid "Authorized redirect URI"
-msgstr "URI de redirecionamento autorizado"
-
-
-#: drive-downloads-lite.php:584
-msgid "Add this exact URL to the Authorized redirect URIs of your Google OAuth client."
-msgstr "Adicione este URL exato aos URI de redirecionamento autorizados do seu cliente OAuth da Google."
-
-
-#: drive-downloads-lite.php:560
-msgid "Changing the Client ID or Client Secret disconnects the current Google account so it can authorize the new application securely."
-msgstr "Alterar o ID do cliente ou o segredo do cliente desliga a conta Google atual para que possa autorizar a nova aplicação em segurança."
-
-msgid "The Client Secret was not saved because secure encryption is not available on this server."
-msgstr "O segredo do cliente não foi guardado porque a encriptação segura não está disponível neste servidor."
-
-msgid "Google did not return a refresh token. Remove the app access from your Google Account and connect again."
-msgstr "A Google não devolveu um token de atualização. Remova o acesso da aplicação na sua Conta Google e volte a ligar."
-
-msgid "Google was not connected because this server could not store OAuth tokens with secure encryption."
-msgstr "A Google não foi ligada porque este servidor não conseguiu guardar os tokens OAuth com encriptação segura."
-
-msgid "The refreshed access token could not be stored securely on this server."
-msgstr "O token de acesso atualizado não pôde ser guardado de forma segura neste servidor."

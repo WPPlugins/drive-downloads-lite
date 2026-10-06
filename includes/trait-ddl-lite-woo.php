@@ -14,6 +14,10 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 		 * @return array
 		 */
 		public function add_product_data_tab( $tabs ) {
+			if ( ! $this->user_can_use_picker() ) {
+				return $tabs;
+			}
+
 			$tabs['drivdoli_drive'] = array(
 				'label'    => esc_html__( 'Drive Lite', 'drive-downloads-lite' ),
 				'target'   => 'drivdoli_drive_data',
@@ -29,6 +33,10 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 		public function render_product_picker_panel() {
 			global $post;
 
+			if ( ! $this->user_can_use_picker() ) {
+				return;
+			}
+
 			if ( ! $post || 'product' !== $post->post_type ) {
 				return;
 			}
@@ -42,8 +50,9 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 			}
 
 			$default_name    = get_option( Drivdoli_Drive_Downloads_Lite::OPTION_PREFIX . 'default_download_name', esc_html__( 'Download', 'drive-downloads-lite' ) );
+			$default_name    = is_string( $default_name ) && '' !== trim( $default_name ) ? trim( $default_name ) : esc_html__( 'Download', 'drive-downloads-lite' );
 			$product_default = $product->get_meta( '_drivdoli_download_name', true );
-			$product_default = is_string( $product_default ) && '' !== $product_default ? $product_default : $default_name;
+			$product_default = is_string( $product_default ) ? trim( $product_default ) : '';
 			$picker_ready    = $this->is_google_picker_ready();
 
 			echo '<div id="ddll-product-settings-panel" class="ddll-product-settings-panel">';
@@ -70,7 +79,12 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 					'wrapper_class' => 'ddll-product-field',
 					'label'         => esc_html__( 'Default download name', 'drive-downloads-lite' ),
 					'desc_tip'      => true,
-					'description'   => esc_html__( 'This name will be used for new Google Drive downloads added to this product.', 'drive-downloads-lite' ),
+					'description'   => sprintf(
+						/* translators: %s: current global download name. */
+						esc_html__( 'Leave empty to use the global default: %s', 'drive-downloads-lite' ),
+						$default_name
+					),
+					'placeholder'   => $default_name,
 					'value'         => $product_default,
 				)
 			);
@@ -119,8 +133,8 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 				return;
 			}
 
-			// Check current user permissions.
-			if ( ! current_user_can( 'edit_product', $product->get_id() ) ) {
+			// Drive-specific settings require both product edit permission and Picker access.
+			if ( ! $this->user_can_use_picker() || ! current_user_can( 'edit_post', $product->get_id() ) ) {
 				return;
 			}
 

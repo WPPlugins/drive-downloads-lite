@@ -109,7 +109,12 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 
 			$post_id = isset( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : 0;
 
-			if ( ! current_user_can( 'edit_products' ) || ! $post_id || 'product' !== get_post_type( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
+			if (
+				! $this->user_can_use_picker()
+				|| ! $post_id
+				|| 'product' !== get_post_type( $post_id )
+				|| ! current_user_can( 'edit_post', $post_id )
+			) {
 				wp_send_json_error( esc_html__( 'You do not have sufficient permissions.', 'drive-downloads-lite' ) );
 			}
 
@@ -159,6 +164,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 				array(
 					'accessToken' => $access_token,
 					'apiKey'      => $api_key,
+					'appId'       => $this->get_picker_app_id(),
 				)
 			);
 		}

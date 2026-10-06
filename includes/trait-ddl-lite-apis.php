@@ -223,6 +223,18 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 		}
 
 		/**
+		 * Google Cloud project number used as the Picker App ID.
+		 *
+		 * @return string
+		 */
+		protected function get_picker_app_id() {
+			$app_id = get_option( self::OPTION_PREFIX . 'app_id' );
+			$app_id = is_string( $app_id ) ? trim( $app_id ) : '';
+
+			return ( '' !== $app_id && 1 === preg_match( '/^\d+$/D', $app_id ) ) ? $app_id : '';
+		}
+
+		/**
 		 * Default redirect URI for OAuth callback.
 		 *
 		 * @return string
@@ -255,12 +267,12 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 		}
 
 		/**
-		 * OAuth scope (read only).
+		 * OAuth scope for Picker-selected files only.
 		 *
 		 * @return string
 		 */
 		protected function get_oauth_scope() {
-			return 'https://www.googleapis.com/auth/drive.readonly';
+			return 'https://www.googleapis.com/auth/drive.file';
 		}
 
 		/**
@@ -501,6 +513,14 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 			}
 
 			update_option( self::OPTION_PREFIX . 'oauth_expires_at', time() + $expires_in, false );
+
+			$scope = isset( $tokens['scope'] ) && is_string( $tokens['scope'] )
+				? trim( $tokens['scope'] )
+				: $this->get_oauth_scope();
+			if ( '' !== $scope ) {
+				update_option( self::OPTION_PREFIX . 'oauth_scope', $scope, false );
+			}
+
 			return true;
 		}
 
@@ -648,6 +668,10 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 				false
 			);
 
+			if ( isset( $body['scope'] ) && is_string( $body['scope'] ) && '' !== trim( $body['scope'] ) ) {
+				update_option( self::OPTION_PREFIX . 'oauth_scope', trim( $body['scope'] ), false );
+			}
+
 			return $body['access_token'];
 		}
 
@@ -658,6 +682,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 			delete_option( self::OPTION_PREFIX . 'oauth_access_token' );
 			delete_option( self::OPTION_PREFIX . 'oauth_refresh_token' );
 			delete_option( self::OPTION_PREFIX . 'oauth_expires_at' );
+			delete_option( self::OPTION_PREFIX . 'oauth_scope' );
 			delete_option( self::OPTION_PREFIX . 'connection_verified' );
 		}
 

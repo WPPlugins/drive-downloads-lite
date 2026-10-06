@@ -5,9 +5,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Drive Downloads Lite 2.2.6\n"
+"Project-Id-Version: Drive Downloads Lite 2.2.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/drive-downloads-lite\n"
-"POT-Creation-Date: 2026-07-21 15:00+0000\n"
+"POT-Creation-Date: 2026-10-06 03:38+0000\n"
 "PO-Revision-Date: 2026-07-19 12:00+0000\n"
 "Last-Translator: DDP <drivedownloadspro@gmail.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,6 +34,28 @@ msgstr ""
 
 #: drive-downloads-lite.php:342
 msgid "Account disconnected."
+msgstr ""
+
+#: drive-downloads-lite.php:584
+msgid "Add this exact URL to the Authorized redirect URIs of your Google OAuth client."
+msgstr ""
+
+msgid "Allow Shop Managers to use Drive Lite product tools"
+msgstr ""
+
+#: drive-downloads-lite.php:584
+msgid "Authorized redirect URI"
+msgstr ""
+
+msgid ""
+"Before reconnecting, add https://www.googleapis.com/auth/drive.file under Google Auth Platform → "
+"Data Access."
+msgstr ""
+
+#: drive-downloads-lite.php:560
+msgid ""
+"Changing the Client ID or Client Secret disconnects the current Google account so it can "
+"authorize the new application securely."
 msgstr ""
 
 #: drive-downloads-lite.php:542
@@ -211,6 +233,9 @@ msgstr ""
 msgid "Google Cloud credentials"
 msgstr ""
 
+msgid "Google Cloud project number (App ID)"
+msgstr ""
+
 #: drive-downloads-lite.php:469
 msgid "Google Drive connection"
 msgstr ""
@@ -252,8 +277,21 @@ msgstr ""
 msgid "Google connection error: %s"
 msgstr ""
 
+msgid ""
+"Google did not return a refresh token. Remove the app access from your Google Account and connect"
+" again."
+msgstr ""
+
 #: includes/trait-ddl-lite-apis.php:507
 msgid "Google did not return a valid response while refreshing the access token."
+msgstr ""
+
+msgid "Google was not connected because this server could not store OAuth tokens with secure encryption."
+msgstr ""
+
+msgid ""
+"In Google Auth Platform → Data Access, add the https://www.googleapis.com/auth/drive.file scope "
+"used by Drive Lite."
 msgstr ""
 
 #: drive-downloads-lite.php:398
@@ -266,6 +304,10 @@ msgstr ""
 
 #: drive-downloads-lite.php:567
 msgid "Leave empty to use the default redirect URL shown below."
+msgstr ""
+
+#, python-format
+msgid "Leave empty to use the global default: %s"
 msgstr ""
 
 #: drive-downloads-lite.php:449 includes/trait-ddl-lite-woo.php:56
@@ -320,12 +362,20 @@ msgstr ""
 msgid "Ready to automate Google Drive access?"
 msgstr ""
 
+msgid "Reconnect with limited permissions"
+msgstr ""
+
 #: drive-downloads-lite.php:336
 msgid "Refresh token:"
 msgstr ""
 
 #: drive-downloads-lite.php:399
 msgid "Remove"
+msgstr ""
+
+msgid ""
+"Restrict the key to Google Picker API and Google Drive API. For HTTP referrers, allow this site "
+"and https://docs.google.com/*."
 msgstr ""
 
 #: drive-downloads-lite.php:470
@@ -369,12 +419,31 @@ msgid ""
 "page."
 msgstr ""
 
+msgid "The Client Secret was not saved because secure encryption is not available on this server."
+msgstr ""
+
+msgid "The Google Cloud project number (App ID) must contain digits only."
+msgstr ""
+
 #: drive-downloads-lite.php:403
 msgid "The Google Drive selection window is not available."
 msgstr ""
 
+msgid "The refreshed access token could not be stored securely on this server."
+msgstr ""
+
 #: includes/trait-ddl-lite-apis.php:516
 msgid "The saved Google authorization is no longer valid. Please reconnect your Google Drive account."
+msgstr ""
+
+msgid ""
+"This account was connected by an older Lite version with full Drive read-only access. Reconnect "
+"once to switch to Google's narrower drive.file permission without changing your products."
+msgstr ""
+
+msgid ""
+"This lets trusted Shop Managers open Google Picker using the connected Drive account. Keep "
+"disabled unless they need to manage Drive downloads."
 msgstr ""
 
 #: drive-downloads-lite.php:545 drive-downloads-lite.php:588
@@ -418,6 +487,9 @@ msgid ""
 "Drive links."
 msgstr ""
 
+msgid "Use the numeric Project number from Google Cloud, not the Project ID."
+msgstr ""
+
 #: includes/trait-ddl-lite-apis.php:596
 msgid "We could not get a valid access token from Google."
 msgstr ""
@@ -451,30 +523,3 @@ msgstr ""
 msgid "requires WooCommerce to be active to manage product downloads from Google Drive."
 msgstr ""
 
-
-
-#: drive-downloads-lite.php:584
-msgid "Authorized redirect URI"
-msgstr ""
-
-
-#: drive-downloads-lite.php:584
-msgid "Add this exact URL to the Authorized redirect URIs of your Google OAuth client."
-msgstr ""
-
-
-#: drive-downloads-lite.php:560
-msgid "Changing the Client ID or Client Secret disconnects the current Google account so it can authorize the new application securely."
-msgstr ""
-
-msgid "The Client Secret was not saved because secure encryption is not available on this server."
-msgstr ""
-
-msgid "Google did not return a refresh token. Remove the app access from your Google Account and connect again."
-msgstr ""
-
-msgid "Google was not connected because this server could not store OAuth tokens with secure encryption."
-msgstr ""
-
-msgid "The refreshed access token could not be stored securely on this server."
-msgstr ""

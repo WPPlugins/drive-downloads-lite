@@ -89,14 +89,33 @@ jQuery(function ($) {
     });
   }
 
+  function resourceKeyFromDoc(doc) {
+    const key = doc && typeof doc.resourceKey === 'string' ? doc.resourceKey.trim() : '';
+    return /^[A-Za-z0-9_-]+$/.test(key) ? key : '';
+  }
+
+  function appendResourceKey(url, doc) {
+    const key = resourceKeyFromDoc(doc);
+    if (!key) {
+      return url;
+    }
+    return url + (url.includes('?') ? '&' : '?') + 'resourcekey=' + encodeURIComponent(key);
+  }
+
   function buildFileUrl(doc) {
     const id = doc[google.picker.Document.ID];
-    return 'https://drive.google.com/file/d/' + id + '/view?usp=drive_link';
+    return appendResourceKey(
+      'https://drive.google.com/file/d/' + id + '/view?usp=drive_link',
+      doc
+    );
   }
 
   function buildFolderUrl(doc) {
     const id = doc[google.picker.Document.ID];
-    return 'https://drive.google.com/drive/folders/' + id;
+    return appendResourceKey(
+      'https://drive.google.com/drive/folders/' + id,
+      doc
+    );
   }
 
   function isFolderDoc(doc) {
@@ -109,6 +128,14 @@ jQuery(function ($) {
     if ($input && $input.length) {
       $input.val(value).trigger('input').trigger('change');
     }
+  }
+
+  function currentDownloadName() {
+    const value = String($('#_drivdoli_download_name').val() || '').trim();
+    if (value) {
+      return value;
+    }
+    return String(ddll_picker.default_download_name || 'Download').trim() || 'Download';
   }
 
   function placeUrlInDownloads(url, $context, nameOverride) {
@@ -216,8 +243,8 @@ jQuery(function ($) {
       }
     }
 
-    const $n = $('input[name*="_wc_file_names"]').last();
-    const $u = $('input[name*="_wc_file_urls"]').last();
+    const $n = $container.find('input[name*="_wc_file_names"]').last();
+    const $u = $container.find('input[name*="_wc_file_urls"]').last();
 
     if ($n.length || $u.length) {
       if ($n.length) {
@@ -251,7 +278,11 @@ jQuery(function ($) {
     return false;
   }
 
-  const $container = $('#woocommerce-product-data, .wrap, body').first();
+  const $container = $('#woocommerce-product-data').first();
+  if (!$container.length) {
+    return;
+  }
+
   let scanScheduled = false;
 
   function idle(fn) {
@@ -382,9 +413,12 @@ jQuery(function ($) {
       $btn.prop('disabled', false).text(original);
     };
 
-    const $scope = $btn.closest(
-      '.woocommerce_variations, .woocommerce_variable_attributes, .woocommerce_options_panel, .inside, .wrap, body'
+    let $scope = $btn.closest(
+      '.woocommerce_variation, .woocommerce_variations, .woocommerce_variable_attributes, .woocommerce_options_panel, #woocommerce-product-data'
     );
+    if (!$scope.length) {
+      $scope = $container;
+    }
 
     const $global = $scope.find('#_downloadable');
     if ($global.length && !$global.is(':checked')) {
@@ -435,13 +469,19 @@ jQuery(function ($) {
         // ignore
       }
 
-      const picker = new google.picker.PickerBuilder()
+      const builder = new google.picker.PickerBuilder()
         .setOAuthToken(cfg.accessToken)
         .setDeveloperKey(cfg.apiKey)
         .addView(docsView)
         .setOrigin(origin)
         .setTitle(t('picker_title', 'Select from Google Drive'))
-        .setLocale(ddll_picker.locale || 'en')
+        .setLocale(ddll_picker.locale || 'en');
+
+      if (cfg.appId && /^\d+$/.test(String(cfg.appId)) && typeof builder.setAppId === 'function') {
+        builder.setAppId(String(cfg.appId));
+      }
+
+      const picker = builder
         .setCallback(function (data) {
           const action = data[google.picker.Response.ACTION];
           if (action !== google.picker.Action.PICKED) {
@@ -462,7 +502,7 @@ jQuery(function ($) {
           placeUrlInDownloads(
             url,
             $row.length ? $row : $scope,
-            ddll_picker.default_download_name
+            currentDownloadName()
           );
           restoreButton();
         })

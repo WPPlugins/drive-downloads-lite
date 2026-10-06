@@ -5,7 +5,7 @@ Tags: google drive woocommerce, google drive downloads, cloud download links, ex
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.6
+Stable tag: 2.2.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,6 +26,7 @@ https://www.youtube.com/watch?v=Jmpbb_EQMkY
 The Lite version is designed to be **simple, safe and fast**:
 
 * Uses your **own** Google Cloud project and OAuth credentials.
+* Uses Google's limited **`drive.file`** OAuth scope for new connections, so the app only receives per-file access through Google Picker instead of read-only access to the entire Drive.
 * Works with folders/files that you already share (for example “Anyone with the link can view”).
 * Does **not** change sharing permissions or file contents in Google Drive.
 * Does **not** grant or revoke access per order – it only helps you link existing Drive content to products.
@@ -53,10 +54,12 @@ Drive Downloads Pro adds full **access control** on top of the same integration.
 **What you get in Lite (this plugin)**
 
 * Connect WooCommerce to Google Drive using OAuth.
-* Google Drive picker inside the product editor.
+* Google Drive picker inside the product editor, using the current Google Cloud Project number (App ID).
 * “Choose from Google Drive” button next to the WooCommerce download fields.
 * Automatic insertion of the selected folder/file URL into “File URL”.
-* Optional default download name per product or globally.
+* Optional default download name per product or globally, with true global inheritance when the product field is left empty.
+* Preserves Google Drive `resourceKey` values in generated links when Google provides them.
+* Dedicated Picker capability: administrators are allowed by default; trusted Shop Managers can be enabled explicitly.
 * No changes to Google Drive permissions – you manage those directly in Drive.
 
 **What you get in Drive Downloads Pro (paid upgrade)**
@@ -87,14 +90,22 @@ Start with the free Lite version to validate your workflow and upgrade to Pro at
 2. Activate the plugin through “Plugins → Installed Plugins”.
 3. Go to the new **Drive Lite** settings page in the WordPress admin.
 4. In your Google Cloud Console:
+   * Enable **Google Drive API** and **Google Picker API**.
    * Create an OAuth 2.0 Client (type “Web application”).
+   * In **Google Auth Platform → Data Access**, add **`https://www.googleapis.com/auth/drive.file`**. Lite does not need the restricted `drive.readonly` scope for new connections.
    * Add the plugin’s redirect URL shown on the settings page.
-   * Create an API key for the Google Picker and restrict it by HTTP referrers.
+   * Copy the numeric **Project number** from Google Cloud; Drive Lite uses it as the Google Picker **App ID**.
+   * Create an API key for Google Picker. Restrict it to **Google Picker API** and **Google Drive API**.
+   * Under HTTP referrers, allow your WordPress site and **`https://docs.google.com/*`** because Google Picker runs inside a Google-hosted iframe.
 5. Copy and paste into the plugin settings and save:
    * Client ID
+   * Project number (App ID)
    * Client Secret
    * Picker API key
-6. Click **Connect with Google** and complete the OAuth flow.
+6. Click **Connect with Google** and complete the OAuth flow. New connections request the limited **`drive.file`** scope recommended for Google Picker workflows.
+   * If an existing installation was connected by an older Lite release, Drive Lite keeps that authorization working and shows a one-click reconnect notice so you can migrate to `drive.file` when convenient.
+   * After reconnecting successfully with `drive.file`, you can remove the old `drive.readonly` scope from the Google Auth Platform configuration if it is no longer used by another application.
+   * If your Google Auth Platform app is External and left in **Testing**, Google can expire test authorizations and require reconnection; use the appropriate publishing status for a long-running store connection.
 7. Edit a WooCommerce product and enable “Downloadable”.
 8. Go to the **Drive Lite** tab and use the **Choose from Google Drive** button to select a folder or file.
 9. Publish or update the product. WooCommerce now uses that Google Drive URL as the download.
@@ -122,10 +133,16 @@ No. Files stay in your Google Drive account. The plugin only works with URLs and
 The plugin stores in your WordPress database:
 
 * Google OAuth tokens (access / refresh tokens).
-* Your Google Client ID / Client Secret / API key.
+* Your Google Client ID / Client Secret / Picker API key / Google Cloud Project number (App ID).
+* The optional Shop Manager Picker-access setting.
 * The selected Google Drive URLs linked to each product.
 
 Access tokens and the Client Secret are stored as WordPress options using authenticated encryption through libsodium or OpenSSL. New OAuth connections fail safely when secure encryption is unavailable, and supported legacy values are migrated when possible. No file contents are copied into your WordPress site.
+
+
+= What happens when I upgrade from Lite to Pro? =
+
+Pro can migrate compatible Lite credentials and product settings. Because Pro must create and revoke Google Drive permissions while Lite only selects files, the Google authorization itself is intentionally not treated as interchangeable. After upgrading, connect Google once from Pro so Google can grant the permissions required by the Pro workflow.
 
 = Is this plugin GDPR compliant? =
 
@@ -154,6 +171,7 @@ You will need to:
 * Create a Google Cloud project.
 * Create OAuth 2.0 credentials (Client ID and Client Secret).
 * Create an API key for the Google Picker.
+* Copy the numeric Google Cloud Project number used as the Picker App ID.
 
 These are configured on the plugin settings page, following the documentation provided here:
 
@@ -161,10 +179,10 @@ These are configured on the plugin settings page, following the documentation pr
 
 Through your own Google app, the plugin:
 
-* Lets you sign in with your Google account (OAuth) to link your Drive.
+* Lets you sign in with your Google account (OAuth) to link your Drive. New connections use the limited `https://www.googleapis.com/auth/drive.file` scope recommended for Picker-based file selection.
 * Shows the Google Drive picker so you can choose folders or files.
 * Reads basic information about your Drive user (name, email address and profile photo link).
-* Reads metadata for the selected Drive items (IDs, names, URLs, mime types, etc.) so it can insert the correct URL into the WooCommerce download field and show the connection status in the admin.
+* Receives the selected Drive item metadata returned by Google Picker (IDs, names, URLs, MIME types and resource keys when present) so it can insert the correct URL into the WooCommerce download field and show the connection status in the admin.
 
 The plugin does **not** upload your files to other servers and does **not** send data to any third party other than Google’s APIs used for this purpose.  
 The Lite version does **not** change your Google Drive sharing settings or file contents; it only reads the information needed to build download URLs and display the connection in your dashboard.
@@ -182,6 +200,18 @@ Please review Google’s own terms and privacy information here:
 4. WooCommerce downloads table with a Drive URL inserted as the file URL.
 
 == Changelog ==
+= 2.2.7 =
+* Updated new Google OAuth connections to the least-privilege `drive.file` scope recommended for Google Picker workflows; existing connections remain active until voluntarily reconnected.
+* Added Google Cloud Project number (App ID) support and passes it to Google Picker with `setAppId()`.
+* Updated API-key guidance for current Google Picker requirements, including `https://docs.google.com/*` and restricting the key to Google Picker API plus Google Drive API.
+* Preserves Google Picker `resourceKey` values in generated file and folder links.
+* Hardened Picker access with the dedicated `drivdoli_use_picker` capability: administrators are enabled by default and Shop Managers can be enabled explicitly.
+* Limited the Picker DOM observer to the WooCommerce product-data area instead of scanning the full WordPress admin page.
+* Fixed per-product download-name inheritance so an empty product field continues to follow the global default.
+* Picker now reads the current per-product download name immediately, including unsaved field changes.
+* Added App ID validation, complete uninstall cleanup for new settings/capabilities, and refreshed Google setup documentation.
+* Verified compatibility with WordPress 7.1.2 and WooCommerce 11.1.2.
+
 = 2.2.6 =
 * Verified compatibility with WordPress 7.1.2 and WooCommerce 11.1.2.
 * Hardened product-editor asset loading by using the current admin screen, including new-product screens.
@@ -317,6 +347,9 @@ Please review Google’s own terms and privacy information here:
 * Pro upgrade banner on the settings page.
 
 == Upgrade Notice ==
+
+= 2.2.7 =
+Google Picker/security update: adds App ID and resource-key support, uses the narrower `drive.file` scope for new connections, hardens product-editor token access, and fixes per-product download-name inheritance. Existing Google connections are not disconnected automatically.
 
 = 2.2.6 =
 Compatibility refresh for WordPress 7.1.2 and WooCommerce 11.1.2, with more reliable product-editor asset loading.
