@@ -5,7 +5,7 @@ Tags: google drive woocommerce, google drive downloads, cloud download links, ex
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.5
+Stable tag: 2.2.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -182,6 +182,11 @@ Please review Google’s own terms and privacy information here:
 4. WooCommerce downloads table with a Drive URL inserted as the file URL.
 
 == Changelog ==
+= 2.2.6 =
+* Verified compatibility with WordPress 7.1.2 and WooCommerce 11.1.2.
+* Hardened product-editor asset loading by using the current admin screen, including new-product screens.
+* Revalidated the classic product editor hooks, Google Drive download redirect filter and HPOS compatibility declaration against WooCommerce 11.1.2.
+
 = 2.2.5 =
 * Verified compatibility with WordPress 7.1 and WooCommerce 11.1.
 * Updated plugin compatibility metadata without changing runtime behavior.
@@ -312,6 +317,9 @@ Please review Google’s own terms and privacy information here:
 * Pro upgrade banner on the settings page.
 
 == Upgrade Notice ==
+
+= 2.2.6 =
+Compatibility refresh for WordPress 7.1.2 and WooCommerce 11.1.2, with more reliable product-editor asset loading.
 
 = 2.2.5 =
 Compatibility metadata updated for WordPress 7.1 and WooCommerce 11.1 after reviewing the current plugin APIs and runtime behavior.

@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite
  * Plugin URI:  https://drivedownloadspro.com/
  * Description: Select public files and folders from Google Drive as WooCommerce downloads using the official Google Drive picker. The Lite version does not include advanced permissions or per-order access control.
- * Version:     2.2.5
+ * Version:     2.2.6
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -38,7 +38,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.2.5';
+		const VERSION           = '2.2.6';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const OPTION_PREFIX     = 'drivdoli_';
 		const ENCRYPTION_METHOD = 'aes-256-gcm';
@@ -329,8 +329,12 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 
 			global $post;
 
+			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+			$is_product_screen = ( $screen instanceof WP_Screen && 'product' === $screen->post_type )
+				|| ( $post instanceof WP_Post && 'product' === $post->post_type );
+
 			$post_id_for_js = 0;
-			if ( $post instanceof WP_Post && 'product' === get_post_type( $post ) ) {
+			if ( $post instanceof WP_Post && 'product' === $post->post_type ) {
 				$post_id_for_js = (int) $post->ID;
 			}
 
@@ -339,7 +343,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 
 			$css_rel = 'assets/css/ddp-lite-admin.css';
 
-			if ( 'toplevel_page_drive-downloads-lite' === $hook || 'product' === get_post_type() ) {
+			if ( 'toplevel_page_drive-downloads-lite' === $hook || $is_product_screen ) {
 				wp_enqueue_style(
 					'drivdoli-admin',
 					$base_url . $css_rel,
@@ -387,7 +391,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 
 			if (
 				in_array( $hook, array( 'post.php', 'post-new.php' ), true )
-				&& 'product' === get_post_type()
+				&& $is_product_screen
 				&& class_exists( 'WooCommerce' )
 				&& $this->is_google_picker_ready()
 			) {
