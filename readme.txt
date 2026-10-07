@@ -5,11 +5,11 @@ Tags: google drive woocommerce, google drive downloads, cloud download links, ex
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.7
+Stable tag: 2.2.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Connect WooCommerce downloads to Google Drive and insert shared folders or files as download URLs directly from the product editor.
+Connect WooCommerce products to Google Drive with the official Picker and add existing Drive files or folders as product downloads.
 
 == Description ==
 
@@ -48,39 +48,39 @@ You stay in full control of your Drive. The plugin simply saves time and reduces
 
 = Lite vs Pro =
 
-Drive Downloads Lite focuses on quick, public (or already-shared) download links.  
-Drive Downloads Pro adds full **access control** on top of the same integration.
+Drive Downloads Lite focuses on selecting existing Google Drive files or folders and inserting their current shared URLs into WooCommerce. You continue to manage sharing in Google Drive.
+
+Drive Downloads Pro adds **three delivery methods** plus order-aware automation, so you can choose how each product is delivered instead of relying on one shared-link workflow.
 
 **What you get in Lite (this plugin)**
 
-* Connect WooCommerce to Google Drive using OAuth.
-* Google Drive picker inside the product editor, using the current Google Cloud Project number (App ID).
-* “Choose from Google Drive” button next to the WooCommerce download fields.
-* Automatic insertion of the selected folder/file URL into “File URL”.
-* Optional default download name per product or globally, with true global inheritance when the product field is left empty.
-* Preserves Google Drive `resourceKey` values in generated links when Google provides them.
-* Dedicated Picker capability: administrators are allowed by default; trusted Shop Managers can be enabled explicitly.
-* No changes to Google Drive permissions – you manage those directly in Drive.
+* Connect WooCommerce to Google Drive using your own Google Cloud project and OAuth credentials.
+* Open the official Google Picker directly from the WooCommerce product editor.
+* Select a Google Drive file or folder and insert its existing shared URL into the WooCommerce download field.
+* Set an optional default download name globally or per product.
+* Preserve Google Drive `resourceKey` values when Google provides them.
+* Allow administrators to use Picker by default and optionally allow trusted Shop Managers.
+* Keep Google Drive sharing under your control. Lite does not create, change or revoke customer permissions.
 
 **What you get in Drive Downloads Pro (paid upgrade)**
 
-* Automatic Google Drive access when an order is completed.
-* Safe access revocation for cancelled, refunded, failed, deleted or expired-download orders.
-* More reliable Google Drive operations with automatic retries.
-* Protection against duplicate permissions and incorrect access revocations.
-* Full WooCommerce Subscriptions support, including pause, restore, renewal, cancellation and expiration workflows.
-* Let customers use a Google email address different from their billing email.
-* Automatic customer emails when Google Drive access is ready.
-* Connect and manage multiple Google Drive accounts from one WordPress installation.
-* Select and assign multiple files or folders in a single Google Drive Picker session.
-* Operations dashboard for pending, completed and failed tasks, with manual retry controls.
-* Private customer-only access, public links and Gmail-only access rules.
-* View, comment or edit permission levels with download, copy and re-sharing restrictions.
-* Improved protection for OAuth credentials, tokens and Google Drive permissions.
+* **Direct Download** – customers download through WooCommerce without being sent to a Google Drive link. Individual files are streamed through the store and folders can be delivered as temporary ZIP files.
+* **Open in Google Drive — Customer only** – grant private Google Drive access to the buyer's Google account.
+* **Open in Google Drive — Anyone with the link** – create or reuse a public Reader permission when shared-link delivery is appropriate.
+* Choose delivery and access defaults globally and override them per product.
+* Automatically apply the configured delivery/access workflow when WooCommerce orders are completed.
+* Revoke **private** Drive access on configured events such as cancellation, refund, failed/deleted orders or WooCommerce download expiry, while avoiding incorrect revocation when another valid order still requires access.
+* WooCommerce Subscriptions support for Google Drive sharing access; Direct Download continues to follow WooCommerce download permissions.
+* Let customers provide a different Google account email at checkout, with optional Gmail-only rules.
+* Reader, Commenter or Writer roles plus supported download/copy and re-sharing restrictions.
+* Remove an existing public-link permission before granting private access when configured.
+* Connect and manage multiple Google Drive accounts and select multiple Drive items in one Picker session.
+* Background processing with automatic retries, an operations dashboard and manual retry/resync controls.
 * Detailed activity logs and WooCommerce order notes.
-* Priority support, ongoing updates and new features.
+* Encrypted credential/token storage and additional Google Drive permission safeguards.
+* Priority support, updates and ongoing Pro features.
 
-Start with the free Lite version to validate your workflow and upgrade to Pro at any time to add automated, private access control:
+Start with Lite to validate the Google Drive Picker workflow, then upgrade to Pro when you need Direct Download, private customer access, public-link delivery or automated order-based access management:
 
 [Drive Downloads Pro](https://drivedownloadspro.com/)
 
@@ -116,7 +116,7 @@ Start with the free Lite version to validate your workflow and upgrade to Pro at
 
 No. The Lite version only helps you select Google Drive folders/files and insert their URLs into WooCommerce downloads. It **does not** manage individual user permissions or per-order access.
 
-If you need automatic grant/revoke of access per order, private links or more advanced control, you will need the Pro version: [Drive Downloads Pro](https://drivedownloadspro.com/)
+If you need Direct Download through WooCommerce, private customer access, public-link delivery managed by the plugin, or automatic order-based grant/revocation, use the Pro version: [Drive Downloads Pro](https://drivedownloadspro.com/)
 
 = Are the links public or private? =
 
@@ -142,7 +142,7 @@ Access tokens and the Client Secret are stored as WordPress options using authen
 
 = What happens when I upgrade from Lite to Pro? =
 
-Pro can migrate compatible Lite credentials and product settings. Because Pro must create and revoke Google Drive permissions while Lite only selects files, the Google authorization itself is intentionally not treated as interchangeable. After upgrading, connect Google once from Pro so Google can grant the permissions required by the Pro workflow.
+Pro can migrate compatible Lite credentials and product settings. Pro supports Direct Download, private customer access and managed public-link delivery, so it needs capabilities that Lite does not use. After upgrading, connect Google once from Pro so the Pro workflow receives the required Google authorization.
 
 = Is this plugin GDPR compliant? =
 
@@ -200,6 +200,12 @@ Please review Google’s own terms and privacy information here:
 4. WooCommerce downloads table with a Drive URL inserted as the file URL.
 
 == Changelog ==
+= 2.2.8 =
+* Updated the public WordPress.org description to match the current Drive Downloads Pro delivery model.
+* Documented Pro Direct Download, private customer access and managed public-link delivery accurately.
+* Clarified which revocation rules apply to private Drive access and how Direct Download follows WooCommerce permissions.
+* Updated the in-plugin Pro upgrade message and synchronized bundled translations.
+
 = 2.2.7 =
 * Updated new Google OAuth connections to the least-privilege `drive.file` scope recommended for Google Picker workflows; existing connections remain active until voluntarily reconnected.
 * Added Google Cloud Project number (App ID) support and passes it to Google Picker with `setAppId()`.
@@ -347,6 +353,9 @@ Please review Google’s own terms and privacy information here:
 * Pro upgrade banner on the settings page.
 
 == Upgrade Notice ==
+
+= 2.2.8 =
+Updates the public Lite/Pro comparison and upgrade messaging for the current Pro delivery modes: Direct Download, private Google Drive access and public-link delivery.
 
 = 2.2.7 =
 Google Picker/security update: adds App ID and resource-key support, uses the narrower `drive.file` scope for new connections, hardens product-editor token access, and fixes per-product download-name inheritance. Existing Google connections are not disconnected automatically.

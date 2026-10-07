@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Drive Downloads Lite 2.2.7\n"
+"Project-Id-Version: Drive Downloads Lite 2.2.8\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/drive-downloads-lite\n"
 "POT-Creation-Date: 2026-07-21 15:00+0000\n"
 "PO-Revision-Date: 2026-10-06 03:38+0000\n"
@@ -380,10 +380,6 @@ msgstr "Ouvrir la documentation"
 msgid "Paste the OAuth 2.0 Client ID from your Google Cloud project."
 msgstr "Collez l’ID client OAuth 2.0 de votre projet Google Cloud."
 
-#: drive-downloads-lite.php:451 drive-downloads-lite.php:621
-msgid "Ready to automate Google Drive access?"
-msgstr "Prêt à automatiser l’accès à Google Drive ?"
-
 msgid "Reconnect with limited permissions"
 msgstr "Reconnecter avec des autorisations limitées"
 
@@ -507,17 +503,6 @@ msgstr "Erreur inconnue."
 msgid "Unserializing this class is not allowed."
 msgstr "La désérialisation de cette classe n’est pas autorisée."
 
-#: drive-downloads-lite.php:453 drive-downloads-lite.php:622
-msgid ""
-"Upgrade to Drive Downloads Pro for private buyer-only access, automatic permission management "
-"based on WooCommerce order status, configurable revocation, per-product roles and advanced Google"
-" Drive security. Compatible Lite settings can be migrated safely."
-msgstr ""
-"Passez à Drive Downloads Pro pour bénéficier d’un accès privé réservé aux acheteurs, d’une "
-"gestion automatique des autorisations selon l’état des commandes WooCommerce, d’une révocation "
-"configurable, de rôles par produit et d’une sécurité Google Drive avancée. Les réglages Lite "
-"compatibles peuvent être migrés en toute sécurité."
-
 #: drive-downloads-lite.php:530 drive-downloads-lite.php:561
 msgid "Use an API key restricted by HTTP referrers for loading the Google Drive picker."
 msgstr "Utilisez une clé d’API restreinte par référents HTTP pour charger le sélecteur Google Drive."
@@ -567,4 +552,19 @@ msgid "requires WooCommerce to be active to manage product downloads from Google
 msgstr ""
 "nécessite que WooCommerce soit actif pour gérer les téléchargements de produits depuis Google "
 "Drive."
+
+#: drive-downloads-lite.php:451 drive-downloads-lite.php:621
+msgid "Need direct delivery or automated Drive access?"
+msgstr "Besoin d’une livraison directe ou d’un accès Google Drive automatisé ?"
+
+#: drive-downloads-lite.php:453 drive-downloads-lite.php:622
+msgid ""
+"Upgrade to Drive Downloads Pro to choose Direct Download, private customer access or public Drive"
+" links per product. Automate order-based access and revocation, subscriptions, retries, multiple "
+"Drive accounts and advanced permission controls. Compatible Lite settings can be migrated safely."
+msgstr ""
+"Passez à Drive Downloads Pro pour choisir, pour chaque produit, entre Téléchargement direct, "
+"accès client privé ou liens Drive publics. Automatisez les accès et révocations liés aux "
+"commandes, les abonnements, les nouvelles tentatives, plusieurs comptes Drive et les contrôles "
+"d’autorisation avancés. Les réglages Lite compatibles peuvent être migrés en toute sécurité."
 

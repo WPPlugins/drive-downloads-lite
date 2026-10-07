@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Drive Downloads Lite 2.2.7\n"
+"Project-Id-Version: Drive Downloads Lite 2.2.8\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/drive-downloads-lite\n"
 "POT-Creation-Date: 2026-07-21 15:00+0000\n"
 "PO-Revision-Date: 2026-10-06 03:38+0000\n"
@@ -378,10 +378,6 @@ msgstr "Abrir la documentación"
 msgid "Paste the OAuth 2.0 Client ID from your Google Cloud project."
 msgstr "Pega el ID de cliente OAuth 2.0 de tu proyecto de Google Cloud."
 
-#: drive-downloads-lite.php:451 drive-downloads-lite.php:621
-msgid "Ready to automate Google Drive access?"
-msgstr "¿Listo para automatizar el acceso a Google Drive?"
-
 msgid "Reconnect with limited permissions"
 msgstr "Volver a conectar con permisos limitados"
 
@@ -504,17 +500,6 @@ msgstr "Error desconocido."
 msgid "Unserializing this class is not allowed."
 msgstr "No se permite deserializar esta clase."
 
-#: drive-downloads-lite.php:453 drive-downloads-lite.php:622
-msgid ""
-"Upgrade to Drive Downloads Pro for private buyer-only access, automatic permission management "
-"based on WooCommerce order status, configurable revocation, per-product roles and advanced Google"
-" Drive security. Compatible Lite settings can be migrated safely."
-msgstr ""
-"Actualiza a Drive Downloads Pro para obtener acceso privado exclusivo para compradores, gestión "
-"automática de permisos según el estado del pedido de WooCommerce, revocación configurable, roles "
-"por producto y seguridad avanzada para Google Drive. Los ajustes compatibles de Lite pueden "
-"migrarse de forma segura."
-
 #: drive-downloads-lite.php:530 drive-downloads-lite.php:561
 msgid "Use an API key restricted by HTTP referrers for loading the Google Drive picker."
 msgstr "Usa una clave de API restringida por referencias HTTP para cargar el selector de Google Drive."
@@ -562,4 +547,19 @@ msgstr "No tienes permisos suficientes."
 #: drive-downloads-lite.php:183
 msgid "requires WooCommerce to be active to manage product downloads from Google Drive."
 msgstr "requiere que WooCommerce esté activo para gestionar las descargas de productos desde Google Drive."
+
+#: drive-downloads-lite.php:451 drive-downloads-lite.php:621
+msgid "Need direct delivery or automated Drive access?"
+msgstr "¿Necesitas entrega directa o acceso automatizado a Google Drive?"
+
+#: drive-downloads-lite.php:453 drive-downloads-lite.php:622
+msgid ""
+"Upgrade to Drive Downloads Pro to choose Direct Download, private customer access or public Drive"
+" links per product. Automate order-based access and revocation, subscriptions, retries, multiple "
+"Drive accounts and advanced permission controls. Compatible Lite settings can be migrated safely."
+msgstr ""
+"Actualiza a Drive Downloads Pro para elegir por producto entre Descarga directa, acceso privado "
+"para clientes o enlaces públicos de Drive. Automatiza el acceso y la revocación según el pedido, "
+"las suscripciones, los reintentos, varias cuentas de Drive y los controles avanzados de permisos."
+" Los ajustes compatibles de Lite pueden migrarse de forma segura."
 

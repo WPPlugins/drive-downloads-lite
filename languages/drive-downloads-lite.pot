@@ -5,7 +5,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Drive Downloads Lite 2.2.7\n"
+"Project-Id-Version: Drive Downloads Lite 2.2.8\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/drive-downloads-lite\n"
 "POT-Creation-Date: 2026-10-06 03:38+0000\n"
 "PO-Revision-Date: 2026-07-19 12:00+0000\n"
@@ -358,10 +358,6 @@ msgstr ""
 msgid "Paste the OAuth 2.0 Client ID from your Google Cloud project."
 msgstr ""
 
-#: drive-downloads-lite.php:451 drive-downloads-lite.php:621
-msgid "Ready to automate Google Drive access?"
-msgstr ""
-
 msgid "Reconnect with limited permissions"
 msgstr ""
 
@@ -470,13 +466,6 @@ msgstr ""
 msgid "Unserializing this class is not allowed."
 msgstr ""
 
-#: drive-downloads-lite.php:453 drive-downloads-lite.php:622
-msgid ""
-"Upgrade to Drive Downloads Pro for private buyer-only access, automatic permission management "
-"based on WooCommerce order status, configurable revocation, per-product roles and advanced Google"
-" Drive security. Compatible Lite settings can be migrated safely."
-msgstr ""
-
 #: drive-downloads-lite.php:530 drive-downloads-lite.php:561
 msgid "Use an API key restricted by HTTP referrers for loading the Google Drive picker."
 msgstr ""
@@ -521,5 +510,16 @@ msgstr ""
 
 #: drive-downloads-lite.php:183
 msgid "requires WooCommerce to be active to manage product downloads from Google Drive."
+msgstr ""
+
+#: drive-downloads-lite.php:451 drive-downloads-lite.php:621
+msgid "Need direct delivery or automated Drive access?"
+msgstr ""
+
+#: drive-downloads-lite.php:453 drive-downloads-lite.php:622
+msgid ""
+"Upgrade to Drive Downloads Pro to choose Direct Download, private customer access or public Drive"
+" links per product. Automate order-based access and revocation, subscriptions, retries, multiple "
+"Drive accounts and advanced permission controls. Compatible Lite settings can be migrated safely."
 msgstr ""
 

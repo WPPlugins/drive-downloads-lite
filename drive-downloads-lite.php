@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Drive Downloads Lite
  * Plugin URI:  https://drivedownloadspro.com/
- * Description: Select public files and folders from Google Drive as WooCommerce downloads using the official Google Drive picker. The Lite version does not include advanced permissions or per-order access control.
- * Version:     2.2.7
+ * Description: Connect WooCommerce to Google Drive with the official Picker. Lite inserts existing Drive share URLs; Pro adds direct downloads, private customer access, public-link delivery and order automation.
+ * Version:     2.2.8
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -38,7 +38,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.2.7';
+		const VERSION           = '2.2.8';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const PICKER_CAPABILITY = 'drivdoli_use_picker';
 		const OPTION_PREFIX     = 'drivdoli_';
@@ -801,8 +801,8 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 					</div>
 					<div class="ddll-upgrade-card__content">
 						<span class="ddll-upgrade-card__eyebrow"><?php esc_html_e( 'Drive Downloads Pro', 'drive-downloads-lite' ); ?></span>
-						<h2 id="ddll-upgrade-title"><?php esc_html_e( 'Ready to automate Google Drive access?', 'drive-downloads-lite' ); ?></h2>
-						<p><?php esc_html_e( 'Upgrade to Drive Downloads Pro for private buyer-only access, automatic permission management based on WooCommerce order status, configurable revocation, per-product roles and advanced Google Drive security. Compatible Lite settings can be migrated safely.', 'drive-downloads-lite' ); ?></p>
+						<h2 id="ddll-upgrade-title"><?php esc_html_e( 'Need direct delivery or automated Drive access?', 'drive-downloads-lite' ); ?></h2>
+						<p><?php esc_html_e( 'Upgrade to Drive Downloads Pro to choose Direct Download, private customer access or public Drive links per product. Automate order-based access and revocation, subscriptions, retries, multiple Drive accounts and advanced permission controls. Compatible Lite settings can be migrated safely.', 'drive-downloads-lite' ); ?></p>
 					</div>
 					<a class="ddll-upgrade-card__button" href="<?php echo esc_url( self::PRO_URL ); ?>" target="_blank" rel="noopener noreferrer">
 						<?php esc_html_e( 'Explore Drive Downloads Pro', 'drive-downloads-lite' ); ?>
