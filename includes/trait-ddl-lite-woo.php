@@ -59,8 +59,8 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 			echo '<header class="ddll-product-settings-panel__header">';
 			echo '<span class="ddll-product-settings-panel__icon dashicons dashicons-cloud" aria-hidden="true"></span>';
 			echo '<div class="ddll-product-settings-panel__heading">';
-			echo '<h3>' . esc_html__( 'Google Drive selection options', 'drive-downloads-lite' ) . '</h3>';
-			echo '<p>' . esc_html__( 'Configure the label used when adding Google Drive items to this product.', 'drive-downloads-lite' ) . '</p>';
+			echo '<h3>' . esc_html__( 'Google Drive downloads', 'drive-downloads-lite' ) . '</h3>';
+			echo '<p>' . esc_html__( 'Choose how downloads from Google Drive are named for this product.', 'drive-downloads-lite' ) . '</p>';
 			echo '</div>';
 			echo '<span class="ddll-product-settings-panel__badge">' . esc_html__( 'Lite', 'drive-downloads-lite' ) . '</span>';
 			echo '</header>';
@@ -99,7 +99,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 			echo '<div>';
 			if ( $picker_ready ) {
 				echo '<strong>' . esc_html__( 'Google Drive picker ready', 'drive-downloads-lite' ) . '</strong>';
-				echo '<p>' . esc_html__( 'Use the "Choose from Google Drive" button in the product downloads table to add public Google Drive links.', 'drive-downloads-lite' ) . '</p>';
+				echo '<p>' . esc_html__( 'Use "Choose from Google Drive" to add files or folders you have already shared in Google Drive.', 'drive-downloads-lite' ) . '</p>';
 			} else {
 				$settings_url = admin_url( 'admin.php?page=drive-downloads-lite' );
 				echo '<strong>' . esc_html__( 'Google Drive setup required', 'drive-downloads-lite' ) . '</strong>';

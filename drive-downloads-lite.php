@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Drive Downloads Lite
  * Plugin URI:  https://drivedownloadspro.com/
- * Description: Connect WooCommerce to Google Drive with the official Picker. Lite inserts existing Drive share URLs; Pro adds direct downloads, private customer access, public-link delivery and order automation.
- * Version:     2.2.8
+ * Description: Add Google Drive files and folders to WooCommerce products in just a few clicks. Upgrade to Pro for automatic, private customer downloads.
+ * Version:     2.2.9
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -38,7 +38,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.2.8';
+		const VERSION           = '2.2.9';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const PICKER_CAPABILITY = 'drivdoli_use_picker';
 		const OPTION_PREFIX     = 'drivdoli_';
@@ -599,7 +599,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 							<h1><?php esc_html_e( 'Drive Downloads Lite', 'drive-downloads-lite' ); ?></h1>
 							<span class="ddll-edition-badge"><?php esc_html_e( 'Lite', 'drive-downloads-lite' ); ?></span>
 						</div>
-						<p><?php esc_html_e( 'Connect Google Drive to WooCommerce and select public files or folders directly from the product editor.', 'drive-downloads-lite' ); ?></p>
+						<p><?php esc_html_e( 'Add Google Drive files and folders to your WooCommerce products without copying and pasting links.', 'drive-downloads-lite' ); ?></p>
 					</div>
 				</header>
 
@@ -801,11 +801,11 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 					</div>
 					<div class="ddll-upgrade-card__content">
 						<span class="ddll-upgrade-card__eyebrow"><?php esc_html_e( 'Drive Downloads Pro', 'drive-downloads-lite' ); ?></span>
-						<h2 id="ddll-upgrade-title"><?php esc_html_e( 'Need direct delivery or automated Drive access?', 'drive-downloads-lite' ); ?></h2>
-						<p><?php esc_html_e( 'Upgrade to Drive Downloads Pro to choose Direct Download, private customer access or public Drive links per product. Automate order-based access and revocation, subscriptions, retries, multiple Drive accounts and advanced permission controls. Compatible Lite settings can be migrated safely.', 'drive-downloads-lite' ); ?></p>
+						<h2 id="ddll-upgrade-title"><?php esc_html_e( 'Make every digital order easier to deliver', 'drive-downloads-lite' ); ?></h2>
+						<p><?php esc_html_e( 'Give buyers a smoother download experience with direct downloads or private Google Drive access. Pro can handle access when orders are completed, cancelled or refunded, and supports subscriptions, multiple Google accounts and flexible settings for each product.', 'drive-downloads-lite' ); ?></p>
 					</div>
 					<a class="ddll-upgrade-card__button" href="<?php echo esc_url( self::PRO_URL ); ?>" target="_blank" rel="noopener noreferrer">
-						<?php esc_html_e( 'Explore Drive Downloads Pro', 'drive-downloads-lite' ); ?>
+						<?php esc_html_e( 'See what Pro can do', 'drive-downloads-lite' ); ?>
 						<span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span>
 					</a>
 				</section>

@@ -1,12 +1,14 @@
 # Portuguese (Portugal) translations for Drive Downloads Lite.
 # Copyright (C) 2026 DDP
-# This file is distributed under the same license as the Drive Downloads Lite project.
+# This file is distributed under the same license as the Drive Downloads Lite
+# project.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Drive Downloads Lite 2.2.8\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/drive-downloads-lite\n"
+"Project-Id-Version: Drive Downloads Lite 2.2.7\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/drive-downloads-"
+"lite\n"
 "POT-Creation-Date: 2026-07-21 15:00+0000\n"
 "PO-Revision-Date: 2026-10-06 03:38+0000\n"
 "Last-Translator: DDP <drivedownloadspro@gmail.com>\n"
@@ -18,552 +20,588 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: drive-downloads-lite.php:480 drive-downloads-lite.php:485
+#: drive-downloads-lite.php
 msgid "A Google account is connected."
 msgstr "Uma conta Google está ligada."
 
-#: drive-downloads-lite.php:337
+#: drive-downloads-lite.php
 msgid "Access token:"
 msgstr "Token de acesso:"
 
-#: drive-downloads-lite.php:483 drive-downloads-lite.php:495
+#: drive-downloads-lite.php
 msgid "Access tokens are stored securely in your database."
 msgstr "Os tokens de acesso são armazenados em segurança na sua base de dados."
 
-#: drive-downloads-lite.php:490 drive-downloads-lite.php:504
+#: drive-downloads-lite.php
 msgid "Account connected"
 msgstr "Conta ligada"
 
-#: drive-downloads-lite.php:342
+#: drive-downloads-lite.php
 msgid "Account disconnected."
 msgstr "Conta desligada."
 
-#: drive-downloads-lite.php:584
-msgid "Add this exact URL to the Authorized redirect URIs of your Google OAuth client."
-msgstr "Adicione este URL exato aos URI de redirecionamento autorizados do seu cliente OAuth da Google."
+#: drive-downloads-lite.php
+msgid ""
+"Add this exact URL to the Authorized redirect URIs of your Google OAuth "
+"client."
+msgstr ""
+"Adicione este URL exato aos URI de redirecionamento autorizados do seu "
+"cliente OAuth da Google."
 
 msgid "Allow Shop Managers to use Drive Lite product tools"
-msgstr "Permitir que os gestores de loja utilizem as ferramentas de produto do Drive Lite"
+msgstr ""
+"Permitir que os gestores de loja utilizem as ferramentas de produto do Drive"
+" Lite"
 
-#: drive-downloads-lite.php:584
+#: drive-downloads-lite.php
 msgid "Authorized redirect URI"
 msgstr "URI de redirecionamento autorizado"
 
 msgid ""
-"Before reconnecting, add https://www.googleapis.com/auth/drive.file under Google Auth Platform → "
-"Data Access."
+"Before reconnecting, add https://www.googleapis.com/auth/drive.file under "
+"Google Auth Platform → Data Access."
 msgstr ""
-"Antes de voltar a ligar, adicione https://www.googleapis.com/auth/drive.file em Google Auth "
-"Platform → Acesso a dados."
+"Antes de voltar a ligar, adicione https://www.googleapis.com/auth/drive.file"
+" em Google Auth Platform → Acesso a dados."
 
-#: drive-downloads-lite.php:560
+#: drive-downloads-lite.php
 msgid ""
-"Changing the Client ID or Client Secret disconnects the current Google account so it can "
-"authorize the new application securely."
+"Changing the Client ID or Client Secret disconnects the current Google "
+"account so it can authorize the new application securely."
 msgstr ""
-"Alterar o ID do cliente ou o segredo do cliente desliga a conta Google atual para que possa "
-"autorizar a nova aplicação em segurança."
+"Alterar o ID do cliente ou o segredo do cliente desliga a conta Google atual"
+" para que possa autorizar a nova aplicação em segurança."
 
-#: drive-downloads-lite.php:542
+#: drive-downloads-lite.php
 msgid ""
-"Changing the Client ID, Client Secret or redirect URL disconnects the current Google account so "
-"it can authorize the new application securely."
+"Changing the Client ID, Client Secret or redirect URL disconnects the "
+"current Google account so it can authorize the new application securely."
 msgstr ""
-"Alterar o ID do cliente, o segredo do cliente ou o URL de redirecionamento desliga a conta Google"
-" atual para que esta possa autorizar a nova aplicação em segurança."
+"Alterar o ID do cliente, o segredo do cliente ou o URL de redirecionamento "
+"desliga a conta Google atual para que esta possa autorizar a nova aplicação "
+"em segurança."
 
-#: drive-downloads-lite.php:397
+#: drive-downloads-lite.php
 msgid "Choose file"
 msgstr "Escolher ficheiro"
 
-#: drive-downloads-lite.php:393
+#: drive-downloads-lite.php
 msgid "Choose from Google Drive"
 msgstr "Escolher no Google Drive"
 
-#: drive-downloads-lite.php:400
+#: drive-downloads-lite.php
 msgid "Configuration error"
 msgstr "Erro de configuração"
 
-#: drive-downloads-lite.php:536
+#: drive-downloads-lite.php
 msgid "Configure the OAuth application and API key used by the Google Drive picker."
-msgstr "Configure a aplicação OAuth e a chave de API utilizadas pelo seletor do Google Drive."
-
-#: includes/trait-ddl-lite-woo.php:54
-msgid "Configure the label used when adding Google Drive items to this product."
-msgstr "Configure a etiqueta utilizada ao adicionar itens do Google Drive a este produto."
-
-#: drive-downloads-lite.php:451
-msgid ""
-"Connect Google Drive to WooCommerce and select public files or folders directly from the product "
-"editor."
 msgstr ""
-"Ligue o Google Drive ao WooCommerce e selecione ficheiros ou pastas públicas diretamente no "
-"editor de produtos."
+"Configure a aplicação OAuth e a chave de API utilizadas pelo seletor do "
+"Google Drive."
 
-#: includes/trait-ddl-lite-woo.php:92
+#: includes/trait-ddl-lite-woo.php
 msgid "Connect and verify Google Drive before the selector button is shown."
 msgstr "Ligue e verifique o Google Drive antes de o botão do seletor ser apresentado."
 
-#: includes/trait-ddl-lite-woo.php:65
-msgid "Connect and verify Google Drive in Drive Lite settings before the selector button is shown."
+#: includes/trait-ddl-lite-woo.php
+msgid ""
+"Connect and verify Google Drive in Drive Lite settings before the selector "
+"button is shown."
 msgstr ""
-"Ligue e verifique o Google Drive nas definições do Drive Lite antes de o botão de seleção ser "
-"apresentado."
+"Ligue e verifique o Google Drive nas definições do Drive Lite antes de o "
+"botão de seleção ser apresentado."
 
-#: drive-downloads-lite.php:498 drive-downloads-lite.php:502 drive-downloads-lite.php:514
-#: drive-downloads-lite.php:519
+#: drive-downloads-lite.php
 msgid "Connect with Google"
 msgstr "Ligar ao Google"
 
-#: drive-downloads-lite.php:332 drive-downloads-lite.php:438 drive-downloads-lite.php:473
+#: drive-downloads-lite.php
 msgid "Connected"
 msgstr "Ligado"
 
-#: drive-downloads-lite.php:344 drive-downloads-lite.php:401
+#: drive-downloads-lite.php
 msgid "Connection error."
 msgstr "Erro de ligação."
 
-#: drive-downloads-lite.php:405
+#: drive-downloads-lite.php
 msgid "Copy this URL:"
 msgstr "Copie este URL:"
 
-#: drive-downloads-lite.php:402
+#: drive-downloads-lite.php
 msgid "Could not load the Google API."
 msgstr "Não foi possível carregar a API do Google."
 
-#: includes/trait-ddl-lite-ajax.php:139
+#: includes/trait-ddl-lite-ajax.php
 msgid "Could not obtain a valid access token."
 msgstr "Não foi possível obter um token de acesso válido."
 
-#: includes/trait-ddl-lite-ajax.php:130
+#: includes/trait-ddl-lite-ajax.php
 msgid "Could not refresh the access token."
 msgstr "Não foi possível atualizar o token de acesso."
 
-#: drive-downloads-lite.php:534 drive-downloads-lite.php:565
+#: drive-downloads-lite.php
 msgid "Custom redirect URL (optional)"
 msgstr "URL de redirecionamento personalizado (opcional)"
 
-#: drive-downloads-lite.php:543 drive-downloads-lite.php:586 includes/trait-ddl-lite-woo.php:53
-#: includes/trait-ddl-lite-woo.php:71
+#: drive-downloads-lite.php includes/trait-ddl-lite-woo.php
 msgid "Default download name"
 msgstr "Nome de transferência predefinido"
 
-#: drive-downloads-lite.php:537
+#: drive-downloads-lite.php
 msgid "Default redirect URL:"
 msgstr "URL de redirecionamento predefinido:"
 
-#: drive-downloads-lite.php:493 drive-downloads-lite.php:508
+#: drive-downloads-lite.php
 msgid "Disconnect"
 msgstr "Desligar"
 
-#: drive-downloads-lite.php:340
+#: drive-downloads-lite.php
 msgid "Disconnect Google Drive account?"
 msgstr "Desligar a conta Google Drive?"
 
-#: drive-downloads-lite.php:555 drive-downloads-lite.php:606
+#: drive-downloads-lite.php
 msgid "Documentation and setup guide"
 msgstr "Documentação e guia de configuração"
 
-#: drive-downloads-lite.php:277 drive-downloads-lite.php:366 drive-downloads-lite.php:367
-#: drive-downloads-lite.php:431 drive-downloads-lite.php:432 drive-downloads-lite.php:635
-#: drive-downloads-lite.php:694 includes/trait-ddl-lite-woo.php:44
+#: drive-downloads-lite.php includes/trait-ddl-lite-woo.php
 msgid "Download"
 msgstr "Transferência"
 
-#: includes/trait-ddl-lite-woo.php:63
+#: includes/trait-ddl-lite-woo.php
 msgid "Download settings"
 msgstr "Definições de transferência"
 
-#: drive-downloads-lite.php:182 drive-downloads-lite.php:226 drive-downloads-lite.php:438
-#: drive-downloads-lite.php:448
+#: drive-downloads-lite.php
 msgid "Drive Downloads Lite"
 msgstr "Drive Downloads Lite"
 
-#: drive-downloads-lite.php:620
+#: drive-downloads-lite.php
 msgid "Drive Downloads Pro"
 msgstr "Drive Downloads Pro"
 
-#: drive-downloads-lite.php:227 includes/trait-ddl-lite-woo.php:18
+#: drive-downloads-lite.php includes/trait-ddl-lite-woo.php
 msgid "Drive Lite"
 msgstr "Drive Lite"
 
-#: includes/trait-ddl-lite-ajax.php:146
+#: includes/trait-ddl-lite-ajax.php
 msgid "Empty access token received from Google."
 msgstr "O Google devolveu um token de acesso vazio."
 
-#: includes/trait-ddl-lite-apis.php:269
+#: includes/trait-ddl-lite-apis.php
 #, python-format
 msgid "Error getting access from Google: %s"
 msgstr "Erro ao obter acesso do Google: %s"
 
-#: drive-downloads-lite.php:343
+#: drive-downloads-lite.php
 msgid "Error while disconnecting."
 msgstr "Erro ao desligar."
 
-#: includes/trait-ddl-lite-ajax.php:51
+#: includes/trait-ddl-lite-ajax.php
 msgid "Expired (it will refresh automatically)"
 msgstr "Expirado (será atualizado automaticamente)"
 
-#: includes/trait-ddl-lite-ajax.php:41
+#: includes/trait-ddl-lite-ajax.php
 #, python-format
 msgid "Expires in %d minute"
 msgid_plural "Expires in %d minutes"
 msgstr[0] "Expira dentro de %d minuto"
 msgstr[1] "Expira dentro de %d minutos"
 
-#: drive-downloads-lite.php:463 drive-downloads-lite.php:625
-msgid "Explore Drive Downloads Pro"
-msgstr "Descobrir o Drive Downloads Pro"
-
-#: drive-downloads-lite.php:396
+#: drive-downloads-lite.php
 msgid "File URL"
 msgstr "URL do ficheiro"
 
-#: drive-downloads-lite.php:395
+#: drive-downloads-lite.php
 msgid "File name"
 msgstr "Nome do ficheiro"
 
-#: drive-downloads-lite.php:557 drive-downloads-lite.php:607
+#: drive-downloads-lite.php
 msgid ""
-"Follow the official step-by-step guide to create your Google Cloud project, OAuth credentials and"
-" API key."
+"Follow the official step-by-step guide to create your Google Cloud project, "
+"OAuth credentials and API key."
 msgstr ""
-"Siga o guia oficial passo a passo para criar o seu projeto Google Cloud, as credenciais OAuth e a"
-" chave de API."
+"Siga o guia oficial passo a passo para criar o seu projeto Google Cloud, as "
+"credenciais OAuth e a chave de API."
 
-#: drive-downloads-lite.php:528 drive-downloads-lite.php:559
+#: drive-downloads-lite.php
 msgid "Google API key for the Drive picker"
 msgstr "Chave de API do Google para o seletor do Drive"
 
-#: drive-downloads-lite.php:516 drive-downloads-lite.php:547
+#: drive-downloads-lite.php
 msgid "Google Client ID"
 msgstr "ID de cliente Google"
 
-#: drive-downloads-lite.php:522 drive-downloads-lite.php:553
+#: drive-downloads-lite.php
 msgid "Google Client Secret"
 msgstr "Segredo de cliente Google"
 
-#: drive-downloads-lite.php:535
+#: drive-downloads-lite.php
 msgid "Google Cloud credentials"
 msgstr "Credenciais do Google Cloud"
 
 msgid "Google Cloud project number (App ID)"
 msgstr "Número do projeto Google Cloud (App ID)"
 
-#: drive-downloads-lite.php:469
+#: drive-downloads-lite.php
 msgid "Google Drive connection"
 msgstr "Ligação ao Google Drive"
 
-#: drive-downloads-lite.php:510
+#: drive-downloads-lite.php
 msgid "Google Drive connection and API credentials"
 msgstr "Ligação ao Google Drive e credenciais da API"
 
-#: includes/trait-ddl-lite-apis.php:620
+#: includes/trait-ddl-lite-apis.php
 msgid "Google Drive did not return a valid response."
 msgstr "O Google Drive não devolveu uma resposta válida."
 
-#: includes/trait-ddl-lite-ajax.php:117
-msgid "Google Drive is not fully configured or connected. Complete the setup in Drive Lite settings."
+#: includes/trait-ddl-lite-ajax.php
+msgid ""
+"Google Drive is not fully configured or connected. Complete the setup in "
+"Drive Lite settings."
 msgstr ""
-"O Google Drive não está totalmente configurado ou ligado. Conclua a configuração nas definições "
-"do Drive Lite."
+"O Google Drive não está totalmente configurado ou ligado. Conclua a "
+"configuração nas definições do Drive Lite."
 
-#: includes/trait-ddl-lite-woo.php:87
+#: includes/trait-ddl-lite-woo.php
 msgid "Google Drive picker ready"
 msgstr "Seletor do Google Drive pronto"
 
-#: includes/trait-ddl-lite-woo.php:53
-msgid "Google Drive selection options"
-msgstr "Opções de seleção do Google Drive"
-
-#: includes/trait-ddl-lite-woo.php:91
+#: includes/trait-ddl-lite-woo.php
 msgid "Google Drive setup required"
 msgstr "É necessário configurar o Google Drive"
 
-#: includes/trait-ddl-lite-apis.php:359
+#: includes/trait-ddl-lite-apis.php
 msgid "Google OAuth did not return a valid response. Please try again."
 msgstr "O Google OAuth não devolveu uma resposta válida. Tente novamente."
 
-#: drive-downloads-lite.php:482
+#: drive-downloads-lite.php
 msgid "Google account"
 msgstr "Conta Google"
 
-#: includes/trait-ddl-lite-apis.php:256
+#: includes/trait-ddl-lite-apis.php
 #, python-format
 msgid "Google connection error: %s"
 msgstr "Erro de ligação ao Google: %s"
 
 msgid ""
-"Google did not return a refresh token. Remove the app access from your Google Account and connect"
-" again."
+"Google did not return a refresh token. Remove the app access from your "
+"Google Account and connect again."
 msgstr ""
-"A Google não devolveu um token de atualização. Remova o acesso da aplicação na sua Conta Google e"
-" volte a ligar."
+"A Google não devolveu um token de atualização. Remova o acesso da aplicação "
+"na sua Conta Google e volte a ligar."
 
-#: includes/trait-ddl-lite-apis.php:507
+#: includes/trait-ddl-lite-apis.php
 msgid "Google did not return a valid response while refreshing the access token."
 msgstr "O Google não devolveu uma resposta válida ao atualizar o token de acesso."
 
-msgid "Google was not connected because this server could not store OAuth tokens with secure encryption."
+msgid ""
+"Google was not connected because this server could not store OAuth tokens "
+"with secure encryption."
 msgstr ""
-"A Google não foi ligada porque este servidor não conseguiu guardar os tokens OAuth com "
-"encriptação segura."
+"A Google não foi ligada porque este servidor não conseguiu guardar os tokens"
+" OAuth com encriptação segura."
 
 msgid ""
-"In Google Auth Platform → Data Access, add the https://www.googleapis.com/auth/drive.file scope "
-"used by Drive Lite."
+"In Google Auth Platform → Data Access, add the "
+"https://www.googleapis.com/auth/drive.file scope used by Drive Lite."
 msgstr ""
 "Em Google Auth Platform → Acesso a dados, adicione o âmbito "
 "https://www.googleapis.com/auth/drive.file utilizado pelo Drive Lite."
 
-#: drive-downloads-lite.php:398
+#: drive-downloads-lite.php
 msgid "Insert URL"
 msgstr "Inserir URL"
 
-#: drive-downloads-lite.php:524 drive-downloads-lite.php:555
+#: drive-downloads-lite.php
 msgid "Leave empty to keep the current Client Secret."
 msgstr "Deixe em branco para manter o segredo de cliente atual."
 
-#: drive-downloads-lite.php:567
+#: drive-downloads-lite.php
 msgid "Leave empty to use the default redirect URL shown below."
-msgstr "Deixe vazio para utilizar o URL de redirecionamento predefinido apresentado abaixo."
+msgstr ""
+"Deixe vazio para utilizar o URL de redirecionamento predefinido apresentado "
+"abaixo."
 
 #, python-format
 msgid "Leave empty to use the global default: %s"
 msgstr "Deixe vazio para utilizar o valor global predefinido: %s"
 
-#: drive-downloads-lite.php:449 includes/trait-ddl-lite-woo.php:56
+#: drive-downloads-lite.php includes/trait-ddl-lite-woo.php
 msgid "Lite"
 msgstr "Lite"
 
-#: drive-downloads-lite.php:394
+#: drive-downloads-lite.php
 msgid "Loading..."
 msgstr "A carregar..."
 
-#: drive-downloads-lite.php:339
+#: drive-downloads-lite.php
 msgid "No"
 msgstr "Não"
 
-#: drive-downloads-lite.php:334 drive-downloads-lite.php:480 drive-downloads-lite.php:485
+#: drive-downloads-lite.php
 msgid "No Google account is connected."
 msgstr "Nenhuma conta Google está ligada."
 
-#: includes/trait-ddl-lite-ajax.php:28
+#: includes/trait-ddl-lite-ajax.php
 msgid "No active token"
 msgstr "Nenhum token ativo"
 
-#: includes/trait-ddl-lite-apis.php:456
+#: includes/trait-ddl-lite-apis.php
 msgid "No refresh token is stored. Please reconnect your Google Drive account."
-msgstr "Não existe nenhum token de atualização guardado. Volte a ligar a sua conta Google Drive."
+msgstr ""
+"Não existe nenhum token de atualização guardado. Volte a ligar a sua conta "
+"Google Drive."
 
-#: drive-downloads-lite.php:335 drive-downloads-lite.php:483 drive-downloads-lite.php:495
+#: drive-downloads-lite.php
 msgid "No tokens available."
 msgstr "Nenhum token disponível."
 
-#: drive-downloads-lite.php:333 drive-downloads-lite.php:439 drive-downloads-lite.php:474
+#: drive-downloads-lite.php
 msgid "Not connected"
 msgstr "Não ligado"
 
-#: drive-downloads-lite.php:492
+#: drive-downloads-lite.php
 msgid "OAuth tokens"
 msgstr "Tokens OAuth"
 
-#: includes/trait-ddl-lite-woo.php:66 includes/trait-ddl-lite-woo.php:93
+#: includes/trait-ddl-lite-woo.php
 msgid "Open Drive Lite settings"
 msgstr "Abrir as definições do Drive Lite"
 
-#: drive-downloads-lite.php:566 drive-downloads-lite.php:611
+#: drive-downloads-lite.php
 msgid "Open documentation"
 msgstr "Abrir a documentação"
 
-#: drive-downloads-lite.php:518 drive-downloads-lite.php:549
+#: drive-downloads-lite.php
 msgid "Paste the OAuth 2.0 Client ID from your Google Cloud project."
 msgstr "Cole o ID de cliente OAuth 2.0 do seu projeto Google Cloud."
 
 msgid "Reconnect with limited permissions"
 msgstr "Voltar a ligar com permissões limitadas"
 
-#: drive-downloads-lite.php:336
+#: drive-downloads-lite.php
 msgid "Refresh token:"
 msgstr "Token de atualização:"
 
-#: drive-downloads-lite.php:399
+#: drive-downloads-lite.php
 msgid "Remove"
 msgstr "Remover"
 
 msgid ""
-"Restrict the key to Google Picker API and Google Drive API. For HTTP referrers, allow this site "
-"and https://docs.google.com/*."
+"Restrict the key to Google Picker API and Google Drive API. For HTTP "
+"referrers, allow this site and https://docs.google.com/*."
 msgstr ""
-"Restrinja a chave à Google Picker API e Google Drive API. Para os referenciadores HTTP, permita "
-"este site e https://docs.google.com/*."
+"Restrinja a chave à Google Picker API e Google Drive API. Para os "
+"referenciadores HTTP, permita este site e https://docs.google.com/*."
 
-#: drive-downloads-lite.php:470
+#: drive-downloads-lite.php
 msgid "Review the connected account and OAuth token status."
 msgstr "Consulte a conta ligada e o estado dos tokens OAuth."
 
-#: drive-downloads-lite.php:549 drive-downloads-lite.php:596
+#: drive-downloads-lite.php
 msgid "Save settings"
 msgstr "Guardar definições"
 
-#: includes/trait-ddl-lite-apis.php:247
+#: includes/trait-ddl-lite-apis.php
 msgid "Security check failed (invalid state). Please try connecting again."
-msgstr "A verificação de segurança falhou (estado inválido). Tente ligar-se novamente."
+msgstr ""
+"A verificação de segurança falhou (estado inválido). Tente ligar-se "
+"novamente."
 
-#: drive-downloads-lite.php:406
+#: drive-downloads-lite.php
 msgid "Select from Google Drive"
 msgstr "Selecionar no Google Drive"
 
-#: drive-downloads-lite.php:5
-msgid ""
-"Select public files and folders from Google Drive as WooCommerce downloads using the official "
-"Google Drive picker. The Lite version does not include advanced permissions or per-order access "
-"control."
-msgstr ""
-"Selecione ficheiros e pastas públicos do Google Drive como transferências do WooCommerce através "
-"do seletor oficial do Google Drive. A versão Lite não inclui permissões avançadas nem controlo de"
-" acesso por encomenda."
-
-#: drive-downloads-lite.php:580
+#: drive-downloads-lite.php
 msgid "Set the default label used when a Google Drive item is added to a product."
-msgstr "Defina a etiqueta predefinida utilizada quando um item do Google Drive é adicionado a um produto."
+msgstr ""
+"Defina a etiqueta predefinida utilizada quando um item do Google Drive é "
+"adicionado a um produto."
 
-#: drive-downloads-lite.php:442 drive-downloads-lite.php:458
+#: drive-downloads-lite.php
 msgid "Settings saved."
 msgstr "Definições guardadas."
 
-#: includes/trait-ddl-lite-ajax.php:153
+#: includes/trait-ddl-lite-ajax.php
 msgid "The API key is not configured."
 msgstr "A chave de API não está configurada."
 
-#: includes/trait-ddl-lite-apis.php:321 includes/trait-ddl-lite-apis.php:470
+#: includes/trait-ddl-lite-apis.php
 msgid ""
-"The Client ID or Client Secret is not configured. Add the missing credentials on the settings "
-"page."
+"The Client ID or Client Secret is not configured. Add the missing "
+"credentials on the settings page."
 msgstr ""
-"O ID de cliente ou o segredo de cliente não está configurado. Adicione as credenciais em falta na"
-" página de definições."
+"O ID de cliente ou o segredo de cliente não está configurado. Adicione as "
+"credenciais em falta na página de definições."
 
-msgid "The Client Secret was not saved because secure encryption is not available on this server."
+msgid ""
+"The Client Secret was not saved because secure encryption is not available "
+"on this server."
 msgstr ""
-"O segredo do cliente não foi guardado porque a encriptação segura não está disponível neste "
-"servidor."
+"O segredo do cliente não foi guardado porque a encriptação segura não está "
+"disponível neste servidor."
 
 msgid "The Google Cloud project number (App ID) must contain digits only."
 msgstr "O número do projeto Google Cloud (App ID) deve conter apenas dígitos."
 
-#: drive-downloads-lite.php:403
+#: drive-downloads-lite.php
 msgid "The Google Drive selection window is not available."
 msgstr "A janela de seleção do Google Drive não está disponível."
 
 msgid "The refreshed access token could not be stored securely on this server."
-msgstr "O token de acesso atualizado não pôde ser guardado de forma segura neste servidor."
+msgstr ""
+"O token de acesso atualizado não pôde ser guardado de forma segura neste "
+"servidor."
 
-#: includes/trait-ddl-lite-apis.php:516
-msgid "The saved Google authorization is no longer valid. Please reconnect your Google Drive account."
-msgstr "A autorização Google guardada já não é válida. Volte a ligar a sua conta Google Drive."
+#: includes/trait-ddl-lite-apis.php
+msgid ""
+"The saved Google authorization is no longer valid. Please reconnect your "
+"Google Drive account."
+msgstr ""
+"A autorização Google guardada já não é válida. Volte a ligar a sua conta "
+"Google Drive."
 
 msgid ""
-"This account was connected by an older Lite version with full Drive read-only access. Reconnect "
-"once to switch to Google's narrower drive.file permission without changing your products."
+"This account was connected by an older Lite version with full Drive read-"
+"only access. Reconnect once to switch to Google's narrower drive.file "
+"permission without changing your products."
 msgstr ""
-"Esta conta foi ligada com uma versão anterior do Lite com acesso só de leitura a todo o Drive. "
-"Volte a ligá-la uma vez para mudar para a permissão drive.file mais limitada da Google sem "
-"alterar os seus produtos."
+"Esta conta foi ligada com uma versão anterior do Lite com acesso só de "
+"leitura a todo o Drive. Volte a ligá-la uma vez para mudar para a permissão "
+"drive.file mais limitada da Google sem alterar os seus produtos."
 
 msgid ""
-"This lets trusted Shop Managers open Google Picker using the connected Drive account. Keep "
-"disabled unless they need to manage Drive downloads."
+"This lets trusted Shop Managers open Google Picker using the connected Drive"
+" account. Keep disabled unless they need to manage Drive downloads."
 msgstr ""
-"Isto permite que gestores de loja de confiança abram o Google Picker utilizando a conta Drive "
-"ligada. Mantenha desativado, salvo se precisarem de gerir downloads do Drive."
+"Isto permite que gestores de loja de confiança abram o Google Picker "
+"utilizando a conta Drive ligada. Mantenha desativado, salvo se precisarem de"
+" gerir downloads do Drive."
 
-#: drive-downloads-lite.php:545 drive-downloads-lite.php:588
+#: drive-downloads-lite.php
 msgid "This name will be used for new Google Drive downloads added to products."
-msgstr "Este nome será utilizado nas novas transferências do Google Drive adicionadas aos produtos."
+msgstr ""
+"Este nome será utilizado nas novas transferências do Google Drive "
+"adicionadas aos produtos."
 
-#: includes/trait-ddl-lite-woo.php:55 includes/trait-ddl-lite-woo.php:73
+#: includes/trait-ddl-lite-woo.php
 msgid "This name will be used for new Google Drive downloads added to this product."
-msgstr "Este nome será utilizado nas novas transferências do Google Drive adicionadas a este produto."
+msgstr ""
+"Este nome será utilizado nas novas transferências do Google Drive "
+"adicionadas a este produto."
 
-#: drive-downloads-lite.php:404
+#: drive-downloads-lite.php
 msgid "URL copied. Paste it into \"File URL\"."
 msgstr "URL copiado. Cole-o em «URL do ficheiro»."
 
-#: includes/trait-ddl-lite-apis.php:526
+#: includes/trait-ddl-lite-apis.php
 msgid "Unknown error while refreshing the Google access token."
 msgstr "Erro desconhecido ao atualizar o token de acesso do Google."
 
-#: includes/trait-ddl-lite-apis.php:625
+#: includes/trait-ddl-lite-apis.php
 msgid "Unknown error."
 msgstr "Erro desconhecido."
 
-#: drive-downloads-lite.php:86
+#: drive-downloads-lite.php
 msgid "Unserializing this class is not allowed."
 msgstr "Não é permitido desserializar esta classe."
 
-#: drive-downloads-lite.php:530 drive-downloads-lite.php:561
-msgid "Use an API key restricted by HTTP referrers for loading the Google Drive picker."
-msgstr "Utilize uma chave de API restringida por referências HTTP para carregar o seletor do Google Drive."
-
-#: includes/trait-ddl-lite-woo.php:62 includes/trait-ddl-lite-woo.php:88
+#: drive-downloads-lite.php
 msgid ""
-"Use the \"Choose from Google Drive\" button in the product downloads table to add public Google "
-"Drive links."
+"Use an API key restricted by HTTP referrers for loading the Google Drive "
+"picker."
 msgstr ""
-"Utilize o botão «Escolher no Google Drive» da tabela de transferências do produto para adicionar "
-"ligações públicas do Google Drive."
+"Utilize uma chave de API restringida por referências HTTP para carregar o "
+"seletor do Google Drive."
 
 msgid "Use the numeric Project number from Google Cloud, not the Project ID."
 msgstr "Utilize o número numérico do projeto do Google Cloud, e não o ID do projeto."
 
-#: includes/trait-ddl-lite-apis.php:596
+#: includes/trait-ddl-lite-apis.php
 msgid "We could not get a valid access token from Google."
 msgstr "Não foi possível obter um token de acesso válido do Google."
 
-#: drive-downloads-lite.php:579
+#: drive-downloads-lite.php
 msgid "WooCommerce download defaults"
 msgstr "Predefinições de transferência do WooCommerce"
 
-#: drive-downloads-lite.php:341
+#: drive-downloads-lite.php
 msgid "Working..."
 msgstr "A processar..."
 
-#: drive-downloads-lite.php:338
+#: drive-downloads-lite.php
 msgid "Yes"
 msgstr "Sim"
 
-#: drive-downloads-lite.php:418
+#: drive-downloads-lite.php
 msgid "You do not have permission to access this page."
 msgstr "Não tem permissão para aceder a esta página."
 
-#: includes/trait-ddl-lite-apis.php:242
+#: includes/trait-ddl-lite-apis.php
 msgid "You do not have permission to perform this action."
 msgstr "Não tem permissão para efetuar esta ação."
 
-#: includes/trait-ddl-lite-ajax.php:17 includes/trait-ddl-lite-ajax.php:81
-#: includes/trait-ddl-lite-ajax.php:112
+#: includes/trait-ddl-lite-ajax.php
 msgid "You do not have sufficient permissions."
 msgstr "Não tem permissões suficientes."
 
-#: drive-downloads-lite.php:183
-msgid "requires WooCommerce to be active to manage product downloads from Google Drive."
-msgstr ""
-"requer que o WooCommerce esteja ativo para gerir transferências de produtos a partir do Google "
-"Drive."
-
-#: drive-downloads-lite.php:451 drive-downloads-lite.php:621
-msgid "Need direct delivery or automated Drive access?"
-msgstr "Precisa de entrega direta ou acesso automatizado ao Google Drive?"
-
-#: drive-downloads-lite.php:453 drive-downloads-lite.php:622
+#: drive-downloads-lite.php
 msgid ""
-"Upgrade to Drive Downloads Pro to choose Direct Download, private customer access or public Drive"
-" links per product. Automate order-based access and revocation, subscriptions, retries, multiple "
-"Drive accounts and advanced permission controls. Compatible Lite settings can be migrated safely."
+"requires WooCommerce to be active to manage product downloads from Google "
+"Drive."
 msgstr ""
-"Atualize para o Drive Downloads Pro para escolher, por produto, entre Download direto, acesso "
-"privado do cliente ou links públicos do Drive. Automatize o acesso e a revogação com base nas "
-"encomendas, subscrições, novas tentativas, várias contas do Drive e controlos avançados de "
-"permissões. As definições compatíveis do Lite podem ser migradas com segurança."
+"requer que o WooCommerce esteja ativo para gerir transferências de produtos "
+"a partir do Google Drive."
+
+#: drive-downloads-lite.php
+msgid ""
+"Add Google Drive files and folders to WooCommerce products in just a few "
+"clicks. Upgrade to Pro for automatic, private customer downloads."
+msgstr ""
+"Adicione ficheiros e pastas do Google Drive aos produtos WooCommerce em "
+"poucos cliques. Passe para Pro para downloads privados e automatizados."
+
+#: drive-downloads-lite.php
+msgid ""
+"Add Google Drive files and folders to your WooCommerce products without "
+"copying and pasting links."
+msgstr ""
+"Adicione ficheiros e pastas do Google Drive aos seus produtos WooCommerce "
+"sem copiar e colar ligações."
+
+#: drive-downloads-lite.php
+msgid "Make every digital order easier to deliver"
+msgstr "Simplifique a entrega de cada encomenda digital"
+
+#: drive-downloads-lite.php
+msgid ""
+"Give buyers a smoother download experience with direct downloads or private "
+"Google Drive access. Pro can handle access when orders are completed, "
+"cancelled or refunded, and supports subscriptions, multiple Google accounts "
+"and flexible settings for each product."
+msgstr ""
+"Ofereça aos clientes uma experiência mais simples com downloads diretos ou "
+"acesso privado ao Google Drive. O Pro pode gerir os acessos quando as "
+"encomendas são concluídas, canceladas ou reembolsadas, e suporta "
+"subscrições, várias contas Google e definições por produto."
+
+#: drive-downloads-lite.php
+msgid "See what Pro can do"
+msgstr "Veja o que o Pro oferece"
+
+#: includes/trait-ddl-lite-woo.php
+msgid "Google Drive downloads"
+msgstr "Downloads do Google Drive"
+
+#: includes/trait-ddl-lite-woo.php
+msgid "Choose how downloads from Google Drive are named for this product."
+msgstr "Escolha o nome dos downloads do Google Drive para este produto."
+
+#: includes/trait-ddl-lite-woo.php
+msgid ""
+"Use \"Choose from Google Drive\" to add files or folders you have already "
+"shared in Google Drive."
+msgstr ""
+"Utilize «Escolher do Google Drive» para adicionar ficheiros ou pastas já "
+"partilhados no Google Drive."
 
