@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite
  * Plugin URI:  https://drivedownloadspro.com/
  * Description: Add Google Drive files and folders to WooCommerce products in just a few clicks. Upgrade to Pro for automatic, private customer downloads.
- * Version:     2.2.9
+ * Version:     2.2.12
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -38,7 +38,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.2.9';
+		const VERSION           = '2.2.12';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const PICKER_CAPABILITY = 'drivdoli_use_picker';
 		const OPTION_PREFIX     = 'drivdoli_';
@@ -322,17 +322,34 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		protected function is_google_picker_ready() {
 			$client_id = $this->get_oauth_client_id();
 			$api_key   = $this->get_picker_api_key();
+			$app_id    = $this->get_picker_app_id();
 
 			$secret_enc = get_option( self::OPTION_PREFIX . 'gsec', '' );
 			$secret_enc = is_string( $secret_enc ) ? $secret_enc : '';
 			$secret     = '' !== $secret_enc ? $this->decrypt( $secret_enc ) : '';
 			$secret     = is_string( $secret ) ? trim( $secret ) : '';
 
+			// Google Picker requires the numeric Cloud project number for drive.file.
 			return '' !== $client_id
 				&& '' !== $secret
 				&& '' !== $api_key
+				&& '' !== $app_id
 				&& $this->is_connected()
 				&& 1 === (int) get_option( self::OPTION_PREFIX . 'connection_verified', 0 );
+		}
+
+		/**
+		 * Whether the current Google authorization permits uploading files.
+		 * Legacy Drive read-only connections must be reauthorized; keep their
+		 * existing file selection and product links working unchanged.
+		 *
+		 * @return bool
+		 */
+		protected function can_upload_to_google_drive() {
+			$scopes = get_option( self::OPTION_PREFIX . 'oauth_scope', '' );
+			$scopes = is_string( $scopes ) ? preg_split( '/\s+/', trim( $scopes ), -1, PREG_SPLIT_NO_EMPTY ) : array();
+			return in_array( 'https://www.googleapis.com/auth/drive.file', $scopes, true )
+				|| in_array( 'https://www.googleapis.com/auth/drive', $scopes, true );
 		}
 
 		/**

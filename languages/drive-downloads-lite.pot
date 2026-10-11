@@ -6,7 +6,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Drive Downloads Lite 2.2.7\n"
+"Project-Id-Version: Drive Downloads Lite 2.2.11\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/drive-downloads-"
 "lite\n"
 "POT-Creation-Date: 2026-10-06 03:38+0000\n"
@@ -64,8 +64,8 @@ msgstr ""
 
 #: drive-downloads-lite.php
 msgid ""
-"Changing the Client ID, Client Secret or redirect URL disconnects the "
-"current Google account so it can authorize the new application securely."
+"Changing the Client ID, Client Secret or redirect URL disconnects the current"
+" Google account so it can authorize the new application securely."
 msgstr ""
 
 #: drive-downloads-lite.php
@@ -263,8 +263,8 @@ msgid "Google connection error: %s"
 msgstr ""
 
 msgid ""
-"Google did not return a refresh token. Remove the app access from your "
-"Google Account and connect again."
+"Google did not return a refresh token. Remove the app access from your Google"
+" Account and connect again."
 msgstr ""
 
 #: includes/trait-ddl-lite-apis.php
@@ -391,13 +391,13 @@ msgstr ""
 
 #: includes/trait-ddl-lite-apis.php
 msgid ""
-"The Client ID or Client Secret is not configured. Add the missing "
-"credentials on the settings page."
+"The Client ID or Client Secret is not configured. Add the missing credentials"
+" on the settings page."
 msgstr ""
 
 msgid ""
-"The Client Secret was not saved because secure encryption is not available "
-"on this server."
+"The Client Secret was not saved because secure encryption is not available on"
+" this server."
 msgstr ""
 
 msgid "The Google Cloud project number (App ID) must contain digits only."
@@ -417,14 +417,14 @@ msgid ""
 msgstr ""
 
 msgid ""
-"This account was connected by an older Lite version with full Drive read-"
-"only access. Reconnect once to switch to Google's narrower drive.file "
-"permission without changing your products."
+"This account was connected by an older Lite version with full Drive read-only"
+" access. Reconnect once to switch to Google's narrower drive.file permission "
+"without changing your products."
 msgstr ""
 
 msgid ""
-"This lets trusted Shop Managers open Google Picker using the connected Drive"
-" account. Keep disabled unless they need to manage Drive downloads."
+"This lets trusted Shop Managers open Google Picker using the connected Drive "
+"account. Keep disabled unless they need to manage Drive downloads."
 msgstr ""
 
 #: drive-downloads-lite.php
@@ -530,9 +530,15 @@ msgstr ""
 msgid "Choose how downloads from Google Drive are named for this product."
 msgstr ""
 
-#: includes/trait-ddl-lite-woo.php
+#: includes/trait-ddl-lite-woo.php:100
 msgid ""
-"Use \"Choose from Google Drive\" to add files or folders you have already "
-"shared in Google Drive."
+"Use \"Choose from Google Drive\" to select existing files or upload new ones."
+" Buyers can only open files shared with them in Google Drive."
+msgstr ""
+
+#: includes/trait-ddl-lite-woo.php:101
+msgid ""
+"To upload files, reconnect your Google account with the drive.file permission"
+" in Drive Lite settings."
 msgstr ""
 

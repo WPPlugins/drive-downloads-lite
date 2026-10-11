@@ -5,7 +5,7 @@ Tags: google drive woocommerce, google drive downloads, cloud download links, ex
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.9
+Stable tag: 2.2.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,7 @@ Open a product, choose a file or folder from Google Drive, and the plugin adds i
 
 = Make Google Drive downloads easier with Lite =
 
-* **Set up products faster.** Select files and folders visually instead of copying links by hand.
+* **Set up products faster.** Select existing files and folders or upload new files directly through Google Picker, without copying links by hand.
 * **Keep your files in Google Drive.** Connect PDFs, templates, ZIPs, videos, and other digital resources to your WooCommerce store.
 * **Use the sharing you already have.** Lite works with files and folders you've made accessible in Google Drive; it doesn't change their sharing settings.
 * **Choose a download name.** Set a default for your store or customize it for individual products.
@@ -50,8 +50,8 @@ As your store grows, managing shared links and buyer access manually can take mo
 
 1. Connect your Google account in the Drive Lite settings.
 2. Open a WooCommerce product and enable downloadable files.
-3. Select **Choose from Google Drive** and pick your file or folder.
-4. Save the product. WooCommerce will use its Google Drive link for the download.
+3. Select **Choose from Google Drive** to pick an existing item or upload a new file to Google Drive. Files can be uploaded to a folder you choose.
+4. Save the product. WooCommerce will use its Google Drive link for the download. Make sure the file is shared appropriately with customers in Google Drive.
 
 Need help connecting Google? Follow the video setup guide below or see the installation instructions.
 
@@ -169,10 +169,32 @@ Please review Google’s own terms and privacy information here:
 
 1. Drive Lite settings: connect your Google account and see the benefits of Pro.
 2. Choose how your product downloads are named.
-3. Select a Google Drive file or folder without copying its link.
+3. Select a Google Drive file or folder, or upload a new file in Google Picker without copying its link.
 4. Your Google Drive file or folder is added to WooCommerce downloads.
 
 == Changelog ==
+= 2.2.12 =
+* Prevented the WooCommerce product editor from scrolling when Google Picker opens, including clicks from variation download rows.
+* Preserved the editing position while Google Picker mounts its dialog and returns a selected file or folder.
+* Deferred WooCommerce's Downloadable checkbox change until a file has been selected, avoiding layout jumps on open.
+* Ignored Google Picker's intermediate LOADED events rather than treating them as a close action.
+* Kept Google Drive upload, OAuth, selected download links, product settings and HPOS integration unchanged.
+
+= 2.2.11 =
+* Added an Upload tab inside Google Picker, allowing authorized users to upload files directly to their Google Drive account and select them for WooCommerce products.
+* Supports choosing the destination folder with Google's native upload view; files never pass through the WordPress server.
+* The upload tab is available for connections with the `drive.file` or `drive` scope. Existing read-only connections keep working and can reconnect to enable uploading.
+* Clarified that uploaded Google Drive files still need appropriate sharing permissions for WooCommerce customers.
+* Preserved existing Google OAuth connections, selection, WooCommerce redirects, product settings and HPOS behavior.
+
+= 2.2.10 =
+* Hardened the Google OAuth state with per-request entropy and one-use validation, while accepting short-lived authorization attempts started by older Lite releases.
+* Require a valid Google Cloud project number before enabling Picker with the `drive.file` scope.
+* Let Google Picker show files and folders shared with the connected account, not only owned/root items.
+* Preserve Google Docs, Sheets and Slides URLs returned by Picker, with strict Google HTTPS URL validation and canonical fallbacks.
+* Prevent incomplete WooCommerce download fields from being treated as valid insertion targets.
+* Maintained existing connected accounts, stored settings, WooCommerce download links, and HPOS integration.
+
 = 2.2.9 =
 * Rewrote the public plugin description and FAQs to clarify what Lite delivers and when Pro is useful.
 * Updated the WordPress plugin summary and the Pro upgrade banner with customer-focused wording.

@@ -102,18 +102,46 @@ jQuery(function ($) {
     return url + (url.includes('?') ? '&' : '?') + 'resourcekey=' + encodeURIComponent(key);
   }
 
+  function pickerDocumentUrl(doc) {
+    // Picker supplies the appropriate URLs for Docs, Sheets and Slides.
+    // Only accept Google-owned HTTPS hosts; never insert an arbitrary URL.
+    const raw = String(doc[google.picker.Document.URL] || '').trim();
+    if (!raw) return '';
+    try {
+      const parsed = new URL(raw);
+      const host = parsed.hostname.toLowerCase();
+      if (parsed.protocol === 'https:' &&
+          (host === 'drive.google.com' || host === 'docs.google.com')) {
+        return raw;
+      }
+    } catch (e) {
+      // Use the canonical Google URL below instead.
+    }
+    return '';
+  }
+
   function buildFileUrl(doc) {
-    const id = doc[google.picker.Document.ID];
-    return appendResourceKey(
-      'https://drive.google.com/file/d/' + id + '/view?usp=drive_link',
-      doc
-    );
+    const id = String(doc[google.picker.Document.ID] || '').trim();
+    if (!/^[A-Za-z0-9_-]+$/.test(id)) return '';
+    const mime = String(doc[google.picker.Document.MIME_TYPE] || '');
+    const editors = {
+      'application/vnd.google-apps.document': 'document',
+      'application/vnd.google-apps.spreadsheet': 'spreadsheets',
+      'application/vnd.google-apps.presentation': 'presentation',
+      'application/vnd.google-apps.drawing': 'drawings',
+      'application/vnd.google-apps.form': 'forms'
+    };
+    const fallback = editors[mime]
+      ? 'https://docs.google.com/' + editors[mime] + '/d/' + id + '/edit'
+      : 'https://drive.google.com/file/d/' + id + '/view?usp=drive_link';
+    return appendResourceKey(pickerDocumentUrl(doc) || fallback, doc);
   }
 
   function buildFolderUrl(doc) {
-    const id = doc[google.picker.Document.ID];
+    const id = String(doc[google.picker.Document.ID] || '').trim();
+    if (!/^[A-Za-z0-9_-]+$/.test(id)) return '';
     return appendResourceKey(
-      'https://drive.google.com/drive/folders/' + id,
+      pickerDocumentUrl(doc) || 'https://drive.google.com/drive/folders/' + id,
       doc
     );
   }
@@ -161,7 +189,7 @@ jQuery(function ($) {
           'input[name^="_wc_variation_file_urls["]'
       );
 
-      if ($nameInputsVar.length || $urlInputsVar.length) {
+      if ($urlInputsVar.length) {
         if ($nameInputsVar.length) {
           setInput($nameInputsVar.first(), baseName);
         }
@@ -175,7 +203,7 @@ jQuery(function ($) {
     const $nameInputsCtx = $ctx.find('input[name*="_wc_file_names"]');
     const $urlInputsCtx = $ctx.find('input[name*="_wc_file_urls"]');
 
-    if ($nameInputsCtx.length || $urlInputsCtx.length) {
+    if ($urlInputsCtx.length) {
       if ($nameInputsCtx.length) {
         setInput($nameInputsCtx.first(), baseName);
       }
@@ -246,7 +274,7 @@ jQuery(function ($) {
     const $n = $container.find('input[name*="_wc_file_names"]').last();
     const $u = $container.find('input[name*="_wc_file_urls"]').last();
 
-    if ($n.length || $u.length) {
+    if ($u.length) {
       if ($n.length) {
         setInput($n, baseName);
       }
@@ -306,6 +334,9 @@ jQuery(function ($) {
     const $rowLike = $uploadBtn.closest('.wc-download-row, .wc-metabox');
 
     const $btn = $('<button type="button" class="button wcgdf-select-folder wcgdf-select-folder-inline"></button>').text(label);
+    // Bind at the button itself so WooCommerce metabox click handlers do not
+    // receive this click and toggle or scroll the product editor.
+    $btn.on('click.ddllPicker', openPicker);
 
     if ($rowTable.length) {
       $rowTable.addClass('wcgdf-picker-summary-wrap');
@@ -396,21 +427,74 @@ jQuery(function ($) {
     () => scheduleScan($container)
   );
 
-  $(document).on('click', '.wcgdf-select-folder', async function (e) {
+  // Remember the viewport before Google creates its modal/iframe. Some
+  // WordPress editor layouts react to focus and third-party popup insertion.
+  // Restoring during the opening frames prevents a jump without locking the
+  // background page or changing how Google Picker itself handles scrolling.
+  function captureEditorScroll($trigger) {
+    const nested = [];
+    $trigger.parents().each(function () {
+      if (this === document.body || this === document.documentElement) return;
+      if (this.scrollHeight > this.clientHeight + 2 &&
+          (this.scrollTop !== 0 || this.scrollLeft !== 0)) {
+        nested.push({ node: this, top: this.scrollTop, left: this.scrollLeft });
+      }
+    });
+    return { x: window.scrollX, y: window.scrollY, nested };
+  }
+
+  function restoreEditorScroll(position) {
+    if (!position) return;
+    position.nested.forEach(({ node, top, left }) => {
+      if (node.isConnected && (node.scrollTop !== top || node.scrollLeft !== left)) {
+        node.scrollTop = top;
+        node.scrollLeft = left;
+      }
+    });
+    if (Math.abs(window.scrollY - position.y) > 1 ||
+        Math.abs(window.scrollX - position.x) > 1) {
+      // Force an instant correction even if the admin theme enables smooth
+      // scrolling globally; otherwise the correction itself visibly animates.
+      try {
+        window.scrollTo({ left: position.x, top: position.y, behavior: 'instant' });
+      } catch (e) {
+        window.scrollTo(position.x, position.y);
+      }
+    }
+  }
+
+  function stabilizePickerOpening(position) {
+    restoreEditorScroll(position);
+    window.requestAnimationFrame(() => {
+      restoreEditorScroll(position);
+      window.requestAnimationFrame(() => restoreEditorScroll(position));
+    });
+    // Google's dialog iframe may finish mounting after the initial frames.
+    window.setTimeout(() => restoreEditorScroll(position), 120);
+    window.setTimeout(() => restoreEditorScroll(position), 300);
+  }
+
+  async function openPicker(e) {
     e.preventDefault();
+    // Stop at the button, before WooCommerce's row/metabox handlers can run.
+    e.stopPropagation();
 
     if (pickerOpen) return;
     pickerOpen = true;
 
     const $btn = $(this);
     const original = $btn.text();
+    const startingScroll = captureEditorScroll($btn);
 
-    $btn.prop('disabled', true).text(t('btn_loading', 'Loading...'));
+    // Do not disable the focused element: doing so can move the browser's
+    // focus and automatically scroll the WordPress edit screen.
+    $btn.attr('aria-busy', 'true').text(t('btn_loading', 'Loading...'));
 
     let pickerWasShown = false;
     const restoreButton = () => {
       pickerOpen = false;
-      $btn.prop('disabled', false).text(original);
+      $btn.removeAttr('aria-busy').text(original);
+      stabilizePickerOpening(startingScroll);
     };
 
     let $scope = $btn.closest(
@@ -418,12 +502,6 @@ jQuery(function ($) {
     );
     if (!$scope.length) {
       $scope = $container;
-    }
-
-    const $global = $scope.find('#_downloadable');
-    if ($global.length && !$global.is(':checked')) {
-      $global.prop('checked', true).trigger('change');
-      setTimeout(() => scheduleScan($scope), 200);
     }
 
     try {
@@ -455,20 +533,7 @@ jQuery(function ($) {
         .setIncludeFolders(true)
         .setSelectFolderEnabled(true);
 
-      try {
-        if (typeof docsView.setOwnedByMe === 'function') {
-          docsView.setOwnedByMe(true);
-        }
-        if (typeof docsView.setEnableDrives === 'function') {
-          docsView.setEnableDrives(false);
-        }
-        if (typeof docsView.setParent === 'function') {
-          docsView.setParent('root');
-        }
-      } catch (e2) {
-        // ignore
-      }
-
+      // Include shared items as well as the account's own Drive files.
       const builder = new google.picker.PickerBuilder()
         .setOAuthToken(cfg.accessToken)
         .setDeveloperKey(cfg.apiKey)
@@ -477,6 +542,14 @@ jQuery(function ($) {
         .setTitle(t('picker_title', 'Select from Google Drive'))
         .setLocale(ddll_picker.locale || 'en');
 
+      // Uploads happen inside Google's Picker, not on the WordPress server.
+      if (cfg.canUpload === true) {
+        if (typeof google.picker.DocsUploadView !== 'function') {
+          throw t('error_picker', 'The Google Drive selection window is not available.');
+        }
+        builder.addView(new google.picker.DocsUploadView().setIncludeFolders(true));
+      }
+
       if (cfg.appId && /^\d+$/.test(String(cfg.appId)) && typeof builder.setAppId === 'function') {
         builder.setAppId(String(cfg.appId));
       }
@@ -484,8 +557,13 @@ jQuery(function ($) {
       const picker = builder
         .setCallback(function (data) {
           const action = data[google.picker.Response.ACTION];
-          if (action !== google.picker.Action.PICKED) {
+          // LOADED and other intermediate events do not close the dialog.
+          // Keep the button guarded until a real selection or cancellation.
+          if (action === google.picker.Action.CANCEL) {
             restoreButton();
+            return;
+          }
+          if (action !== google.picker.Action.PICKED) {
             return;
           }
 
@@ -497,6 +575,20 @@ jQuery(function ($) {
 
           const doc = docs[0];
           const url = isFolderDoc(doc) ? buildFolderUrl(doc) : buildFileUrl(doc);
+          if (!url) {
+            alert(t('error_picker', 'The Google Drive selection window is not available.'));
+            restoreButton();
+            return;
+          }
+
+          // If needed, turn on WooCommerce downloads only after selection.
+          // Triggering this change before opening Picker would resize the
+          // editor and move the page while the dialog was being launched.
+          const $global = $scope.find('#_downloadable');
+          if ($global.length && !$global.is(':checked')) {
+            $global.prop('checked', true).trigger('change');
+            setTimeout(() => scheduleScan($scope), 200);
+          }
 
           const $row = $btn.closest('tr, .wc-download-row, .wc-metabox');
           placeUrlInDownloads(
@@ -510,6 +602,7 @@ jQuery(function ($) {
 
       picker.setVisible(true);
       pickerWasShown = true;
+      stabilizePickerOpening(startingScroll);
     } catch (err) {
       alert(
         t('error_picker', 'The Google Drive selection window is not available.') +
@@ -521,5 +614,5 @@ jQuery(function ($) {
         restoreButton();
       }
     }
-  });
+  }
 });

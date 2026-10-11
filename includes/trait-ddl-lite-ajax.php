@@ -165,6 +165,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 					'accessToken' => $access_token,
 					'apiKey'      => $api_key,
 					'appId'       => $this->get_picker_app_id(),
+					'canUpload'   => $this->can_upload_to_google_drive(),
 				)
 			);
 		}

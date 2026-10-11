@@ -287,16 +287,20 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 			}
 
 			$scope        = $this->get_oauth_scope();
-			$state        = wp_create_nonce( 'drivdoli_oauth_state' );
+			// A WordPress nonce alone is reusable: add per-authorization entropy.
+			$state        = wp_create_nonce( 'drivdoli_oauth_state' ) . '.' . wp_generate_password( 32, false, false );
 			$redirect_uri = $this->get_redirect_uri();
 
 			/*
-			 * Preserve the exact redirect URI used to start this OAuth request.
-			 * Google requires the same value during the token exchange.
+			 * Store a one-use state bound to the initiating administrator and the
+			 * exact redirect URI Google must receive during token exchange.
 			 */
 			set_transient(
 				'drivdoli_oauth_redirect_' . hash( 'sha256', $state ),
-				$redirect_uri,
+				array(
+					'redirect_uri' => $redirect_uri,
+					'user_id'      => get_current_user_id(),
+				),
 				15 * MINUTE_IN_SECONDS
 			);
 
@@ -327,25 +331,34 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 			}
 
 			$state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
-			if ( empty( $state ) || ! wp_verify_nonce( $state, 'drivdoli_oauth_state' ) ) {
+			$state_nonce = explode( '.', $state, 2 )[0];
+			if ( '' === $state || ! wp_verify_nonce( $state_nonce, 'drivdoli_oauth_state' ) ) {
 				wp_die( esc_html__( 'Security check failed (invalid state). Please try connecting again.', 'drive-downloads-lite' ) );
 			}
 
 			$redirect_transient_key = 'drivdoli_oauth_redirect_' . hash( 'sha256', $state );
 			$stored_redirect         = get_transient( $redirect_transient_key );
-			delete_transient( $redirect_transient_key );
+			// Reject stale or replayed callbacks rather than falling back silently.
+			if ( false === $stored_redirect ) {
+				wp_die( esc_html__( 'Security check failed (invalid state). Please try connecting again.', 'drive-downloads-lite' ) );
+			}
 
-			if ( is_string( $stored_redirect ) && '' !== $stored_redirect ) {
+			if ( is_array( $stored_redirect ) ) {
+				if (
+					(int) ( $stored_redirect['user_id'] ?? 0 ) !== get_current_user_id()
+					|| empty( $stored_redirect['redirect_uri'] )
+					|| ! is_string( $stored_redirect['redirect_uri'] )
+				) {
+					wp_die( esc_html__( 'Security check failed (invalid state). Please try connecting again.', 'drive-downloads-lite' ) );
+				}
+				$this->oauth_redirect_uri_override = esc_url_raw( $stored_redirect['redirect_uri'] );
+			} elseif ( is_string( $stored_redirect ) && '' !== $stored_redirect ) {
+				// Accept OAuth attempts started with an earlier Lite version for 15 minutes.
 				$this->oauth_redirect_uri_override = esc_url_raw( $stored_redirect );
 			} else {
-				$callback_action = isset( $_GET['action'] )
-					? sanitize_key( wp_unslash( $_GET['action'] ) )
-					: '';
-
-				if ( 'drivdoli_oauth_callback' === $callback_action ) {
-					$this->oauth_redirect_uri_override = $this->get_legacy_redirect_uri();
-				}
+				wp_die( esc_html__( 'Security check failed (invalid state). Please try connecting again.', 'drive-downloads-lite' ) );
 			}
+			delete_transient( $redirect_transient_key );
 
 			if ( empty( $_GET['code'] ) ) {
 				$err = isset( $_GET['error'] ) ? sanitize_text_field( wp_unslash( $_GET['error'] ) ) : 'unknown';

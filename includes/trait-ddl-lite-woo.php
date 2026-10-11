@@ -99,7 +99,10 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 			echo '<div>';
 			if ( $picker_ready ) {
 				echo '<strong>' . esc_html__( 'Google Drive picker ready', 'drive-downloads-lite' ) . '</strong>';
-				echo '<p>' . esc_html__( 'Use "Choose from Google Drive" to add files or folders you have already shared in Google Drive.', 'drive-downloads-lite' ) . '</p>';
+				echo '<p>' . esc_html__( 'Use "Choose from Google Drive" to select existing files or upload new ones. Buyers can only open files shared with them in Google Drive.', 'drive-downloads-lite' ) . '</p>';
+				if ( ! $this->can_upload_to_google_drive() ) {
+					echo '<p>' . esc_html__( 'To upload files, reconnect your Google account with the drive.file permission in Drive Lite settings.', 'drive-downloads-lite' ) . '</p>';
+				}
 			} else {
 				$settings_url = admin_url( 'admin.php?page=drive-downloads-lite' );
 				echo '<strong>' . esc_html__( 'Google Drive setup required', 'drive-downloads-lite' ) . '</strong>';
