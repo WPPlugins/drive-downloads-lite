@@ -30,20 +30,19 @@
 }
 
 .ddll-settings-hero {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
-  min-height: 92px;
-  margin: 0 0 18px;
-  padding: 20px 22px;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
   overflow: hidden;
   isolation: isolate;
+  margin: 24px 0 18px;
+  padding: 30px 32px;
   background: linear-gradient(135deg, #7c8cf7 0%, #6a63f6 40%, #7a5ad1 100%);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, .18);
   border-radius: 18px;
-  box-shadow: 0 16px 38px rgba(84, 68, 190, 0.20);
+  box-shadow: 0 16px 38px rgba(84, 68, 190, .20);
 }
 
 .ddll-settings-hero::before,
@@ -57,22 +56,57 @@
 }
 
 .ddll-settings-hero::before {
-  top: -92px;
+  top: -96px;
   right: 8%;
-  width: 220px;
-  height: 220px;
-  background: rgba(255, 255, 255, 0.10);
+  width: 230px;
+  height: 230px;
+  background: rgba(255, 255, 255, .10);
 }
 
 .ddll-settings-hero::after {
-  right: -68px;
+  right: -72px;
   bottom: -118px;
-  width: 250px;
-  height: 250px;
-  background: rgba(255, 255, 255, 0.08);
+  width: 260px;
+  height: 260px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .055);
 }
 
-.ddll-settings-hero__icon,
+.ddll-settings-hero__content {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.ddll-settings-page .ddll-settings-hero h1 {
+  margin: 3px 0 8px;
+  padding: 0;
+  color: #fff;
+  font-size: 28px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  text-shadow: 0 1px 2px rgba(40, 32, 112, .18);
+}
+
+.ddll-settings-hero p {
+  max-width: 780px;
+  margin: 0;
+  color: rgba(255, 255, 255, .88);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.ddll-settings-hero .ddll-settings-hero__eyebrow {
+  margin: 0;
+  color: rgba(255, 255, 255, .72);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .10em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
 .ddll-status-card__icon,
 .ddll-settings-card__icon,
 .ddll-documentation-card__icon,
@@ -86,53 +120,6 @@
   border: 1px solid #dbeafe;
 }
 
-.ddll-settings-hero__icon {
-  width: 48px;
-  height: 48px;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.24);
-  border-radius: 13px;
-  backdrop-filter: saturate(160%) blur(4px);
-}
-
-.ddll-settings-hero__icon .dashicons {
-  width: 25px;
-  height: 25px;
-  font-size: 25px;
-  line-height: 25px;
-}
-
-.ddll-settings-hero__content {
-  min-width: 0;
-}
-
-.ddll-settings-hero__title-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 9px;
-}
-
-.ddll-settings-page .ddll-settings-hero h1 {
-  margin: 0;
-  padding: 0;
-  color: #fff;
-  font-size: 23px;
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-.ddll-settings-hero p {
-  max-width: 790px;
-  margin: 6px 0 0;
-  color: rgba(255, 255, 255, 0.88);
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-.ddll-edition-badge,
 .ddll-product-settings-panel__badge {
   display: inline-flex;
   align-items: center;
@@ -144,16 +131,6 @@
   line-height: 1;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-}
-
-.ddll-edition-badge {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  backdrop-filter: saturate(160%) blur(4px);
-}
-
-.ddll-product-settings-panel__badge {
   color: #4338ca;
   background: #eef2ff;
   border: 1px solid #d9ddff;
@@ -260,7 +237,6 @@
 .wcgdf-badge {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
   flex: 0 0 auto;
   min-height: 29px;
   padding: 6px 10px;
@@ -271,13 +247,6 @@
   line-height: 1;
   letter-spacing: 0.02em;
   white-space: nowrap;
-}
-
-.wcgdf-badge > span {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
 }
 
 .wcgdf-badge.connected {
@@ -390,6 +359,76 @@
 
 .wcgdf-buttons {
   flex-wrap: wrap;
+}
+
+/* Connection controls share Pro's compact account-action design. */
+.ddll-settings-page .ddll-status-card__actions .ddll-connection-action {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  margin: 0;
+  padding: 7px 11px;
+  color: var(--ddll-text);
+  background: #fff;
+  border: 1px solid var(--ddll-border-strong);
+  border-radius: 8px;
+  box-shadow: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  text-shadow: none;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.ddll-settings-page .ddll-connection-action .dashicons {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+  line-height: 15px;
+}
+
+.ddll-settings-page .ddll-status-card__actions .ddll-connection-action:hover {
+  color: var(--ddll-text);
+  background: #f8fafc;
+  border-color: #aeb8c7;
+}
+
+.ddll-settings-page .ddll-status-card__actions .ddll-connection-action--primary,
+.ddll-settings-page .ddll-status-card__actions .ddll-connection-action--primary:visited {
+  color: #fff;
+  background: var(--ddll-primary);
+  border-color: var(--ddll-primary);
+}
+
+.ddll-settings-page .ddll-status-card__actions .ddll-connection-action--primary:hover {
+  color: #fff;
+  background: var(--ddll-primary-dark);
+  border-color: var(--ddll-primary-dark);
+}
+
+.ddll-settings-page .ddll-status-card__actions .ddll-connection-action--muted {
+  color: #475467;
+  background: #f8fafc;
+}
+
+.ddll-settings-page .ddll-status-card__actions .ddll-connection-action:focus-visible {
+  outline: 2px solid rgba(37, 99, 235, .30) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+.ddll-settings-page .ddll-status-card__actions .ddll-connection-action:disabled,
+.ddll-settings-page .ddll-status-card__actions .ddll-connection-action[aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 .wcgdf-btn,
@@ -773,6 +812,7 @@
 
 #woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-panel__heading p {
   margin: 4px 0 0;
+  padding: 0;
   color: var(--ddll-product-muted);
   font-size: 12px;
   line-height: 1.45;
@@ -785,204 +825,89 @@
   background: #f7f9fc;
 }
 
-#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-section {
-  overflow: hidden;
-  background: #fff;
-  border: 1px solid var(--ddll-product-border);
-  border-radius: 12px;
-}
-
-#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-section__heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 47px;
-  padding: 12px 15px;
-  background: #fcfdff;
-  border-bottom: 1px solid var(--ddll-product-border);
-}
-
-#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-section__heading .dashicons {
-  width: 18px;
-  height: 18px;
-  color: var(--ddll-product-accent);
-  font-size: 18px;
-  line-height: 18px;
-}
-
-#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-section__heading h4 {
-  margin: 0;
-  color: var(--ddll-product-text);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-#woocommerce-product-data #ddll-product-settings-panel .ddll-product-settings-grid {
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-upgrade-benefits {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  padding: 15px;
-}
-
-#woocommerce-product-data #ddll-product-settings-panel p.form-field.ddll-product-field {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  width: auto;
-  margin: 0 !important;
-  padding: 14px !important;
-  float: none !important;
-  clear: none !important;
-  background: #fff;
-  border: 1px solid var(--ddll-product-border);
-  border-radius: 10px;
-}
-
-#woocommerce-product-data #ddll-product-settings-panel p.form-field.ddll-product-field > label {
-  width: auto;
-  margin: 0 0 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
   padding: 0;
-  float: none;
-  color: var(--ddll-product-text);
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.4;
-}
-
-#woocommerce-product-data #ddll-product-settings-panel p.form-field.ddll-product-field > input[type="text"] {
-  width: 100%;
-  min-height: 41px;
   margin: 0;
-  padding: 8px 10px;
-  float: none;
-  color: var(--ddll-product-text);
-  background: #fff;
-  border: 1px solid var(--ddll-product-border-strong);
-  border-radius: 9px;
-  box-shadow: none;
+  list-style: none;
 }
 
-#woocommerce-product-data #ddll-product-settings-panel .woocommerce-help-tip {
-  margin: 0 0 0 5px;
-}
-
-#woocommerce-product-data #ddll-product-settings-panel input:focus,
-#woocommerce-product-data #ddll-product-settings-panel input:focus-visible,
-#woocommerce-product-data #ddll-product-settings-panel input:active,
-#woocommerce-product-data #ddll-product-settings-panel a:focus,
-#woocommerce-product-data #ddll-product-settings-panel a:active {
-  outline: 0 !important;
-  box-shadow: none !important;
-}
-
-#woocommerce-product-data #ddll-product-settings-panel p.form-field.ddll-product-field > input[type="text"]:focus,
-#woocommerce-product-data #ddll-product-settings-panel p.form-field.ddll-product-field > input[type="text"]:active {
-  border-color: var(--ddll-product-border-strong) !important;
-}
-
-#woocommerce-product-data #ddll-product-settings-panel .ddll-product-picker-status {
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-upgrade-benefits li {
   display: flex;
   align-items: flex-start;
-  gap: 11px;
-  padding: 13px 14px;
-  border: 1px solid;
-  border-radius: 11px;
-}
-
-#woocommerce-product-data #ddll-product-settings-panel .ddll-product-picker-status > .dashicons {
-  flex: 0 0 19px;
-  width: 19px;
-  height: 19px;
-  margin-top: 1px;
-  font-size: 19px;
-  line-height: 19px;
-}
-
-#woocommerce-product-data #ddll-product-settings-panel .ddll-product-picker-status strong {
-  display: block;
+  gap: 8px;
+  min-width: 0;
   margin: 0;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-#woocommerce-product-data #ddll-product-settings-panel .ddll-product-picker-status p {
-  margin: 3px 0 0;
+  color: var(--ddll-product-text);
   font-size: 12px;
   line-height: 1.5;
 }
 
-#woocommerce-product-data #ddll-product-settings-panel .ddll-product-picker-status.is-ready {
-  color: #166534;
-  background: #f0fdf4;
-  border-color: #bbf7d0;
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-upgrade-benefits .dashicons {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  color: #15803d;
+  font-size: 17px;
+  line-height: 17px;
 }
 
-#woocommerce-product-data #ddll-product-settings-panel .ddll-product-picker-status.needs-setup {
-  color: #7a5100;
-  background: #fffbeb;
-  border-color: #fde68a;
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-upgrade-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding-top: 15px;
+  border-top: 1px solid var(--ddll-product-border);
 }
 
-#woocommerce-product-data #ddll-product-settings-panel .ddll-product-picker-status a {
-  color: inherit;
-  font-weight: 650;
-}
-
-/* Google Drive picker button in WooCommerce download rows. */
-#woocommerce-product-data .wcgdf-picker-summary-wrap {
-  vertical-align: middle;
-}
-
-#woocommerce-product-data .wcgdf-picker-btn-wrap {
-  width: 1%;
-  min-width: 194px;
-  padding-left: 8px;
-  white-space: nowrap;
-  vertical-align: middle;
-}
-
-#woocommerce-product-data .wcgdf-select-folder,
-.woocommerce_variation .wcgdf-select-folder,
-.woocommerce_variable_attributes .wcgdf-select-folder {
-  display: inline-flex !important;
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-upgrade-button {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
-  margin: 0 !important;
-  padding: 6px 11px !important;
-  float: none !important;
-  color: #1d4ed8 !important;
-  background: #eff6ff !important;
-  border: 1px solid #bfdbfe !important;
-  border-radius: 8px !important;
-  box-shadow: none !important;
-  font-size: 12px !important;
-  font-weight: 650 !important;
-  line-height: 1.25 !important;
-  text-decoration: none !important;
-  white-space: nowrap !important;
+  gap: 8px;
+  min-height: 38px;
+  padding: 9px 15px;
+  color: #fff;
+  background: #2563eb;
+  border: 1px solid #2563eb;
+  border-radius: 9px;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.3;
+  text-decoration: none;
 }
 
-#woocommerce-product-data .wcgdf-select-folder:hover,
-.woocommerce_variation .wcgdf-select-folder:hover,
-.woocommerce_variable_attributes .wcgdf-select-folder:hover {
-  color: #1e40af !important;
-  background: #dbeafe !important;
-  border-color: #93c5fd !important;
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-upgrade-button:hover {
+  color: #fff;
+  background: #1d4ed8;
+  border-color: #1d4ed8;
 }
 
-#woocommerce-product-data .wcgdf-select-folder:focus,
-#woocommerce-product-data .wcgdf-select-folder:focus-visible,
-#woocommerce-product-data .wcgdf-select-folder:active,
-.woocommerce_variation .wcgdf-select-folder:focus,
-.woocommerce_variation .wcgdf-select-folder:active,
-.woocommerce_variable_attributes .wcgdf-select-folder:focus,
-.woocommerce_variable_attributes .wcgdf-select-folder:active {
-  outline: 0 !important;
-  box-shadow: none !important;
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-upgrade-button:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 3px;
 }
+
+#woocommerce-product-data #ddll-product-settings-panel .ddll-product-upgrade-button .dashicons {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+  line-height: 15px;
+}
+
+@media (max-width: 1050px) {
+  #woocommerce-product-data #ddll-product-settings-panel .ddll-product-upgrade-benefits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* WooCommerce download rows: Google Drive button shares the Pro layout. */
+#woocommerce-product-data .wcgdf-picker-summary-wrap { vertical-align: middle; }
 
 @keyframes ddll-spin {
   to { transform: rotate(360deg); }
@@ -1016,7 +941,13 @@
     margin: 14px 12px 30px 0;
   }
 
-  .ddll-settings-hero,
+  .ddll-settings-hero {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-top: 18px;
+    padding: 24px;
+  }
+
   .ddll-status-card__header {
     align-items: flex-start;
   }
@@ -1032,6 +963,7 @@
   }
 
   .wcgdf-btn,
+  .ddll-connection-action,
   .ddll-documentation-card__button,
   .ddll-upgrade-card__button {
     width: 100%;
@@ -1067,21 +999,22 @@
     justify-self: start;
   }
 
-  #woocommerce-product-data .wcgdf-picker-btn-wrap {
-    min-width: 0;
-    white-space: normal;
+}
+
+@media (max-width: 480px) {
+  .ddll-settings-hero {
+    padding: 22px 18px;
+    border-radius: 14px;
   }
 
-  #woocommerce-product-data .wcgdf-select-folder,
-  .woocommerce_variation .wcgdf-select-folder,
-  .woocommerce_variable_attributes .wcgdf-select-folder {
-    width: 100% !important;
-    white-space: normal !important;
+  .ddll-settings-page .ddll-settings-hero h1 {
+    font-size: 24px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .wcgdf-btn,
+  .ddll-connection-action,
   .ddll-documentation-card__button,
   .ddll-upgrade-card__button,
   #woocommerce-product-data .wcgdf-select-folder {
@@ -1097,10 +1030,13 @@
   border-radius: 16px 16px 0 0;
 }
 
-/* Keep Google Drive and native WooCommerce actions together, as in Pro. */
-#woocommerce-product-data .wcgdf-picker-btn-wrap,
-.woocommerce_variation .wcgdf-picker-btn-wrap,
-.woocommerce_variable_attributes .wcgdf-picker-btn-wrap {
+/* Drive Downloads Lite: Pro-matched button placement and alignment. */
+/* Product editor Google Drive button layout. */
+#woocommerce-product-data .woocommerce_downloadable_files td.file_url_choose,
+#woocommerce-product-data .wc-product-downloads td.file_url_choose,
+#woocommerce-product-data .wc-downloads td.file_url_choose,
+.woocommerce_variation .file_url_choose,
+.woocommerce_variable_attributes .file_url_choose {
   width: 255px !important;
   min-width: 255px !important;
   max-width: none !important;
@@ -1113,9 +1049,9 @@
 .woocommerce_variable_attributes .wcgdf-download-actions {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 10px !important;
-  flex-wrap: nowrap !important;
+  gap: 12px !important;
   white-space: nowrap !important;
+  flex-wrap: nowrap !important;
   vertical-align: middle !important;
 }
 
@@ -1125,12 +1061,25 @@
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: auto !important;
-  min-width: 0 !important;
-  margin: 0 !important;
   float: none !important;
   clear: none !important;
+  margin: 0 !important;
+  width: auto !important;
+  min-width: auto !important;
   white-space: nowrap !important;
+  vertical-align: middle !important;
+}
+
+#woocommerce-product-data .wcgdf-download-actions .wcgdf-select-folder-inline,
+.woocommerce_variation .wcgdf-download-actions .wcgdf-select-folder-inline,
+.woocommerce_variable_attributes .wcgdf-download-actions .wcgdf-select-folder-inline {
+  order: 1 !important;
+}
+
+#woocommerce-product-data .wcgdf-download-actions .upload_file_button,
+.woocommerce_variation .wcgdf-download-actions .upload_file_button,
+.woocommerce_variable_attributes .wcgdf-download-actions .upload_file_button {
+  order: 2 !important;
 }
 
 #woocommerce-product-data .wcgdf-delete-cell,
@@ -1138,54 +1087,89 @@
 .woocommerce_variable_attributes .wcgdf-delete-cell {
   width: 38px !important;
   min-width: 38px !important;
-  padding-left: 12px !important;
+  padding-left: 14px !important;
+  white-space: nowrap !important;
   vertical-align: middle !important;
 }
 
-#woocommerce-product-data ul.wc-tabs li.drivdoli_drive_options a::before {
-  content: "\f176";
-  font-family: dashicons;
+#woocommerce-product-data .wcgdf-delete-cell a.delete,
+.woocommerce_variation .wcgdf-delete-cell a.delete,
+.woocommerce_variable_attributes .wcgdf-delete-cell a.delete {
+  display: inline-block !important;
+  float: none !important;
+  margin: 0 !important;
+  vertical-align: middle !important;
 }
 
 @media (max-width: 1280px) {
-  #woocommerce-product-data .wcgdf-picker-btn-wrap,
-  .woocommerce_variation .wcgdf-picker-btn-wrap,
-  .woocommerce_variable_attributes .wcgdf-picker-btn-wrap {
-    width: 230px !important;
-    min-width: 230px !important;
+  #woocommerce-product-data .woocommerce_downloadable_files td.file_url_choose,
+  #woocommerce-product-data .wc-product-downloads td.file_url_choose,
+  #woocommerce-product-data .wc-downloads td.file_url_choose,
+  .woocommerce_variation .file_url_choose,
+  .woocommerce_variable_attributes .file_url_choose {
+    width: 235px !important;
+    min-width: 235px !important;
   }
 
   #woocommerce-product-data .wcgdf-download-actions,
   .woocommerce_variation .wcgdf-download-actions,
   .woocommerce_variable_attributes .wcgdf-download-actions {
-    gap: 8px !important;
+    gap: 10px !important;
   }
 }
 
+
+/* Same Google Drive trigger as Pro; keep WooCommerce media upload untouched. */
+#woocommerce-product-data .wcgdf-select-folder.wcgdf-select-folder-inline,
+.woocommerce_variation .wcgdf-select-folder.wcgdf-select-folder-inline,
+.woocommerce_variable_attributes .wcgdf-select-folder.wcgdf-select-folder-inline {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 34px !important;
+  margin: 0 !important;
+  padding: 6px 11px !important;
+  float: none !important;
+  color: #1d4ed8 !important;
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  line-height: 1.25 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+}
+
+#woocommerce-product-data .wcgdf-select-folder.wcgdf-select-folder-inline:hover,
+.woocommerce_variation .wcgdf-select-folder.wcgdf-select-folder-inline:hover,
+.woocommerce_variable_attributes .wcgdf-select-folder.wcgdf-select-folder-inline:hover {
+  color: #1e40af !important;
+  background: #dbeafe !important;
+  border-color: #93c5fd !important;
+}
+
+#woocommerce-product-data .wcgdf-select-folder.wcgdf-select-folder-inline:focus-visible,
+.woocommerce_variation .wcgdf-select-folder.wcgdf-select-folder-inline:focus-visible,
+.woocommerce_variable_attributes .wcgdf-select-folder.wcgdf-select-folder-inline:focus-visible {
+  outline: 2px solid #2563eb !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
 @media (max-width: 782px) {
-  #woocommerce-product-data .wcgdf-picker-btn-wrap,
-  .woocommerce_variation .wcgdf-picker-btn-wrap,
-  .woocommerce_variable_attributes .wcgdf-picker-btn-wrap {
-    width: auto !important;
-    min-width: 0 !important;
+  #woocommerce-product-data .wcgdf-select-folder.wcgdf-select-folder-inline,
+  .woocommerce_variation .wcgdf-select-folder.wcgdf-select-folder-inline,
+  .woocommerce_variable_attributes .wcgdf-select-folder.wcgdf-select-folder-inline {
     white-space: normal !important;
   }
+}
 
-  #woocommerce-product-data .wcgdf-download-actions,
-  .woocommerce_variation .wcgdf-download-actions,
-  .woocommerce_variable_attributes .wcgdf-download-actions {
-    align-items: stretch !important;
-    flex-direction: column !important;
-    width: 100% !important;
-    white-space: normal !important;
-  }
-
-  #woocommerce-product-data .wcgdf-download-actions .button,
-  .woocommerce_variation .wcgdf-download-actions .button,
-  .woocommerce_variable_attributes .wcgdf-download-actions .button {
-    width: 100% !important;
-    white-space: normal !important;
-  }
+/* Keep Lite-only tab styling in the product editor. */
+#woocommerce-product-data ul.wc-tabs li.drivdoli_drive_options a::before {
+  content: "\f176";
+  font-family: dashicons;
 }
 
 /* Drive Lite 2.2.7: scoped admin access and Google setup refinements. */
@@ -1201,15 +1185,100 @@
   font-weight: 600;
 }
 
-.ddll-checkbox-field__label {
-  display: flex !important;
+/* Pro-style switch, scoped to Lite settings; uses the existing saved checkbox value. */
+.ddll-settings-page .ddll-settings-toggle {
+  display: flex;
   align-items: flex-start;
-  gap: 9px;
-  margin-bottom: 0 !important;
+  gap: 12px;
+  padding: 15px;
+  background: var(--ddll-surface-soft);
+  border: 1px solid var(--ddll-border);
+  border-radius: 12px;
   cursor: pointer;
 }
-
-.ddll-checkbox-field__label input[type="checkbox"] {
-  flex: 0 0 auto;
-  margin: 1px 0 0;
+.ddll-settings-page .ddll-settings-toggle > input[type="checkbox"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
+.ddll-settings-page .ddll-settings-toggle__control {
+  position: relative;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 22px;
+  margin-top: 1px;
+  background: #cbd5e1;
+  border-radius: 999px;
+  transition: background-color .15s ease;
+}
+.ddll-settings-page .ddll-settings-toggle__control::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(15,23,42,.2);
+  transition: transform .15s ease;
+}
+.ddll-settings-page .ddll-settings-toggle > input:checked + .ddll-settings-toggle__control {
+  background: var(--ddll-primary);
+}
+.ddll-settings-page .ddll-settings-toggle > input:checked + .ddll-settings-toggle__control::after {
+  transform: translateX(16px);
+}
+.ddll-settings-page .ddll-settings-toggle > input:focus-visible + .ddll-settings-toggle__control {
+  box-shadow: 0 0 0 3px rgba(37,99,235,.24) !important;
+}
+.ddll-settings-page .ddll-settings-toggle__copy { min-width: 0; }
+.ddll-settings-page .ddll-settings-toggle__copy strong,
+.ddll-settings-page .ddll-settings-toggle__copy small { display: block; }
+.ddll-settings-page .ddll-settings-toggle__copy strong {
+  color: #344054;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.ddll-settings-page .ddll-settings-toggle__copy small {
+  margin-top: 4px;
+  color: var(--ddll-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (max-width: 782px) {
+  #woocommerce-product-data #ddll-product-settings-panel .ddll-product-upgrade-benefits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #woocommerce-product-data #ddll-product-settings-panel .ddll-product-upgrade-button {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* Non-disruptive status feedback for the manual Google Drive connection check. */
+.ddll-connection-feedback {
+  margin: 0;
+  padding: 11px 20px;
+  border-top: 1px solid var(--ddll-border);
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.ddll-connection-feedback[hidden] { display: none !important; }
+.ddll-connection-feedback.is-success { color: #166534; background: #f0fdf4; }
+.ddll-connection-feedback.is-error { color: #9f1239; background: #fff1f2; }
+.ddll-connection-feedback.is-loading { color: var(--ddll-muted); background: #f8fafc; }
+
+/* First connection-page load: avoid showing a misleading generic profile. */
+.ddll-account-placeholder { display: flex; align-items: center; gap: 11px; width: 100%; }
+.ddll-account-placeholder__avatar { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 50%; background: #e2e8f0; }
+.ddll-account-placeholder__lines { display: grid; gap: 8px; width: min(190px, 65%); }
+.ddll-account-placeholder__lines span { display: block; height: 9px; border-radius: 4px; background: #e2e8f0; }
+.ddll-account-placeholder__lines span:last-child { width: 70%; }

@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Drive Downloads Lite
  * Plugin URI:  https://drivedownloadspro.com/
- * Description: Add Google Drive files and folders to WooCommerce products in just a few clicks. Upgrade to Pro for automatic, private customer downloads.
- * Version:     2.2.12
+ * Description: Add Google Drive files and folders to WooCommerce products with a built-in explorer. Upgrade to Pro for private access and automated delivery.
+ * Version:     2.3.23
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -38,7 +38,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.2.12';
+		const VERSION           = '2.3.23';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const PICKER_CAPABILITY = 'drivdoli_use_picker';
 		const OPTION_PREFIX     = 'drivdoli_';
@@ -82,6 +82,16 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		}
 
 		/**
+		 * Return an existing Lite instance, without bootstrapping its runtime.
+		 * Pro uses this while removing duplicate hooks on older load orders.
+		 *
+		 * @return Drivdoli_Drive_Downloads_Lite|null
+		 */
+		public static function active_instance() {
+			return self::$instance;
+		}
+
+		/**
 		 * Constructor.
 		 */
 		private function __construct() {
@@ -116,9 +126,8 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 			}
 
 			/*
-			 * Since 2.2.7 new Google authorizations use the least-privilege
-			 * drive.file scope recommended for Picker-based workflows. Existing
-			 * connections are kept intact and can be reauthorized from Settings.
+			 * Version 2.2.7 added scoped Google authorizations. Existing credentials
+			 * remain intact; 2.3.0 asks for metadata permission on reconnection.
 			 */
 			if ( '' === $runtime_version || version_compare( $runtime_version, '2.2.7', '<' ) ) {
 				if ( $this->is_connected() && '' === (string) get_option( self::OPTION_PREFIX . 'oauth_scope', '' ) ) {
@@ -179,7 +188,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		}
 
 		/**
-		 * Whether the current user may receive a Google Picker token.
+		 * Whether the user can open the Drive explorer for a product.
 		 *
 		 * @return bool
 		 */
@@ -263,6 +272,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 			add_action( 'admin_post_drivdoli_oauth_callback', array( $this, 'handle_oauth_callback' ) ); // Legacy callback.
 
 			add_action( 'wp_ajax_drivdoli_get_connection_status', array( $this, 'ajax_get_connection_status' ) );
+			add_action( 'wp_ajax_drivdoli_test_connection', array( $this, 'ajax_test_connection' ) );
 			add_action( 'wp_ajax_drivdoli_disconnect', array( $this, 'ajax_disconnect' ) );
 			add_action( 'wp_ajax_drivdoli_get_picker_config', array( $this, 'ajax_get_picker_config' ) );
 
@@ -271,6 +281,8 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				add_action( 'woocommerce_product_data_panels', array( $this, 'render_product_picker_panel' ) );
 				add_action( 'woocommerce_admin_process_product_object', array( $this, 'save_product_picker_options' ) );
 				add_filter( 'woocommerce_file_download_method', array( $this, 'force_redirect_for_drive_downloads' ), 10, 3 );
+				// Guard stale WooCommerce order-download form IDs while Lite is active.
+				add_action( 'woocommerce_process_shop_order_meta', array( $this, 'validate_order_download_permissions_before_save' ), 20, 1 );
 			} else {
 				add_action( 'admin_notices', array( $this, 'woocommerce_missing_notice' ) );
 			}
@@ -311,31 +323,26 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		}
 
 		/**
-		 * Check whether all local requirements for the Google picker are present.
+		 * Check whether the built-in Drive explorer can list items with authorized OAuth scopes.
 		 *
 		 * The verification flag is written only after Google Drive responds
 		 * successfully on the settings screen. This keeps the product-editor
-		 * picker hidden until the connection has actually been confirmed.
+		 * explorer hidden until the account has the required access.
 		 *
 		 * @return bool
 		 */
 		protected function is_google_picker_ready() {
-			$client_id = $this->get_oauth_client_id();
-			$api_key   = $this->get_picker_api_key();
-			$app_id    = $this->get_picker_app_id();
-
-			$secret_enc = get_option( self::OPTION_PREFIX . 'gsec', '' );
-			$secret_enc = is_string( $secret_enc ) ? $secret_enc : '';
-			$secret     = '' !== $secret_enc ? $this->decrypt( $secret_enc ) : '';
-			$secret     = is_string( $secret ) ? trim( $secret ) : '';
-
-			// Google Picker requires the numeric Cloud project number for drive.file.
-			return '' !== $client_id
-				&& '' !== $secret
-				&& '' !== $api_key
-				&& '' !== $app_id
-				&& $this->is_connected()
-				&& 1 === (int) get_option( self::OPTION_PREFIX . 'connection_verified', 0 );
+			$client = $this->get_oauth_client_id();
+			$secret = $this->decrypt( (string) get_option( self::OPTION_PREFIX . 'gsec', '' ) );
+			if ( '' === $client || '' === $secret || ! $this->is_connected() ) {
+				return false;
+			}
+			$scopes = preg_split( '/\s+/', trim( (string) get_option( self::OPTION_PREFIX . 'oauth_scope', '' ) ), -1, PREG_SPLIT_NO_EMPTY );
+			return (bool) array_intersect( array(
+				'https://www.googleapis.com/auth/drive.metadata.readonly',
+				'https://www.googleapis.com/auth/drive.readonly',
+				'https://www.googleapis.com/auth/drive',
+			), $scopes );
 		}
 
 		/**
@@ -358,7 +365,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		public function add_admin_menu() {
 			add_menu_page(
 				esc_html__( 'Drive Downloads Lite', 'drive-downloads-lite' ),
-				esc_html__( 'Drive Lite', 'drive-downloads-lite' ),
+				esc_html__( 'Downloads Lite', 'drive-downloads-lite' ),
 				'manage_options',
 				'drive-downloads-lite',
 				array( $this, 'render_admin_page' ),
@@ -387,21 +394,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				)
 			);
 
-			register_setting(
-				self::OPTION_PREFIX . 'settings',
-				self::OPTION_PREFIX . 'api_key',
-				array(
-					'sanitize_callback' => 'sanitize_text_field',
-				)
-			);
 
-			register_setting(
-				self::OPTION_PREFIX . 'settings',
-				self::OPTION_PREFIX . 'app_id',
-				array(
-					'sanitize_callback' => 'sanitize_text_field',
-				)
-			);
 
 			register_setting(
 				self::OPTION_PREFIX . 'settings',
@@ -489,6 +482,10 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 							'alert_disconnected'  => esc_html__( 'Account disconnected.', 'drive-downloads-lite' ),
 							'error_disconnect'    => esc_html__( 'Error while disconnecting.', 'drive-downloads-lite' ),
 							'error_connection'    => esc_html__( 'Connection error.', 'drive-downloads-lite' ),
+							'checking_account'    => esc_html__( 'Checking Google account...', 'drive-downloads-lite' ),
+							'testing'             => esc_html__( 'Checking connection...', 'drive-downloads-lite' ),
+							'test_success'        => esc_html__( 'Google Drive access and OAuth renewal verified.', 'drive-downloads-lite' ),
+							'test_failed'         => esc_html__( 'Could not verify the Google Drive connection.', 'drive-downloads-lite' ),
 						),
 					)
 				);
@@ -501,12 +498,15 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				&& $this->user_can_use_picker()
 				&& $this->is_google_picker_ready()
 			) {
+				$explorer_rel = 'assets/js/ddp-lite-explorer.js';
+				wp_enqueue_style( 'drivdoli-explorer', $base_url . 'assets/css/ddp-lite-explorer.css', array(), self::VERSION );
+				wp_enqueue_script( 'drivdoli-explorer', $base_url . $explorer_rel, array( 'jquery' ), self::VERSION, true );
 				$js_picker_rel = 'assets/js/ddp-lite-picker.js';
 
 				wp_enqueue_script(
 					'drivdoli-picker',
 					$base_url . $js_picker_rel,
-					array( 'jquery' ),
+					array( 'jquery', 'drivdoli-explorer' ),
 					file_exists( $base_path . $js_picker_rel ) ? (string) filemtime( $base_path . $js_picker_rel ) : self::VERSION,
 					true
 				);
@@ -519,26 +519,17 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 					$picker_locale = strtolower( substr( $site_locale, 0, 2 ) );
 				}
 
-				$admin_url = get_admin_url();
-				$scheme    = wp_parse_url( $admin_url, PHP_URL_SCHEME );
-				$host      = wp_parse_url( $admin_url, PHP_URL_HOST );
-				$origin    = '';
-				if ( $scheme && $host ) {
-					$origin = $scheme . '://' . $host;
-				}
-
 				wp_localize_script(
 					'drivdoli-picker',
 					'ddll_picker',
 					array(
 						'ajax_url'              => admin_url( 'admin-ajax.php' ),
 						'nonce'                 => wp_create_nonce( 'drivdoli_picker_nonce' ),
-						'origin'                => $origin,
 						'default_download_name' => $default_name,
 						'locale'                => $picker_locale,
 						'post_id'               => $post_id_for_js,
 						'i18n'                  => array(
-							'btn_choose'         => esc_html__( 'Choose from Google Drive', 'drive-downloads-lite' ),
+							'btn_google_drive'   => esc_html__( 'Google Drive', 'drive-downloads-lite' ),
 							'btn_loading'        => esc_html__( 'Loading...', 'drive-downloads-lite' ),
 							'placeholder_name'   => esc_html__( 'File name', 'drive-downloads-lite' ),
 							'placeholder_url'    => esc_html__( 'File URL', 'drive-downloads-lite' ),
@@ -548,7 +539,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 							'error_config'       => esc_html__( 'Configuration error', 'drive-downloads-lite' ),
 							'error_connection'   => esc_html__( 'Connection error.', 'drive-downloads-lite' ),
 							'error_gapi_load'    => esc_html__( 'Could not load the Google API.', 'drive-downloads-lite' ),
-							'error_picker'       => esc_html__( 'The Google Drive selection window is not available.', 'drive-downloads-lite' ),
+							'error_picker'       => esc_html__( 'The Google Drive explorer could not be opened.', 'drive-downloads-lite' ),
 							'alert_url_copied'   => esc_html__( 'URL copied. Paste it into "File URL".', 'drive-downloads-lite' ),
 							'prompt_copy_url'    => esc_html__( 'Copy this URL:', 'drive-downloads-lite' ),
 							'picker_title'       => esc_html__( 'Select from Google Drive', 'drive-downloads-lite' ),
@@ -588,17 +579,17 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 			}
 
 			$connected     = $this->is_connected();
+			$cached_user   = $connected ? $this->get_cached_drive_user_info() : array();
 			$client_id     = get_option( self::OPTION_PREFIX . 'client_id', '' );
-			$api_key       = get_option( self::OPTION_PREFIX . 'api_key', '' );
-			$app_id        = get_option( self::OPTION_PREFIX . 'app_id', '' );
-			$app_id        = is_string( $app_id ) ? trim( $app_id ) : '';
 			$shop_manager_picker_access = (bool) get_option( self::OPTION_PREFIX . 'shop_manager_picker_access', false );
 			$current_scope = get_option( self::OPTION_PREFIX . 'oauth_scope', '' );
 			$current_scope = is_string( $current_scope ) ? trim( $current_scope ) : '';
-			$legacy_scope  = $connected && 'https://www.googleapis.com/auth/drive.readonly' === $current_scope;
+			$legacy_scope  = $connected && ! $this->is_google_picker_ready();
 			$default_name  = get_option( self::OPTION_PREFIX . 'default_download_name', esc_html__( 'Download', 'drive-downloads-lite' ) );
 			$default_name  = is_string( $default_name ) && '' !== trim( $default_name ) ? $default_name : esc_html__( 'Download', 'drive-downloads-lite' );
-			$auth_url      = $this->get_authorization_url();
+			// Do not create a one-use OAuth state on every visit when already connected.
+			// A fresh state is only needed for initial connection or scope upgrade.
+			$auth_url      = ( ! $connected || $legacy_scope ) ? $this->get_authorization_url() : '';
 			$has_client_id = ( is_string( $client_id ) && '' !== trim( $client_id ) );
 			$status_class  = $connected ? 'is-connected' : 'is-disconnected';
 			$badge_class   = $connected ? 'connected' : 'disconnected';
@@ -608,14 +599,9 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 			?>
 			<div class="wrap ddll-settings-page">
 				<header class="ddll-settings-hero">
-					<div class="ddll-settings-hero__icon" aria-hidden="true">
-						<span class="dashicons dashicons-cloud"></span>
-					</div>
 					<div class="ddll-settings-hero__content">
-						<div class="ddll-settings-hero__title-row">
-							<h1><?php esc_html_e( 'Drive Downloads Lite', 'drive-downloads-lite' ); ?></h1>
-							<span class="ddll-edition-badge"><?php esc_html_e( 'Lite', 'drive-downloads-lite' ); ?></span>
-						</div>
+						<p class="ddll-settings-hero__eyebrow"><?php esc_html_e( 'Drive Downloads Lite', 'drive-downloads-lite' ); ?></p>
+						<h1><?php esc_html_e( 'Settings', 'drive-downloads-lite' ); ?></h1>
 						<p><?php esc_html_e( 'Add Google Drive files and folders to your WooCommerce products without copying and pasting links.', 'drive-downloads-lite' ); ?></p>
 					</div>
 				</header>
@@ -644,7 +630,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 							</div>
 						</div>
 						<div class="wcgdf-badge <?php echo esc_attr( $badge_class ); ?>">
-							<span aria-hidden="true"></span><?php echo esc_html( $badge_label ); ?>
+							<?php echo esc_html( $badge_label ); ?>
 						</div>
 					</div>
 
@@ -654,8 +640,23 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 								<span class="dashicons dashicons-admin-users" aria-hidden="true"></span>
 								<?php esc_html_e( 'Google account', 'drive-downloads-lite' ); ?>
 							</div>
-							<div class="wcgdf-user-info">
-								<p><?php echo $connected ? esc_html__( 'A Google account is connected.', 'drive-downloads-lite' ) : esc_html__( 'No Google account is connected.', 'drive-downloads-lite' ); ?></p>
+							<div class="wcgdf-user-info" aria-live="polite">
+								<?php if ( $connected && ( ! empty( $cached_user['name'] ) || ! empty( $cached_user['email'] ) ) ) : ?>
+									<?php if ( ! empty( $cached_user['photo'] ) && 0 === strpos( $cached_user['photo'], 'https://' ) ) : ?>
+										<img class="wcgdf-user-photo" src="<?php echo esc_url( $cached_user['photo'] ); ?>" alt="" />
+									<?php endif; ?>
+									<div class="wcgdf-user-details">
+										<?php if ( ! empty( $cached_user['name'] ) ) : ?><h3><?php echo esc_html( $cached_user['name'] ); ?></h3><?php endif; ?>
+										<?php if ( ! empty( $cached_user['email'] ) ) : ?><p><?php echo esc_html( $cached_user['email'] ); ?></p><?php endif; ?>
+									</div>
+								<?php elseif ( $connected ) : ?>
+									<div class="ddll-account-placeholder" role="status" aria-label="<?php echo esc_attr__( 'Checking Google account...', 'drive-downloads-lite' ); ?>">
+										<span class="ddll-account-placeholder__avatar" aria-hidden="true"></span>
+										<span class="ddll-account-placeholder__lines" aria-hidden="true"><span></span><span></span></span>
+									</div>
+								<?php else : ?>
+									<p><?php esc_html_e( 'No Google account is connected.', 'drive-downloads-lite' ); ?></p>
+								<?php endif; ?>
 							</div>
 						</div>
 
@@ -664,45 +665,55 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 								<span class="dashicons dashicons-lock" aria-hidden="true"></span>
 								<?php esc_html_e( 'OAuth tokens', 'drive-downloads-lite' ); ?>
 							</div>
-							<div class="wcgdf-token-info">
-								<p><?php echo $connected ? esc_html__( 'Access tokens are stored securely in your database.', 'drive-downloads-lite' ) : esc_html__( 'No tokens available.', 'drive-downloads-lite' ); ?></p>
+							<div class="wcgdf-token-info" aria-live="polite">
+								<?php if ( $connected ) : ?>
+									<p><strong><?php esc_html_e( 'Refresh token:', 'drive-downloads-lite' ); ?></strong> <span data-ddll-token-refresh><?php esc_html_e( 'Yes', 'drive-downloads-lite' ); ?></span></p>
+									<p><strong><?php esc_html_e( 'Access token:', 'drive-downloads-lite' ); ?></strong> <span data-ddll-token-access><?php echo esc_html( $this->get_connection_token_expiry_label( true ) ); ?></span></p>
+								<?php else : ?>
+									<p><?php esc_html_e( 'No tokens available.', 'drive-downloads-lite' ); ?></p>
+								<?php endif; ?>
 							</div>
 						</div>
 					</div>
 
 					<div class="ddll-status-card__actions wcgdf-buttons">
 						<?php if ( $connected ) : ?>
-							<button type="button" class="wcgdf-btn wcgdf-btn-primary wcgdf-btn-connect is-connected" disabled aria-disabled="true">
+							<button type="button" class="ddll-connection-action ddll-connection-action--primary is-connected" disabled aria-disabled="true">
 								<span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>
 								<?php esc_html_e( 'Account connected', 'drive-downloads-lite' ); ?>
 							</button>
-							<button type="button" id="drivdoli-disconnect" class="wcgdf-btn wcgdf-btn-secondary">
+							<button type="button" id="drivdoli-test-connection" class="ddll-connection-action ddll-connection-action--secondary">
+								<span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>
+								<?php esc_html_e( 'Test connection', 'drive-downloads-lite' ); ?>
+							</button>
+							<button type="button" id="drivdoli-disconnect" class="ddll-connection-action ddll-connection-action--muted">
 								<span class="dashicons dashicons-controls-pause" aria-hidden="true"></span>
 								<?php esc_html_e( 'Disconnect', 'drive-downloads-lite' ); ?>
 							</button>
 						<?php else : ?>
 							<?php if ( $has_client_id && $auth_url ) : ?>
-								<a href="<?php echo esc_url( $auth_url ); ?>" class="wcgdf-btn wcgdf-btn-primary wcgdf-btn-connect is-ready">
+								<a href="<?php echo esc_url( $auth_url ); ?>" class="ddll-connection-action ddll-connection-action--primary is-ready">
 									<span class="dashicons dashicons-admin-links" aria-hidden="true"></span>
 									<?php esc_html_e( 'Connect with Google', 'drive-downloads-lite' ); ?>
 								</a>
 							<?php else : ?>
-								<button type="button" class="wcgdf-btn wcgdf-btn-primary wcgdf-btn-connect is-unavailable" disabled aria-disabled="true">
+								<button type="button" class="ddll-connection-action ddll-connection-action--primary is-unavailable" disabled aria-disabled="true">
 									<span class="dashicons dashicons-admin-links" aria-hidden="true"></span>
 									<?php esc_html_e( 'Connect with Google', 'drive-downloads-lite' ); ?>
 								</button>
 							<?php endif; ?>
 						<?php endif; ?>
 					</div>
+					<div id="drivdoli-test-feedback" class="ddll-connection-feedback" role="status" aria-live="polite" hidden></div>
 				</section>
 
 				<?php if ( $legacy_scope && $auth_url ) : ?>
 					<div class="ddll-page-notice ddll-page-notice--warning" role="note">
 						<span class="dashicons dashicons-shield" aria-hidden="true"></span>
 						<p>
-							<?php esc_html_e( 'This account was connected by an older Lite version with full Drive read-only access. Reconnect once to switch to Google\'s narrower drive.file permission without changing your products.', 'drive-downloads-lite' ); ?>
-							<?php esc_html_e( 'Before reconnecting, add https://www.googleapis.com/auth/drive.file under Google Auth Platform → Data Access.', 'drive-downloads-lite' ); ?>
-							<a href="<?php echo esc_url( $auth_url ); ?>"><?php esc_html_e( 'Reconnect with limited permissions', 'drive-downloads-lite' ); ?></a>
+							<?php esc_html_e( 'Reconnect Google Drive to grant the metadata permission required by the new explorer. Existing product download URLs are preserved.', 'drive-downloads-lite' ); ?>
+							<?php esc_html_e( 'Before reconnecting, add drive.file and drive.metadata.readonly under Google Auth Platform → Data Access in your own Google Cloud project.', 'drive-downloads-lite' ); ?>
+							<a href="<?php echo esc_url( $auth_url ); ?>"><?php esc_html_e( 'Reconnect for the new explorer', 'drive-downloads-lite' ); ?></a>
 						</p>
 					</div>
 				<?php endif; ?>
@@ -717,15 +728,14 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 							</span>
 							<div>
 								<h2 id="ddll-credentials-title"><?php esc_html_e( 'Google Cloud credentials', 'drive-downloads-lite' ); ?></h2>
-								<p><?php esc_html_e( 'Configure the OAuth application and API key used by the Google Drive picker.', 'drive-downloads-lite' ); ?></p>
+								<p><?php esc_html_e( 'Connect the Google OAuth application used by the built-in Google Drive explorer.', 'drive-downloads-lite' ); ?></p>
 							</div>
 						</div>
 
 						<div class="ddll-settings-warning" role="note">
 							<span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
 							<p>
-								<?php esc_html_e( 'Changing the Client ID or Client Secret disconnects the current Google account so it can authorize the new application securely.', 'drive-downloads-lite' ); ?>
-								<?php esc_html_e( 'In Google Auth Platform → Data Access, add the https://www.googleapis.com/auth/drive.file scope used by Drive Lite.', 'drive-downloads-lite' ); ?>
+								<?php esc_html_e( 'If you change these details, you’ll need to reconnect your Google account after saving.', 'drive-downloads-lite' ); ?>
 							</p>
 						</div>
 
@@ -737,21 +747,9 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 							</div>
 
 							<div class="ddll-field">
-								<label for="drivdoli_app_id"><?php esc_html_e( 'Google Cloud project number (App ID)', 'drive-downloads-lite' ); ?></label>
-								<input type="text" id="drivdoli_app_id" name="drivdoli_app_id" value="<?php echo esc_attr( $app_id ); ?>" inputmode="numeric" pattern="[0-9]*" autocomplete="off" />
-								<p><?php esc_html_e( 'Use the numeric Project number from Google Cloud, not the Project ID.', 'drive-downloads-lite' ); ?></p>
-							</div>
-
-							<div class="ddll-field">
 								<label for="drivdoli_gsec"><?php esc_html_e( 'Google Client Secret', 'drive-downloads-lite' ); ?></label>
 								<input type="password" id="drivdoli_gsec" name="drivdoli_gsec" value="" autocomplete="new-password" placeholder="<?php echo esc_attr( get_option( self::OPTION_PREFIX . 'gsec' ) ? '••••••••••••' : '' ); ?>" />
 								<p><?php esc_html_e( 'Leave empty to keep the current Client Secret.', 'drive-downloads-lite' ); ?></p>
-							</div>
-
-							<div class="ddll-field">
-								<label for="drivdoli_api_key"><?php esc_html_e( 'Google API key for the Drive picker', 'drive-downloads-lite' ); ?></label>
-								<input type="text" id="drivdoli_api_key" name="drivdoli_api_key" value="<?php echo esc_attr( $api_key ); ?>" autocomplete="off" />
-								<p><?php esc_html_e( 'Restrict the key to Google Picker API and Google Drive API. For HTTP referrers, allow this site and https://docs.google.com/*.', 'drive-downloads-lite' ); ?></p>
 							</div>
 
 							<div class="ddll-field ddll-field--wide">
@@ -780,12 +778,15 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 								<p><?php esc_html_e( 'This name will be used for new Google Drive downloads added to products.', 'drive-downloads-lite' ); ?></p>
 							</div>
 
-							<div class="ddll-field ddll-field--wide ddll-checkbox-field">
-								<label for="drivdoli_shop_manager_picker_access" class="ddll-checkbox-field__label">
+							<div class="ddll-field ddll-field--wide ddll-toggle-field">
+								<label for="drivdoli_shop_manager_picker_access" class="ddll-settings-toggle">
 									<input type="checkbox" id="drivdoli_shop_manager_picker_access" name="drivdoli_shop_manager_picker_access" value="1" <?php checked( $shop_manager_picker_access ); ?> />
-									<span><?php esc_html_e( 'Allow Shop Managers to use Drive Lite product tools', 'drive-downloads-lite' ); ?></span>
+									<span class="ddll-settings-toggle__control" aria-hidden="true"></span>
+									<span class="ddll-settings-toggle__copy">
+										<strong><?php esc_html_e( 'Allow Shop Managers to use Drive Lite product tools', 'drive-downloads-lite' ); ?></strong>
+										<small><?php esc_html_e( 'This lets trusted Shop Managers use the Drive explorer with the connected account. Keep disabled unless they need to manage Drive downloads.', 'drive-downloads-lite' ); ?></small>
+									</span>
 								</label>
-								<p><?php esc_html_e( 'This lets trusted Shop Managers open Google Picker using the connected Drive account. Keep disabled unless they need to manage Drive downloads.', 'drive-downloads-lite' ); ?></p>
 							</div>
 						</div>
 					</section>
@@ -804,7 +805,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 					</div>
 					<div class="ddll-documentation-card__content">
 						<h2 id="ddll-documentation-title"><?php esc_html_e( 'Documentation and setup guide', 'drive-downloads-lite' ); ?></h2>
-						<p><?php esc_html_e( 'Follow the official step-by-step guide to create your Google Cloud project, OAuth credentials and API key.', 'drive-downloads-lite' ); ?></p>
+						<p><?php esc_html_e( 'Create a Google Cloud project, enable Google Drive API and configure an OAuth Client ID and Client Secret. No API key or project number is needed.', 'drive-downloads-lite' ); ?></p>
 					</div>
 					<a class="ddll-documentation-card__button" href="<?php echo esc_url( 'https://drivedownloadspro.com/documentation/' ); ?>" target="_blank" rel="noopener noreferrer">
 						<span class="dashicons dashicons-external" aria-hidden="true"></span>
@@ -858,13 +859,6 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 			$gsec_raw               = '';
 			$gsec_encrypted         = '';
 
-			$app_id = isset( $_POST['drivdoli_app_id'] ) ? sanitize_text_field( wp_unslash( $_POST['drivdoli_app_id'] ) ) : '';
-			$app_id = trim( $app_id );
-			if ( '' !== $app_id && 1 !== preg_match( '/^\d+$/D', $app_id ) ) {
-				$this->settings_error = __( 'The Google Cloud project number (App ID) must contain digits only.', 'drive-downloads-lite' );
-				return false;
-			}
-
 			if ( ! empty( $_POST['drivdoli_gsec'] ) ) {
 				$gsec_raw       = sanitize_text_field( wp_unslash( $_POST['drivdoli_gsec'] ) );
 				$gsec_encrypted = $this->encrypt( $gsec_raw );
@@ -888,16 +882,15 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 			}
 
 			if ( '' !== $gsec_raw ) {
-				update_option( self::OPTION_PREFIX . 'gsec', $gsec_encrypted, false );
-				$oauth_settings_changed = true;
+				// Saving the same secret must not invalidate a working Google connection.
+				$stored_secret = (string) get_option( self::OPTION_PREFIX . 'gsec', '' );
+				$previous_secret = (string) $this->decrypt( $stored_secret );
+				if ( ! hash_equals( $previous_secret, $gsec_raw ) ) {
+					update_option( self::OPTION_PREFIX . 'gsec', $gsec_encrypted, false );
+					$oauth_settings_changed = true;
+				}
 			}
 
-			if ( isset( $_POST['drivdoli_api_key'] ) ) {
-				$api_key = sanitize_text_field( wp_unslash( $_POST['drivdoli_api_key'] ) );
-				update_option( self::OPTION_PREFIX . 'api_key', $api_key, false );
-			}
-
-			update_option( self::OPTION_PREFIX . 'app_id', $app_id, false );
 
 			$shop_manager_picker_access = isset( $_POST['drivdoli_shop_manager_picker_access'] ) ? 1 : 0;
 			update_option( self::OPTION_PREFIX . 'shop_manager_picker_access', $shop_manager_picker_access, false );

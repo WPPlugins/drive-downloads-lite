@@ -212,29 +212,6 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 		}
 
 		/**
-		 * API key for Google Picker.
-		 *
-		 * @return string
-		 */
-		protected function get_picker_api_key() {
-			$api_key = get_option( self::OPTION_PREFIX . 'api_key' );
-			$api_key = is_string( $api_key ) ? trim( $api_key ) : '';
-			return $api_key;
-		}
-
-		/**
-		 * Google Cloud project number used as the Picker App ID.
-		 *
-		 * @return string
-		 */
-		protected function get_picker_app_id() {
-			$app_id = get_option( self::OPTION_PREFIX . 'app_id' );
-			$app_id = is_string( $app_id ) ? trim( $app_id ) : '';
-
-			return ( '' !== $app_id && 1 === preg_match( '/^\d+$/D', $app_id ) ) ? $app_id : '';
-		}
-
-		/**
 		 * Default redirect URI for OAuth callback.
 		 *
 		 * @return string
@@ -272,7 +249,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 		 * @return string
 		 */
 		protected function get_oauth_scope() {
-			return 'https://www.googleapis.com/auth/drive.file';
+			return 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.metadata.readonly';
 		}
 
 		/**
@@ -511,6 +488,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 			}
 
 			delete_option( self::OPTION_PREFIX . 'connection_verified' );
+			delete_option( self::OPTION_PREFIX . 'connected_user' );
 
 			if ( '' !== $access_enc ) {
 				update_option( self::OPTION_PREFIX . 'oauth_access_token', $access_enc, false );
@@ -697,6 +675,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 			delete_option( self::OPTION_PREFIX . 'oauth_expires_at' );
 			delete_option( self::OPTION_PREFIX . 'oauth_scope' );
 			delete_option( self::OPTION_PREFIX . 'connection_verified' );
+			delete_option( self::OPTION_PREFIX . 'connected_user' );
 		}
 
 		/**
@@ -718,6 +697,47 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 					'sslverify' => true,
 				)
 			);
+		}
+
+		/**
+		 * Last Google account verified through the Drive API (display only).
+		 * Never cache OAuth tokens or credentials in this profile.
+		 *
+		 * @return array
+		 */
+		protected function get_cached_drive_user_info() {
+			$stored = get_option( self::OPTION_PREFIX . 'connected_user', array() );
+			if ( ! is_array( $stored ) || empty( $stored ) ) {
+				return array();
+			}
+			return array(
+				'name'  => isset( $stored['name'] ) ? sanitize_text_field( (string) $stored['name'] ) : '',
+				'email' => isset( $stored['email'] ) ? sanitize_email( (string) $stored['email'] ) : '',
+				'photo' => isset( $stored['photo'] ) ? esc_url_raw( (string) $stored['photo'] ) : '',
+			);
+		}
+
+		/**
+		 * Keep an admin-only display cache after successful Google verification.
+		 *
+		 * @param array $user Drive about.user response.
+		 * @return array
+		 */
+		protected function cache_verified_drive_user( $user ) {
+			if ( ! is_array( $user ) ) {
+				return array();
+			}
+			$profile = array(
+				'name'  => isset( $user['displayName'] ) ? sanitize_text_field( (string) $user['displayName'] ) : '',
+				'email' => isset( $user['emailAddress'] ) ? sanitize_email( (string) $user['emailAddress'] ) : '',
+				'photo' => isset( $user['photoLink'] ) ? esc_url_raw( (string) $user['photoLink'] ) : '',
+			);
+			if ( '' === $profile['email'] && '' === $profile['name'] ) {
+				return array();
+			}
+			update_option( self::OPTION_PREFIX . 'connected_user', $profile, false );
+			update_option( self::OPTION_PREFIX . 'connection_verified', 1, false );
+			return $profile;
 		}
 
 		/**

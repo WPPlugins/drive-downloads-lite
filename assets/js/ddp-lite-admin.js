@@ -15,6 +15,10 @@ jQuery(function ($) {
     $user: null,
     $token: null,
     $disconnect: null,
+    $test: null,
+    $feedback: null,
+    statusRequest: null,
+    testing: false,
 
     init() {
       this.cache();
@@ -33,13 +37,20 @@ jQuery(function ($) {
       this.$user = this.$status.find('.wcgdf-user-info');
       this.$token = this.$status.find('.wcgdf-token-info');
       this.$disconnect = $('#drivdoli-disconnect');
+      this.$test = $('#drivdoli-test-connection');
+      this.$feedback = $('#drivdoli-test-feedback');
     },
 
     bind() {
+      if (this.$test && this.$test.length) {
+        this.$test.on('click', (e) => {
+          e.preventDefault();
+          this.testConnection();
+        });
+      }
       if (!this.$disconnect || !this.$disconnect.length) {
         return;
       }
-
       this.$disconnect.on('click', (e) => {
         e.preventDefault();
         if (!window.confirm(t('confirm_disconnect', 'Disconnect Google Drive account?'))) {
@@ -54,19 +65,25 @@ jQuery(function ($) {
         return;
       }
 
-      $.post(
-        ddll_admin.ajax_url,
-        {
-          action: 'drivdoli_get_connection_status',
-          nonce: ddll_admin.nonce
-        },
-        (r) => {
-          if (r && r.success && r.data) {
-            this.updateStatusCard(r.data);
+      this.statusRequest = $.ajax({
+        url: ddll_admin.ajax_url,
+        type: 'POST',
+        dataType: 'json',
+        timeout: 40000,
+        data: { action: 'drivdoli_get_connection_status', nonce: ddll_admin.nonce }
+      }).done((r) => {
+        if (this.testing) return;
+        if (r && r.success && r.data) {
+          this.updateStatusCard(r.data);
+          if (r.data.error) {
+            this.showFeedback('error', t('test_failed', 'Could not verify the Google Drive connection.'));
           }
-        },
-        'json'
-      );
+        }
+      }).fail((xhr, status) => {
+        if (!this.testing && status !== 'abort') {
+          this.showFeedback('error', t('test_failed', 'Could not verify the Google Drive connection.'));
+        }
+      });
     },
 
     updateStatusCard(data) {
@@ -114,23 +131,34 @@ jQuery(function ($) {
         const $details = $('<div>', { class: 'wcgdf-user-details' });
         $('<h3>').text(user.name ? String(user.name) : '').appendTo($details);
         $('<p>').text(user.email ? String(user.email) : '').appendTo($details);
-        $details.appendTo($u);
+        if (user.name || user.email) {
+          $details.appendTo($u);
+        } else {
+          $('<p>').text(t('test_failed', 'Could not verify the Google Drive connection.')).appendTo($u);
+        }
 
         // Token info
         const hasRefresh = !!data.has_refresh_token;
         const tokenText = data.token_expires || '';
 
-        $t.empty();
-
-        $('<p>')
-          .append($('<strong>').text(t('label_refresh_token', 'Refresh token:')))
-          .append(document.createTextNode(' ' + (hasRefresh ? t('yes_label', 'Yes') : t('no_label', 'No'))))
-          .appendTo($t);
-
-        $('<p>')
-          .append($('<strong>').text(t('label_access_token', 'Access token:')))
-          .append(document.createTextNode(' ' + String(tokenText)))
-          .appendTo($t);
+        // Keep the PHP-rendered values in place; only update changed values.
+        // This prevents the status rows flashing or being rebuilt after load.
+        const refreshLabel = hasRefresh ? t('yes_label', 'Yes') : t('no_label', 'No');
+        let $refreshValue = $t.find('[data-ddll-token-refresh]');
+        let $accessValue = $t.find('[data-ddll-token-access]');
+        if (!$refreshValue.length || !$accessValue.length) {
+          $t.empty();
+          const $refreshRow = $('<p>');
+          $('<strong>').text(t('label_refresh_token', 'Refresh token:')).appendTo($refreshRow);
+          $refreshValue = $('<span>', {'data-ddll-token-refresh': ''}).appendTo($refreshRow);
+          $refreshRow.appendTo($t);
+          const $accessRow = $('<p>');
+          $('<strong>').text(t('label_access_token', 'Access token:')).appendTo($accessRow);
+          $accessValue = $('<span>', {'data-ddll-token-access': ''}).appendTo($accessRow);
+          $accessRow.appendTo($t);
+        }
+        if ($refreshValue.text() !== refreshLabel) $refreshValue.text(refreshLabel);
+        if ($accessValue.text() !== String(tokenText)) $accessValue.text(String(tokenText));
       } else {
         $b
           .removeClass('connected')
@@ -145,6 +173,48 @@ jQuery(function ($) {
           $('<p>').text(t('token_none', 'No tokens available.'))
         );
       }
+    },
+
+    showFeedback(kind, message) {
+      if (!this.$feedback || !this.$feedback.length) return;
+      this.$feedback.removeClass('is-success is-error is-loading')
+        .addClass('is-' + kind).text(String(message || '')).prop('hidden', false);
+    },
+
+    testConnection() {
+      if (!ddll_admin.ajax_url || !ddll_admin.nonce || !this.$test || !this.$test.length) return;
+      if (this.$test.prop('disabled')) return;
+      const $btn = this.$test;
+      this.testing = true;
+      if (this.statusRequest && this.statusRequest.readyState !== 4) {
+        this.statusRequest.abort();
+      }
+      $btn.prop('disabled', true).addClass('wcgdf-loading');
+      this.showFeedback('loading', t('testing', 'Checking connection...'));
+      $.ajax({
+        url: ddll_admin.ajax_url,
+        type: 'POST',
+        dataType: 'json',
+        timeout: 55000,
+        data: { action: 'drivdoli_test_connection', nonce: ddll_admin.nonce }
+      }).done((response) => {
+        if (response && response.success && response.data && response.data.verified) {
+          this.updateStatusCard(response.data);
+          const user = response.data.user || {};
+          const detail = user.email ? ' ' + String(user.email) : '';
+          this.showFeedback('success', t('test_success', 'Google Drive access and OAuth renewal verified.') + detail);
+          return;
+        }
+        const reason = response && typeof response.data === 'string' ? response.data : '';
+        this.showFeedback('error', reason || t('test_failed', 'Could not verify the Google Drive connection.'));
+      }).fail((xhr) => {
+        const reason = xhr && xhr.responseJSON && typeof xhr.responseJSON.data === 'string'
+          ? xhr.responseJSON.data : '';
+        this.showFeedback('error', reason || t('test_failed', 'Could not verify the Google Drive connection.'));
+      }).always(() => {
+        this.testing = false;
+        $btn.prop('disabled', false).removeClass('wcgdf-loading');
+      });
     },
 
     disconnect() {

@@ -12,64 +12,192 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 		 */
 		public function ajax_get_connection_status() {
 			check_ajax_referer( 'drivdoli_admin_nonce', 'nonce' );
-
 			if ( ! current_user_can( 'manage_options' ) ) {
-				wp_send_json_error( esc_html__( 'You do not have sufficient permissions.', 'drive-downloads-lite' ) );
+				wp_send_json_error( esc_html__( 'You do not have sufficient permissions.', 'drive-downloads-lite' ), 403 );
+			}
+			wp_send_json_success( $this->get_verified_connection_status() );
+		}
+
+		/**
+		 * AJAX: A manual, real Google Drive API connection check.
+		 * Never changes the selected account or sharing configuration.
+		 */
+		public function ajax_test_connection() {
+			check_ajax_referer( 'drivdoli_admin_nonce', 'nonce' );
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( esc_html__( 'You do not have sufficient permissions.', 'drive-downloads-lite' ), 403 );
+			}
+			$user = $this->ddll_verify_renewal_and_drive();
+			if ( is_wp_error( $user ) ) {
+				wp_send_json_error( $user->get_error_message() );
+			}
+			$this->cache_verified_drive_user( $user );
+			$data = array(
+				'connected'         => true,
+				'verified'          => true,
+				'has_refresh_token' => true,
+				'token_expires'     => $this->get_connection_token_expiry_label( true ),
+				'user'              => $this->get_cached_drive_user_info(),
+			);
+			wp_send_json_success( $data );
+		}
+
+		/**
+		 * Check both token renewal and Drive access without replacing or revoking
+		 * the stored OAuth tokens. A valid, cached access token alone is not enough.
+		 *
+		 * @return array|WP_Error Account data on success.
+		 */
+		protected function ddll_verify_renewal_and_drive() {
+			$refresh = $this->get_refresh_token();
+			$client_id = $this->get_oauth_client_id();
+			$stored_secret = (string) get_option( self::OPTION_PREFIX . 'gsec', '' );
+			$client_secret = trim( (string) $this->decrypt( $stored_secret ) );
+			if ( '' === $refresh ) {
+				return new WP_Error( 'no_refresh_token', __( 'No refresh token is stored. Please reconnect your Google Drive account.', 'drive-downloads-lite' ) );
+			}
+			if ( '' === $client_id || '' === $client_secret ) {
+				return new WP_Error( 'missing_credentials', __( 'The Client ID or Client Secret is not configured. Add the missing credentials on the settings page.', 'drive-downloads-lite' ) );
 			}
 
-			$now           = time();
-			$refresh_token = $this->get_refresh_token();
-			$has_refresh   = '' !== $refresh_token;
-			$connected     = $has_refresh;
-			$expires_at    = (int) get_option( self::OPTION_PREFIX . 'oauth_expires_at', 0 );
+			$response = wp_remote_post( 'https://oauth2.googleapis.com/token', array(
+				'headers'   => array( 'Content-Type' => 'application/x-www-form-urlencoded' ),
+				'body'      => array(
+					'client_id'     => $client_id,
+					'client_secret' => $client_secret,
+					'refresh_token' => $refresh,
+					'grant_type'    => 'refresh_token',
+				),
+				'timeout'   => 18,
+				'sslverify' => true,
+			) );
 
+			if ( is_wp_error( $response ) ) {
+				return $this->ddll_renewal_test_failure( __( 'Google could not check token renewal right now. Try again later.', 'drive-downloads-lite' ) );
+			}
+			$status = (int) wp_remote_retrieve_response_code( $response );
+			$payload = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+			if ( 200 !== $status || ! is_array( $payload ) || empty( $payload['access_token'] ) || ! is_string( $payload['access_token'] ) ) {
+				$error_code = is_array( $payload ) && isset( $payload['error'] ) ? (string) $payload['error'] : '';
+				if ( 'invalid_client' === $error_code || 401 === $status ) {
+					$message = __( 'Google rejected the saved Client ID or Client Secret. Check your credentials and reconnect.', 'drive-downloads-lite' );
+				} elseif ( 'invalid_grant' === $error_code ) {
+					$message = __( 'Google authorization is no longer valid. Reconnect your account.', 'drive-downloads-lite' );
+				} else {
+					$message = __( 'Google could not check token renewal right now. Try again later.', 'drive-downloads-lite' );
+				}
+				return $this->ddll_renewal_test_failure( $message );
+			}
+
+			$profile = $this->ddll_probe_drive_token( $payload['access_token'] );
+			if ( is_wp_error( $profile ) ) {
+				return new WP_Error( 'drive_access_failed', __( 'Token renewal succeeded, but Google Drive access failed. Check your account permissions.', 'drive-downloads-lite' ) );
+			}
+			return $profile;
+		}
+
+		/**
+		 * Diagnose stale cached access separately without refreshing tokens.
+		 */
+		protected function ddll_renewal_test_failure( $message ) {
+			$expires = (int) get_option( self::OPTION_PREFIX . 'oauth_expires_at', 0 );
+			$enc = (string) get_option( self::OPTION_PREFIX . 'oauth_access_token', '' );
+			if ( $expires > time() + 30 && '' !== $enc ) {
+				$token = (string) $this->decrypt( $enc );
+				if ( '' !== $token && ! is_wp_error( $this->ddll_probe_drive_token( $token ) ) ) {
+					return new WP_Error( 'oauth_renewal_failed', __( 'Google Drive currently works with the existing token, but future token renewal failed.', 'drive-downloads-lite' ) . ' ' . $message );
+				}
+			}
+			return new WP_Error( 'oauth_renewal_failed', $message );
+		}
+
+		/**
+		 * Read only account metadata from Google Drive with an explicit token.
+		 * Does not call get_access_token(), so it cannot trigger token persistence.
+		 */
+		protected function ddll_probe_drive_token( $token ) {
+			$response = wp_remote_get(
+				'https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress,photoLink)',
+				array(
+					'headers'   => array( 'Authorization' => 'Bearer ' . $token ),
+					'timeout'   => 12,
+					'sslverify' => true,
+				)
+			);
+			if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+				return new WP_Error( 'drive_probe_failed', __( 'Google Drive access could not be verified.', 'drive-downloads-lite' ) );
+			}
+			$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+			if ( ! is_array( $body ) || ! isset( $body['user'] ) || ! is_array( $body['user'] ) ) {
+				return new WP_Error( 'drive_probe_failed', __( 'Google Drive access could not be verified.', 'drive-downloads-lite' ) );
+			}
+			return $body['user'];
+		}
+
+		/**
+		 * Return the connected profile, keeping the last verified details when
+		 * Google is temporarily unreachable. Do not mark a transient error as a
+		 * revoked authorization or erase the OAuth credentials.
+		 *
+		 * @return array
+		 */
+		protected function get_verified_connection_status() {
+			$connected  = '' !== $this->get_refresh_token();
 			$data = array(
 				'connected'         => $connected,
-				'has_refresh_token' => $has_refresh,
-				'token_expires'     => esc_html__( 'No active token', 'drive-downloads-lite' ),
-				'user'              => array(
-					'name'  => '',
-					'email' => '',
-					'photo' => '',
-				),
+				'verified'          => false,
+				'has_refresh_token' => $connected,
+				'token_expires'     => $this->get_connection_token_expiry_label( $connected ),
+				'user'              => $connected ? $this->get_cached_drive_user_info() : array(),
 			);
-
-			if ( $expires_at > $now ) {
-				$minutes = max( 1, (int) round( ( $expires_at - $now ) / 60 ) );
-				$data['token_expires'] = sprintf(
-					/* translators: %d: number of minutes until the token expires. */
-					esc_html(
-						_n(
-							'Expires in %d minute',
-							'Expires in %d minutes',
-							$minutes,
-							'drive-downloads-lite'
-						)
-					),
-					$minutes
-				);
-			} elseif ( $connected ) {
-				$data['token_expires'] = esc_html__( 'Expired (it will refresh automatically)', 'drive-downloads-lite' );
+			if ( ! $connected ) {
+				return $data;
 			}
 
-			if ( $connected ) {
-				$user = $this->get_drive_user_info();
-				if ( ! is_wp_error( $user ) && is_array( $user ) && ! empty( $user ) ) {
-					update_option( self::OPTION_PREFIX . 'connection_verified', 1, false );
-					$data['user'] = array(
-						'name'  => isset( $user['displayName'] ) ? sanitize_text_field( (string) $user['displayName'] ) : '',
-						'email' => isset( $user['emailAddress'] ) ? sanitize_email( (string) $user['emailAddress'] ) : '',
-						'photo' => isset( $user['photoLink'] ) ? esc_url_raw( (string) $user['photoLink'] ) : '',
-					);
-				} else {
-					delete_option( self::OPTION_PREFIX . 'connection_verified' );
-					$data['connected'] = false;
+			$user = $this->get_drive_user_info();
+			if ( ! is_wp_error( $user ) && is_array( $user ) ) {
+				$verified = $this->cache_verified_drive_user( $user );
+				if ( ! empty( $verified ) ) {
+					$data['user']     = $verified;
+					$data['verified']      = true;
+					$data['token_expires'] = $this->get_connection_token_expiry_label( true );
+					return $data;
 				}
-			} else {
-				delete_option( self::OPTION_PREFIX . 'connection_verified' );
 			}
+			// A failed refresh can invalidate an authorization (invalid_grant).
+			// Re-read tokens before reporting a still-connected state.
+			if ( '' === $this->get_refresh_token() ) {
+				$data['connected']         = false;
+				$data['has_refresh_token'] = false;
+				$data['user']              = array();
+			}
+			$data['token_expires'] = $this->get_connection_token_expiry_label( $data['connected'] );
+			$data['error'] = is_wp_error( $user )
+				? sanitize_text_field( (string) $user->get_error_message() )
+				: esc_html__( 'Could not verify the Google Drive connection.', 'drive-downloads-lite' );
+			return $data;
+		}
 
-			wp_send_json_success( $data );
+		/**
+		 * Human-readable status after any automatic OAuth token refresh.
+		 *
+		 * @param bool $connected Whether a refresh token remains stored.
+		 * @return string
+		 */
+		protected function get_connection_token_expiry_label( $connected ) {
+			if ( ! $connected ) {
+				return esc_html__( 'No active token', 'drive-downloads-lite' );
+			}
+			$remaining = (int) get_option( self::OPTION_PREFIX . 'oauth_expires_at', 0 ) - time();
+			if ( $remaining <= 0 ) {
+				return esc_html__( 'Expired (it will refresh automatically)', 'drive-downloads-lite' );
+			}
+			$minutes = max( 1, (int) round( $remaining / 60 ) );
+			return sprintf(
+				/* translators: %d: number of minutes until the token expires. */
+				esc_html( _n( 'Expires in %d minute', 'Expires in %d minutes', $minutes, 'drive-downloads-lite' ) ),
+				$minutes
+			);
 		}
 
 		/**
@@ -120,15 +248,16 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 
 			if ( ! $this->is_google_picker_ready() ) {
 				wp_send_json_error(
-					esc_html__( 'Google Drive is not fully configured or connected. Complete the setup in Drive Lite settings.', 'drive-downloads-lite' )
+					esc_html__( 'Google Drive is not fully configured or connected. Complete the setup in Downloads Lite settings.', 'drive-downloads-lite' )
 				);
 			}
 
 			$now        = time();
 			$expires_at = (int) get_option( self::OPTION_PREFIX . 'oauth_expires_at', 0 );
 
-			// Refresh the access token when fewer than two minutes remain.
-			if ( $expires_at - $now <= 120 ) {
+			// Refresh on near-expiry or after an authenticated Google 401 response.
+			$force_refresh = ! empty( $_POST['force_refresh'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['force_refresh'] ) );
+			if ( $force_refresh || $expires_at - $now <= 120 ) {
 				$refreshed = $this->refresh_access_token();
 				if ( is_wp_error( $refreshed ) ) {
 					$msg = (string) $refreshed->get_error_message();
@@ -153,18 +282,9 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 				);
 			}
 
-			$api_key = $this->get_picker_api_key();
-			if ( '' === $api_key ) {
-				wp_send_json_error(
-					esc_html__( 'The API key is not configured.', 'drive-downloads-lite' )
-				);
-			}
-
 			wp_send_json_success(
 				array(
 					'accessToken' => $access_token,
-					'apiKey'      => $api_key,
-					'appId'       => $this->get_picker_app_id(),
 					'canUpload'   => $this->can_upload_to_google_drive(),
 				)
 			);
