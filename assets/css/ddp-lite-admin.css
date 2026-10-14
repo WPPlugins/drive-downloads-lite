@@ -1030,16 +1030,16 @@
   border-radius: 16px 16px 0 0;
 }
 
-/* Drive Downloads Lite: Pro-matched button placement and alignment. */
+/* Lite download actions: match the Pro WooCommerce editor without changing delivery rules. */
 /* Product editor Google Drive button layout. */
 #woocommerce-product-data .woocommerce_downloadable_files td.file_url_choose,
 #woocommerce-product-data .wc-product-downloads td.file_url_choose,
 #woocommerce-product-data .wc-downloads td.file_url_choose,
 .woocommerce_variation .file_url_choose,
 .woocommerce_variable_attributes .file_url_choose {
-  width: 255px !important;
-  min-width: 255px !important;
-  max-width: none !important;
+  width: 190px !important;
+  min-width: 190px !important;
+  max-width: 190px !important;
   white-space: nowrap !important;
   vertical-align: middle !important;
 }
@@ -1047,86 +1047,145 @@
 #woocommerce-product-data .wcgdf-download-actions,
 .woocommerce_variation .wcgdf-download-actions,
 .woocommerce_variable_attributes .wcgdf-download-actions {
-  display: inline-flex !important;
+  display: flex !important;
   align-items: center !important;
-  gap: 12px !important;
+  justify-content: flex-start !important;
+  width: 100%;
+  min-width: 0;
   white-space: nowrap !important;
-  flex-wrap: nowrap !important;
   vertical-align: middle !important;
 }
 
 #woocommerce-product-data .wcgdf-download-actions .button,
 .woocommerce_variation .wcgdf-download-actions .button,
 .woocommerce_variable_attributes .wcgdf-download-actions .button {
+  box-sizing: border-box;
+  -webkit-appearance: none !important;
+  appearance: none !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   float: none !important;
   clear: none !important;
   margin: 0 !important;
-  width: auto !important;
-  min-width: auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 40px !important;
+  padding: 6px 11px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  vertical-align: middle !important;
+  box-shadow: none !important;
+  transform: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The native media picker matches Change Google Drive in width and height. */
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-download-actions .upload_file_button {
+  color: #334155 !important;
+  background: #fff !important;
+  border: 1px solid #cbd5e1 !important;
+}
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-download-actions .upload_file_button:hover {
+  color: #1d4ed8 !important;
+  background: #f8fafc !important;
+  border-color: #93c5fd !important;
+}
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-download-actions .upload_file_button:focus-visible {
+  outline: 2px solid #2563eb !important;
+  outline-offset: 2px !important;
+}
+
+/* Each download row has one action: Drive for Drive URLs, native Choose file otherwise. */
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-download-actions :is(.upload_file_button,.wcgdf-select-folder-inline)[hidden]{display:none!important}
+
+/* One aligned delete control for desktop, tablet and mobile download rows. */
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-delete-cell {
+  box-sizing: border-box;
+  width: 46px !important;
+  min-width: 46px !important;
+  padding: 0 6px !important;
+  text-align: center !important;
   white-space: nowrap !important;
   vertical-align: middle !important;
 }
 
-#woocommerce-product-data .wcgdf-download-actions .wcgdf-select-folder-inline,
-.woocommerce_variation .wcgdf-download-actions .wcgdf-select-folder-inline,
-.woocommerce_variable_attributes .wcgdf-download-actions .wcgdf-select-folder-inline {
-  order: 1 !important;
-}
-
-#woocommerce-product-data .wcgdf-download-actions .upload_file_button,
-.woocommerce_variation .wcgdf-download-actions .upload_file_button,
-.woocommerce_variable_attributes .wcgdf-download-actions .upload_file_button {
-  order: 2 !important;
-}
-
-#woocommerce-product-data .wcgdf-delete-cell,
-.woocommerce_variation .wcgdf-delete-cell,
-.woocommerce_variable_attributes .wcgdf-delete-cell {
-  width: 38px !important;
-  min-width: 38px !important;
-  padding-left: 14px !important;
-  white-space: nowrap !important;
-  vertical-align: middle !important;
-}
-
-#woocommerce-product-data .wcgdf-delete-cell a.delete,
-.woocommerce_variation .wcgdf-delete-cell a.delete,
-.woocommerce_variable_attributes .wcgdf-delete-cell a.delete {
-  display: inline-block !important;
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-delete-cell a.delete {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
   float: none !important;
-  margin: 0 !important;
+  overflow: hidden;
+  text-indent: 0 !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  color: #64748b !important;
+  background: #fff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
   vertical-align: middle !important;
+  cursor: pointer;
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease;
 }
 
-@media (max-width: 1280px) {
-  #woocommerce-product-data .woocommerce_downloadable_files td.file_url_choose,
-  #woocommerce-product-data .wc-product-downloads td.file_url_choose,
-  #woocommerce-product-data .wc-downloads td.file_url_choose,
-  .woocommerce_variation .file_url_choose,
-  .woocommerce_variable_attributes .file_url_choose {
-    width: 235px !important;
-    min-width: 235px !important;
-  }
-
-  #woocommerce-product-data .wcgdf-download-actions,
-  .woocommerce_variation .wcgdf-download-actions,
-  .woocommerce_variable_attributes .wcgdf-download-actions {
-    gap: 10px !important;
-  }
+/* Draw one precise X, overriding WooCommerce's native Delete glyph. */
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-delete-cell a.delete::before,
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-delete-cell a.delete::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  display: block !important;
+  width: 15px !important;
+  height: 2px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: currentColor !important;
+  border: 0 !important;
+  border-radius: 2px !important;
+  opacity: 1 !important;
+}
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-delete-cell a.delete::before {
+  transform: translate(-50%, -50%) rotate(45deg) !important;
+}
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-delete-cell a.delete::after {
+  transform: translate(-50%, -50%) rotate(-45deg) !important;
+}
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-delete-cell a.delete:hover {
+  color: #b91c1c !important;
+  background: #fef2f2 !important;
+  border-color: #fecaca !important;
+}
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-delete-cell a.delete:focus-visible {
+  outline: 2px solid #2563eb !important;
+  outline-offset: 2px !important;
 }
 
 
-/* Same Google Drive trigger as Pro; keep WooCommerce media upload untouched. */
+/* Match the integrated Google Drive trigger in Lite; leave WooCommerce's own
+   media upload button untouched. Applied in simple and variable products. */
 #woocommerce-product-data .wcgdf-select-folder.wcgdf-select-folder-inline,
 .woocommerce_variation .wcgdf-select-folder.wcgdf-select-folder-inline,
 .woocommerce_variable_attributes .wcgdf-select-folder.wcgdf-select-folder-inline {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-height: 34px !important;
+  min-height: 40px !important;
   margin: 0 !important;
   padding: 6px 11px !important;
   float: none !important;
@@ -1158,12 +1217,40 @@
   box-shadow: none !important;
 }
 
-@media (max-width: 782px) {
-  #woocommerce-product-data .wcgdf-select-folder.wcgdf-select-folder-inline,
-  .woocommerce_variation .wcgdf-select-folder.wcgdf-select-folder-inline,
-  .woocommerce_variable_attributes .wcgdf-select-folder.wcgdf-select-folder-inline {
-    white-space: normal !important;
-  }
+/* WooCommerce download editor: narrow view, no duplicate labels or controls. */
+@media(max-width:1120px){
+  :is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) table.wcgdf-mobile-downloads{display:block;box-sizing:border-box;width:100%;min-width:0;margin:0!important}
+  table.wcgdf-mobile-downloads>thead{display:none}
+  table.wcgdf-mobile-downloads>tbody{display:block;width:100%}
+  :is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) table.wcgdf-mobile-downloads tr.wcgdf-picker-summary-wrap{display:grid!important;grid-template-columns:32px minmax(0,1fr) 34px;column-gap:8px;row-gap:14px;box-sizing:border-box;width:100%;min-width:0;margin:0;padding:16px;border-bottom:1px solid #e2e8f0;background:#fff}
+  :is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) table.wcgdf-mobile-downloads tr.wcgdf-picker-summary-wrap>td{display:block!important;box-sizing:border-box;width:100%!important;min-width:0!important;max-width:100%!important;height:auto;margin:0!important;padding:0!important;border:0!important;float:none!important;white-space:normal!important}
+  :is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) table.wcgdf-mobile-downloads tr.wcgdf-picker-summary-wrap>td.sort{grid-column:1;grid-row:1;align-self:center;width:32px!important;min-height:28px;opacity:.75}
+  :is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) table.wcgdf-mobile-downloads tr.wcgdf-picker-summary-wrap>td.wcgdf-delete-cell{grid-column:3;grid-row:1;justify-self:end;align-self:center;width:34px!important;min-width:34px!important;padding:0!important;text-align:center}
+  :is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) table.wcgdf-mobile-downloads tr.wcgdf-picker-summary-wrap>td.file_name{grid-column:1/-1;grid-row:2}
+  :is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) table.wcgdf-mobile-downloads tr.wcgdf-picker-summary-wrap>td.file_url{grid-column:1/-1;grid-row:3}
+  :is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) table.wcgdf-mobile-downloads tr.wcgdf-picker-summary-wrap>td:is(.file_name,.file_url)::before{content:attr(data-wcgdf-mobile-label);display:block;margin:0 0 7px;color:#475569;font-size:12px;font-weight:600;line-height:1.4}
+  :is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) table.wcgdf-mobile-downloads tr.wcgdf-picker-summary-wrap>td:is(.file_name,.file_url) input{display:block;box-sizing:border-box;width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px;margin:0!important;padding:9px 12px!important}
+  :is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) table.wcgdf-mobile-downloads tr.wcgdf-picker-summary-wrap>td.file_url_choose{grid-column:1/-1;grid-row:4;width:100%!important;min-width:0!important;max-width:100%!important;white-space:normal!important}
+  :is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) table.wcgdf-mobile-downloads .wcgdf-download-actions{display:grid!important;grid-template-columns:minmax(0,1fr);align-items:stretch!important;gap:10px!important;width:100%;min-width:0;white-space:normal!important}
+  :is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) table.wcgdf-mobile-downloads .wcgdf-download-actions .button{box-sizing:border-box;width:100%!important;min-width:0!important;min-height:40px;margin:0!important;padding:9px 10px!important;line-height:1.4!important;white-space:normal!important;text-align:center}
+  table.wcgdf-mobile-downloads tfoot,table.wcgdf-mobile-downloads tfoot tr{display:block}
+  table.wcgdf-mobile-downloads tfoot :is(td,th){display:block;padding:14px 16px}
+}
+/* Keep the native WooCommerce download wrappers compact on phones. */
+@media(max-width:782px){
+  .woocommerce_options_panel .downloadable_files,.woocommerce_variations .downloadable_files{padding:5px!important}
+}
+/* One consistent footer: Drive primary, WooCommerce Add File secondary. */
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-add-actions{display:inline-flex;align-items:center;flex-wrap:nowrap;gap:10px;width:max-content;max-width:none;vertical-align:middle;white-space:nowrap}
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-add-actions>.button{box-sizing:border-box;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:40px;margin:0!important;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;line-height:1.4;white-space:nowrap;text-align:center;box-shadow:none;text-decoration:none}
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-add-actions>.wcgdf-add-drive{border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8}
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-add-actions>.wcgdf-add-drive:hover{border-color:#93c5fd;background:#dbeafe;color:#1e40af}
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-add-actions>.button:not(.wcgdf-add-drive){border:1px solid #cbd5e1;background:#fff;color:#334155}
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-add-actions>.button:not(.wcgdf-add-drive):hover{border-color:#94a3b8;background:#f8fafc;color:#1d4ed8}
+:is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-add-actions>.button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+@media(max-width:480px){
+  :is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-add-actions{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:100%;white-space:normal}
+  :is(#woocommerce-product-data,.woocommerce_variation,.woocommerce_variable_attributes) .wcgdf-add-actions>.button{flex:0 0 auto;width:100%;min-width:0}
 }
 
 /* Keep Lite-only tab styling in the product editor. */

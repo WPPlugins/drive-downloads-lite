@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite
  * Plugin URI:  https://drivedownloadspro.com/
  * Description: Add Google Drive files and folders to WooCommerce products with a built-in explorer. Upgrade to Pro for private access and automated delivery.
- * Version:     2.3.23
+ * Version:     2.3.24
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -38,7 +38,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.3.23';
+		const VERSION           = '2.3.24';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const PICKER_CAPABILITY = 'drivdoli_use_picker';
 		const OPTION_PREFIX     = 'drivdoli_';
@@ -529,7 +529,9 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 						'locale'                => $picker_locale,
 						'post_id'               => $post_id_for_js,
 						'i18n'                  => array(
-							'btn_google_drive'   => esc_html__( 'Google Drive', 'drive-downloads-lite' ),
+							'btn_google_drive'        => esc_html__( 'Google Drive', 'drive-downloads-lite' ),
+							'btn_change_google_drive' => esc_html__( 'Change Google Drive', 'drive-downloads-lite' ),
+							'btn_add_google_drive'    => esc_html__( 'Add Google Drive', 'drive-downloads-lite' ),
 							'btn_loading'        => esc_html__( 'Loading...', 'drive-downloads-lite' ),
 							'placeholder_name'   => esc_html__( 'File name', 'drive-downloads-lite' ),
 							'placeholder_url'    => esc_html__( 'File URL', 'drive-downloads-lite' ),

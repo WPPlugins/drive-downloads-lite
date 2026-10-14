@@ -5,7 +5,7 @@ Tags: google drive woocommerce, google drive downloads, cloud download links, ex
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.23
+Stable tag: 2.3.24
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,12 @@ Connect Google Drive files and folders to WooCommerce products using an easy, bu
 **Add files and folders from Google Drive to WooCommerce products in just a few clicks.** Browse your Drive with a built-in file explorer, find the items you need and attach them to products without copying links manually.
 
 Your files stay in Google Drive. Customers receive download links through WooCommerce, and access follows the sharing permissions you set in Google Drive.
+
+= Video tutorial: Set up the Google Drive API =
+
+Watch this step-by-step tutorial to create your Google Cloud credentials and connect Drive Downloads Lite or Pro.
+
+https://www.youtube.com/watch?v=9EKfL69jqrY
 
 = What you can do with Lite =
 
@@ -54,7 +60,7 @@ Your files stay in Google Drive. Customers receive download links through WooCom
 1. Open **Downloads Lite** in the WordPress admin and enter your Google OAuth credentials.
 2. Connect the Google account and confirm it can access Drive.
 3. Edit a WooCommerce product and enable **Downloadable**.
-4. Click **Google Drive** beside a download, then select a file or folder in the built-in explorer.
+4. Click **Add Google Drive** next to **Add File** to add a Drive download, or **Change Google Drive** to edit an existing Drive-linked download.
 5. Save the product and confirm that the linked item is shared appropriately with buyers.
 
 == Installation ==
@@ -138,12 +144,21 @@ Google's services process the data required for these operations according to th
 
 == Screenshots ==
 
-1. Downloads Lite settings and Google account connection status.
-2. The Google Drive button beside WooCommerce product download fields.
-3. Browse and select existing files and folders in the built-in explorer.
-4. Selected Google Drive URLs in WooCommerce downloadable products.
+1. Google account connection and Downloads Lite settings.
+2. Add Google Drive and Add File buttons in the WooCommerce product editor.
+3. Built-in Google Drive explorer for browsing and selecting files and folders.
+4. Google Drive downloads alongside standard WooCommerce downloadable files.
 
 == Changelog ==
+
+= 2.3.24 =
+* **Consistent WooCommerce actions.** Add Google Drive appears alongside WooCommerce's native Add File action on simple and variable downloadable products.
+* **One button per row.** Drive-linked downloads use Change Google Drive; standard files and external URLs retain WooCommerce's native Choose file.
+* **Preserve existing downloads.** Adding Drive files creates new download rows instead of replacing existing WooCommerce files or external URLs.
+* **Improved multi-selection.** Multiple selected Drive items are added separately, with rollback if a row cannot be created.
+* **Responsive product editor.** Match Pro button sizing, file-action alignment, native delete control and mobile stacked download rows.
+* **No delivery changes.** Existing WooCommerce link delivery, Google permissions, connection settings and the Lite-to-Pro upgrade path remain unchanged.
+
 
 = 2.3.23 =
 * **New Google Drive explorer.** Browse folders, search for files, view recent items and switch between list and grid views without leaving the WooCommerce product editor.
@@ -160,6 +175,9 @@ Google's services process the data required for these operations according to th
 * Preserved existing Google connections, product downloads and settings.
 
 == Upgrade Notice ==
+
+= 2.3.24 =
+Consistent Add Google Drive, Add File, Change Google Drive and Choose file actions for WooCommerce download rows. Existing downloads and Google account settings are preserved.
 
 = 2.3.23 =
 A refreshed Google Drive explorer makes it easier to find, upload and link files to WooCommerce products. Existing download links are preserved. You may need to reconnect Google to use the new explorer.

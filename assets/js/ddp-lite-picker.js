@@ -5,6 +5,7 @@ jQuery(function ($) {
   const t = (key, fallback) => typeof i18n[key] === 'string' && i18n[key] ? i18n[key] : fallback;
   const prefs = {multiSelect:true, content:'both', rootOnly:false, fixedName:'', openAfterInsert:false};
   const pickerLocale = ddll_picker.locale || 'en';
+  const isDriveDownload = url => !!existingDriveItem(url);
   const $container = $('#woocommerce-product-data').first();
   if (!$container.length) return;
   let explorerOpening = false;
@@ -199,6 +200,7 @@ jQuery(function ($) {
       const $upload = $actions.find('.upload_file_button').first().detach();
 
       if ($upload.length) {
+        $upload.prop('hidden', false).show().removeAttr('aria-hidden tabindex');
         $actions.replaceWith($upload);
       } else {
         $actions.remove();
@@ -229,13 +231,18 @@ jQuery(function ($) {
       this.selectedIndex = 0;
     });
 
-    $row.find('.upload_file_button').removeData('wcgdf-bound');
+    $row.find('.upload_file_button').removeData('drivdoli-bound').prop('hidden', false).show().removeAttr('aria-hidden tabindex');
     return $row;
   }
 
   function appendClonedDownloadRow($context, $downloadBox) {
-    const $sourceRow = $context && $context.length ? $context.closest('tr').first() : $();
-    if (!$sourceRow.length || !inputsWithin($sourceRow, DOWNLOAD_URL_INPUTS).length) return $();
+    let $sourceRow = $context && $context.length ? $context.closest('tr').first() : $();
+    if (!$sourceRow.length || !inputsWithin($sourceRow, DOWNLOAD_URL_INPUTS).length) {
+      $sourceRow = $downloadBox.find('tbody tr').filter(function () {
+        return inputsWithin($(this), DOWNLOAD_URL_INPUTS).length > 0;
+      }).first();
+    }
+    if (!$sourceRow.length) return $();
 
     const $tbody = $sourceRow.closest('tbody');
     if (!$tbody.length || !$tbody.closest($downloadBox).length) return $();
@@ -251,7 +258,7 @@ jQuery(function ($) {
     const $table = ($context && $context.length ? $context.closest('table.widefat') : $()).first();
     const $targetTable = $table.length ? $table : $downloadBox.find('table.widefat').first();
     const $tbody = $targetTable.children('tbody').first();
-    const $add = $targetTable.find('tfoot .button.insert[data-row]').first();
+    const $add = $targetTable.find('tfoot .button.insert[data-row], tfoot .add_downloadable_file').first();
 
     if (!$tbody.length || !$add.length) return $();
 
@@ -334,10 +341,8 @@ jQuery(function ($) {
       const oldItem = existingDriveItem(oldUrl);
       const newItem = existingDriveItem(url);
       const sameDownload = oldUrl === url || (oldItem && newItem && oldItem.id === newItem.id);
-      if (!sameDownload) {
-        if ($nameInputs.length) setInput($nameInputs.first(), fixedName);
-        setInput($urlInputs.first(), url);
-      }
+      if (!sameDownload && $nameInputs.length) setInput($nameInputs.first(), fixedName);
+      if (oldUrl !== url) setInput($urlInputs.first(), url);
       return true;
     }
 
@@ -350,7 +355,7 @@ jQuery(function ($) {
     return false;
   }
 
-  async function placeMultiple(docs, $context) {
+  async function placeMultiple(docs, $context, appendFirst) {
     const list = Array.isArray(docs) ? docs : [];
     const transaction = {before:new Map(), createdRows:[], error:''};
     const openedUrls = [];
@@ -361,14 +366,16 @@ jQuery(function ($) {
         const name = inserted === 0 ? base : (base + ' (' + (inserted + 1) + ')');
         const url = isFolderDoc(doc) ? buildFolderUrlFromDoc(doc) : buildFileUrlFromDoc(doc);
         if (!url) throw new Error(t('error_validate_folder', 'Error validating folder.'));
-        const placed = await placeUrlInDownloads(url, $context, name, inserted > 0, transaction);
+        const placed = await placeUrlInDownloads(url, $context, name, !!appendFirst || inserted > 0, transaction);
         if (!placed) throw new Error(transaction.error || t('error_add_download_row', 'WooCommerce could not create another download row.'));
         openedUrls.push(url);
         inserted++;
         if (!prefs.multiSelect) break;
       }
       // Only act on selected links after the entire insertion has succeeded.
-      if (prefs.openAfterInsert) openedUrls.forEach(safeOpen);
+      if (prefs.openAfterInsert) openedUrls.forEach(url => {
+        try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (_) { /* Popup may be blocked. */ }
+      });
       return inserted;
     } catch (error) {
       // Restore the previous editor state. No partial download rows survive.
@@ -378,122 +385,141 @@ jQuery(function ($) {
       transaction.before.forEach((value, input) => {
         if (input && input.isConnected) setInput($(input), value);
       });
+      refreshRowButtons($container);
       throw error;
     }
   }
 
+  function rowButtonLabel($button) {
+    if ($button.hasClass('wcgdf-add-drive')) return t('btn_add_google_drive', 'Add Google Drive');
+    const $row = $button.closest(DOWNLOAD_ROW_CONTAINERS).first();
+    return isDriveDownload(inputsWithin($row, DOWNLOAD_URL_INPUTS).first().val())
+      ? t('btn_change_google_drive', 'Change Google Drive')
+      : t('btn_google_drive', 'Google Drive');
+  }
+
+  function refreshRowButtons($scope) {
+    ($scope && $scope.length ? $scope : $container)
+      .find('.wcgdf-select-folder-inline').each(function () {
+        const $button = $(this);
+        const $row = $button.closest(DOWNLOAD_ROW_CONTAINERS).first();
+        const $native = $row.find('.upload_file_button').first();
+        if (!$native.length) return;
+        const drive = isDriveDownload(inputsWithin($row, DOWNLOAD_URL_INPUTS).first().val());
+        if (!$button.is('[aria-busy="true"]')) $button.text(rowButtonLabel($button));
+        $native.prop('hidden', drive).toggle(!drive);
+        $button.prop('hidden', !drive).toggle(drive);
+        if (drive) {
+          $native.attr({'aria-hidden':'true',tabindex:'-1'});
+          $button.removeAttr('aria-hidden tabindex');
+        } else {
+          $native.removeAttr('aria-hidden tabindex');
+          $button.attr({'aria-hidden':'true',tabindex:'-1'});
+        }
+      });
+  }
+
   function ensureButtonForUpload($uploadBtn) {
-    if (!$uploadBtn || !$uploadBtn.length) {
-      return;
-    }
-
-    if ($uploadBtn.data('drivdoli-bound')) {
-      return;
-    }
-
-    const label = t('btn_google_drive', 'Google Drive');
+    if (!$uploadBtn || !$uploadBtn.length || !$uploadBtn.closest('.downloadable_files').length) return;
+    if ($uploadBtn.data('drivdoli-bound')) return;
 
     const $rowTable = $uploadBtn.closest('tr');
     const $rowLike = $uploadBtn.closest('.wc-download-row, .wc-metabox');
-
-    const $btn = $('<button type="button" class="button wcgdf-select-folder wcgdf-select-folder-inline"></button>').text(label);
-    // Bind at the button itself so WooCommerce metabox click handlers do not
-    // receive this click and toggle or scroll the product editor.
-    $btn.on('click.ddllPicker', openPicker);
+    const $btn = $('<button type="button" class="button wcgdf-select-folder wcgdf-select-folder-inline"></button>')
+      .text(t('btn_google_drive', 'Google Drive'))
+      .on('click.ddllPicker', openPicker);
 
     if ($rowTable.length) {
       $rowTable.addClass('wcgdf-picker-summary-wrap');
-      const $targetCell = $uploadBtn.closest('td, .file_url_choose');
-
-      if ($targetCell.length) {
-        $targetCell.addClass('wcgdf-picker-btn-wrap file_url_choose');
-
-        let $actions = $targetCell.children('.wcgdf-download-actions').first();
+      $rowTable.closest('table').addClass('wcgdf-mobile-downloads');
+      $rowTable.children('td.file_name').attr('data-wcgdf-mobile-label', t('placeholder_name', 'File name'));
+      $rowTable.children('td.file_url').attr('data-wcgdf-mobile-label', t('placeholder_url', 'File URL'));
+      const $cell = $uploadBtn.closest('td, .file_url_choose');
+      if ($cell.length) {
+        $cell.addClass('wcgdf-picker-btn-wrap file_url_choose');
+        let $actions = $cell.children('.wcgdf-download-actions').first();
         if (!$actions.length) {
           $actions = $('<span class="wcgdf-download-actions"></span>');
           $uploadBtn.before($actions);
-          $actions.append($uploadBtn.detach());
         }
-
-        $actions.prepend($btn);
+        $actions.append($btn, $uploadBtn);
       } else {
         $uploadBtn.before($btn);
       }
-
-      const $deleteCell = $rowTable.find('a.delete').first().closest('td');
-      if ($deleteCell.length) {
-        $deleteCell.addClass('wcgdf-delete-cell');
+      const $delete = $rowTable.find('a.delete').first();
+      if ($delete.length) {
+        $delete.closest('td').addClass('wcgdf-delete-cell');
+        $delete.attr({'aria-label': t('remove', 'Remove'), title: t('remove', 'Remove')});
       }
-    } else if ($rowLike.length) {
-      $rowLike.addClass('wcgdf-picker-summary-wrap');
-      $uploadBtn.before($btn);
     } else {
+      if ($rowLike.length) $rowLike.addClass('wcgdf-picker-summary-wrap');
       $uploadBtn.before($btn);
     }
-
     $uploadBtn.data('drivdoli-bound', true);
+    refreshRowButtons($rowTable.length ? $rowTable : $rowLike);
+  }
+
+  // Keep WooCommerce's original Add File handler; add a separate Drive action.
+  function ensureAddDriveButtons() {
+    $container.find('.downloadable_files table.widefat').each(function () {
+      const $table = $(this);
+      const $add = $table.find('tfoot .button.insert[data-row], tfoot .add_downloadable_file').first();
+      if (!$add.length) return;
+      let $actions = $add.closest('.wcgdf-add-actions');
+      if (!$actions.length) {
+        $actions = $('<span class="wcgdf-add-actions"></span>');
+        $add.before($actions);
+        $actions.append($add);
+      }
+      $add.prop('hidden', false).show().removeAttr('aria-hidden tabindex');
+      if ($actions.children('.wcgdf-add-drive').length) return;
+      $('<button type="button" class="button wcgdf-add-drive"></button>')
+        .text(t('btn_add_google_drive', 'Add Google Drive'))
+        .on('click.ddllPicker', openPicker)
+        .prependTo($actions);
+    });
   }
 
   function scanAndInject() {
-    // WooCommerce may insert several rows before the scheduled pass.
-    // Always scan the complete editor, as Pro does, instead of only one node.
-    $container.find('.upload_file_button').each(function () {
+    $container.find('.downloadable_files .upload_file_button').each(function () {
       ensureButtonForUpload($(this));
     });
+    ensureAddDriveButtons();
+    refreshRowButtons($container);
   }
 
   function scheduleScan() {
     if (scanScheduled) return;
     scanScheduled = true;
     idle(() => {
-      try {
-        scanAndInject();
-      } finally {
-        scanScheduled = false;
-      }
+      try { scanAndInject(); }
+      finally { scanScheduled = false; }
     });
   }
 
   scheduleScan();
-
-  if ($container.length) {
-    const mo = new MutationObserver((muts) => {
-      for (const m of muts) {
-        if (m.addedNodes && m.addedNodes.length) {
-          for (const n of m.addedNodes) {
-            if (!(n instanceof HTMLElement)) continue;
-
-            if (
-              (n.matches &&
-                n.matches(
-                  '.woocommerce_downloadable_files, .wc-product-downloads, .wc-downloads, .wc-download-row, .wc-metabox, .upload_file_button'
-                )) ||
-              (n.querySelector && n.querySelector('.upload_file_button'))
-            ) {
-              scheduleScan();
-            }
-          }
+  const mo = new MutationObserver(muts => {
+    for (const m of muts) {
+      if (!m.addedNodes || !m.addedNodes.length) continue;
+      for (const node of m.addedNodes) {
+        if (!(node instanceof HTMLElement)) continue;
+        if ((node.matches && node.matches('.downloadable_files, .woocommerce_downloadable_files, .wc-download-row, .wc-metabox, .upload_file_button')) ||
+            (node.querySelector && node.querySelector('.upload_file_button, .downloadable_files'))) {
+          scheduleScan();
+          return;
         }
       }
-    });
-    mo.observe($container[0], { childList: true, subtree: true });
-  }
+    }
+  });
+  mo.observe($container[0], {childList:true, subtree:true});
 
-  $(document).on('change', '#_downloadable, select#product-type', () =>
-    scheduleScan()
-  );
-
-  $(document).on(
-    'woocommerce_variations_loaded woocommerce_variations_added',
-    () => scheduleScan()
-  );
-
-  $(document).on(
-    'click',
-    '.add_downloadable_file, .upload_file_button',
-    () => scheduleScan()
-  );
-
+  // Changing a URL from a native file to Drive (or back) updates the sole row action.
+  $(document).on('input change', DOWNLOAD_URL_INPUTS.split(', ').map(selector => '#woocommerce-product-data ' + selector).join(', '), function () {
+    refreshRowButtons($(this).closest(DOWNLOAD_ROW_CONTAINERS));
+  });
+  $(document).on('change', '#_downloadable, select#product-type', scheduleScan);
+  $(document).on('woocommerce_variations_loaded woocommerce_variations_added', scheduleScan);
+  $(document).on('click', '#woocommerce-product-data .add_downloadable_file, #woocommerce-product-data .upload_file_button', scheduleScan);
 
 
   async function openPicker(e) {
@@ -502,10 +528,11 @@ jQuery(function ($) {
     explorerOpening=true;
     const $btn=$(this);
     $btn.attr('aria-busy','true').text(t('btn_loading','Loading...'));
-    const $row=$btn.closest('tr,.wc-download-row,.downloadable_file,.woocommerce_downloadable_file,.wc-metabox');
-    const $scope=$btn.closest('.woocommerce_variation,.woocommerce_options_panel,#woocommerce-product-data');
+    const isAddAction = $btn.hasClass('wcgdf-add-drive');
+    const $row = isAddAction ? $() : $btn.closest(DOWNLOAD_ROW_CONTAINERS).first();
+    const $scope = $btn.closest('.downloadable_files,.woocommerce_variation,.woocommerce_options_panel,#woocommerce-product-data');
     let released=false;
-    function release(){if(released)return;released=true;explorerOpening=false;$btn.removeAttr('aria-busy').text(t('btn_google_drive','Google Drive'));}
+    function release(){if(released)return;released=true;explorerOpening=false;$btn.removeAttr('aria-busy').text(rowButtonLabel($btn));}
     try {
       refreshRuntimePreferences();
       // Read the current row only; never preselect files from other downloads.
@@ -532,7 +559,7 @@ jQuery(function ($) {
           const originallyDownloadable=!$check.length || $check.is(':checked');
           if (!originallyDownloadable) $check.prop('checked',true).trigger('change');
           try {
-            const n=await placeMultiple(docs,$row.length?$row:$scope);
+            const n=await placeMultiple(docs,$row.length?$row:$scope,isAddAction);
             if (n!==docs.length)throw new Error('WooCommerce could not add all downloads.');
           } catch(err) {
             if(!originallyDownloadable && $check.length)$check.prop('checked',false).trigger('change');

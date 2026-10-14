@@ -6,7 +6,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Drive Downloads Lite 2.3.17\n"
+"Project-Id-Version: Drive Downloads Lite 2.3.24\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/drive-downloads-"
 "lite\n"
 "POT-Creation-Date: 2026-07-21 15:00+0000\n"
@@ -795,3 +795,11 @@ msgstr ""
 #: drive-downloads-lite.php
 msgid "Downloads Lite"
 msgstr "Downloads Lite"
+
+#: drive-downloads-lite.php
+msgid "Add Google Drive"
+msgstr "Ajouter Google Drive"
+
+#: drive-downloads-lite.php
+msgid "Change Google Drive"
+msgstr "Modifier Google Drive"
