@@ -12,7 +12,7 @@ jQuery(function ($) {
   let scanScheduled = false;
   const idle = fn => window.requestIdleCallback ? window.requestIdleCallback(fn,{timeout:500}) : setTimeout(fn,0);
   function refreshRuntimePreferences() {
-    prefs.fixedName = String($('#_drivdoli_download_name').val() || ddll_picker.default_download_name || 'Download').trim() || 'Download';
+    prefs.fixedName = String($('#_drivdoli_download_name').val() || ddll_picker.default_download_name || '').trim();
   }
   function pickerNotice(type, message) {
     const $target = $('#drivdoli_drive_data .ddll-product-settings-panel__content').first();
@@ -167,6 +167,58 @@ jQuery(function ($) {
 
     scheduleScan();
     return true;
+  }
+
+  // Read only the download rows in this product (or this variation). The
+  // Google Drive ID identifies an existing linked item; the WooCommerce label
+  // remains a separate, administrator-editable value.
+  function savedDriveDownloads($context) {
+    const $box = getDownloadBox($context);
+    const items = [];
+    const rowsById = new Map();
+    if (!$box.length) return {items, rowsById};
+    $box.find('tbody tr').each(function () {
+      const $row = $(this);
+      const url = String(inputsWithin($row, DOWNLOAD_URL_INPUTS).first().val() || '').trim();
+      const parsed = existingDriveItem(url);
+      if (!parsed) return;
+      if (!rowsById.has(parsed.id)) rowsById.set(parsed.id, []);
+      rowsById.get(parsed.id).push($row);
+      if (items.some(file => file.id === parsed.id)) return;
+      const isFolder = /\/folders\//.test(url);
+      items.push({id:parsed.id,resourceKey:parsed.resourceKey,
+        mimeType:isFolder ? 'application/vnd.google-apps.folder' : 'application/octet-stream',
+        name:parsed.id,webViewLink:url});
+    });
+    return {items, rowsById};
+  }
+
+  // Look up original Drive names before the explorer becomes visible. Never
+  // confuse a WooCommerce label such as "Download" with a file's actual name.
+  async function resolveSavedNames(items, token) {
+    let cursor = 0;
+    const fetchOne = async file => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4000);
+      try {
+        const url = new URL('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(file.id));
+        url.searchParams.set('fields','id,name,mimeType,resourceKey,webViewLink');
+        url.searchParams.set('supportsAllDrives','true');
+        const headers = {'Authorization':'Bearer ' + token};
+        if (file.resourceKey) headers['X-Goog-Drive-Resource-Keys'] = file.id + '/' + file.resourceKey;
+        const response = await window.fetch(url.href,{headers,credentials:'omit',cache:'no-store',signal:controller.signal});
+        if (!response.ok) return;
+        const data = await response.json();
+        if (data && data.id === file.id) {
+          if (typeof data.name === 'string' && data.name.trim()) file.name = data.name.trim();
+          if (typeof data.mimeType === 'string') file.mimeType = data.mimeType;
+          if (typeof data.webViewLink === 'string' && data.webViewLink) file.webViewLink = data.webViewLink;
+        }
+      } catch (_) { /* An inaccessible old link must not prevent editing. */ }
+      finally {clearTimeout(timer);}
+    };
+    async function worker() {while (cursor < items.length) await fetchOne(items[cursor++]);}
+    await Promise.all(Array.from({length:Math.min(3,items.length)},()=>worker()));
   }
 
   function uniqueDownloadKey() {
@@ -355,30 +407,48 @@ jQuery(function ($) {
     return false;
   }
 
-  async function placeMultiple(docs, $context, appendFirst) {
+  function nextDownloadName(base, $context) {
+    const $box = getDownloadBox($context);
+    if (!$box.length) return base;
+    const escaped = base.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const numbered = new RegExp('^' + escaped + ' \\(([1-9][0-9]*)\\)$');
+    let highest = 0;
+    inputsWithin($box, DOWNLOAD_NAME_INPUTS).each(function () {
+      const existing = String($(this).val() || '').trim();
+      if (existing === base) highest = Math.max(highest, 1);
+      else {
+        const match = existing.match(numbered);
+        if (match && Number.isSafeInteger(Number(match[1]))) highest = Math.max(highest, Number(match[1]));
+      }
+    });
+    return highest ? base + ' (' + (highest + 1) + ')' : base;
+  }
+
+  async function placeMultiple(docs, $context, appendFirst, firstName) {
     const list = Array.isArray(docs) ? docs : [];
     const transaction = {before:new Map(), createdRows:[], error:''};
     const openedUrls = [];
     let inserted = 0;
     try {
       for (const doc of list) {
-        const base = (prefs.fixedName || t('default_download_name', 'Download')).trim();
-        const name = inserted === 0 ? base : (base + ' (' + (inserted + 1) + ')');
+        const base = String(prefs.fixedName || '').trim();
+        const driveName = typeof doc.name === 'string' ? doc.name.replace(/[\r\n\t\0]+/g, ' ').trim() : '';
+        const fallbackId = typeof doc.id === 'string' ? doc.id.trim() : '';
+        const name = inserted === 0 && firstName
+          ? firstName
+          : (base ? nextDownloadName(base, $context) : (driveName || fallbackId));
         const url = isFolderDoc(doc) ? buildFolderUrlFromDoc(doc) : buildFileUrlFromDoc(doc);
         if (!url) throw new Error(t('error_validate_folder', 'Error validating folder.'));
         const placed = await placeUrlInDownloads(url, $context, name, !!appendFirst || inserted > 0, transaction);
         if (!placed) throw new Error(transaction.error || t('error_add_download_row', 'WooCommerce could not create another download row.'));
         openedUrls.push(url);
         inserted++;
-        if (!prefs.multiSelect) break;
       }
-      // Only act on selected links after the entire insertion has succeeded.
       if (prefs.openAfterInsert) openedUrls.forEach(url => {
         try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (_) { /* Popup may be blocked. */ }
       });
       return inserted;
     } catch (error) {
-      // Restore the previous editor state. No partial download rows survive.
       transaction.createdRows.slice().reverse().forEach(row => {
         if (row && row.isConnected) removeDownloadRow($(row));
       });
@@ -535,13 +605,19 @@ jQuery(function ($) {
     function release(){if(released)return;released=true;explorerOpening=false;$btn.removeAttr('aria-busy').text(rowButtonLabel($btn));}
     try {
       refreshRuntimePreferences();
-      // Read the current row only; never preselect files from other downloads.
+      // Both actions display the files already attached to this specific
+      // product/variation. Add appends; Change replaces the clicked row.
       const existingSelection = existingDriveItem(inputsWithin($row, DOWNLOAD_URL_INPUTS).first().val());
-      const cfg=await getPickerConfig();
+      const saved = savedDriveDownloads($row.length ? $row : $scope);
+      const savedIds = new Set(saved.items.map(file => file.id));
+      const cfg = await getPickerConfig();
+      await resolveSavedNames(saved.items, cfg.accessToken);
       if (!window.WCGDFDriveExplorer || typeof window.WCGDFDriveExplorer.open !== 'function') throw new Error(t('error_picker','The Drive explorer is unavailable.'));
       await window.WCGDFDriveExplorer.open({
         accessToken:cfg.accessToken,
-        existingSelection,
+        existingSelection:isAddAction ? null : existingSelection,
+        existingSelections:saved.items,
+        replaceId:!isAddAction && existingSelection ? existingSelection.id : '',
         rootId:cfg.rootId || '',
         refreshAccessToken:()=>getPickerConfig(true),
         supportsAllDrives:false,
@@ -550,19 +626,38 @@ jQuery(function ($) {
         locale:pickerLocale,
         prefs:Object.assign({},prefs),
         onClose:release,
-        onSelect:async docs=>{
-          if(!Array.isArray(docs) || !docs.length)return;
-          for (const doc of docs) {
-            if (!(isFolderDoc(doc)?buildFolderUrlFromDoc(doc):buildFileUrlFromDoc(doc)))throw new Error('Invalid Google Drive file or folder.');
+        onSelect:async (docs, removedIds)=>{
+          if (!Array.isArray(docs)) return;
+          const selectedIds = new Set(docs.map(doc => doc.id));
+          const newDocs = docs.filter(doc => !savedIds.has(doc.id));
+          const removed = (Array.isArray(removedIds) ? removedIds : [])
+            .filter(id => savedIds.has(id) && !selectedIds.has(id));
+          if (!newDocs.length && !removed.length) return;
+          for (const doc of newDocs) {
+            if (!(isFolderDoc(doc)?buildFolderUrlFromDoc(doc):buildFileUrlFromDoc(doc)))
+              throw new Error('Invalid Google Drive file or folder.');
           }
           const $check=$('#_downloadable').first();
           const originallyDownloadable=!$check.length || $check.is(':checked');
-          if (!originallyDownloadable) $check.prop('checked',true).trigger('change');
+          if (newDocs.length && !originallyDownloadable) $check.prop('checked',true).trigger('change');
           try {
-            const n=await placeMultiple(docs,$row.length?$row:$scope,isAddAction);
-            if (n!==docs.length)throw new Error('WooCommerce could not add all downloads.');
+            const replacing = !isAddAction && $row.length && existingSelection &&
+              removed.includes(existingSelection.id) && newDocs.length > 0;
+            if (newDocs.length) {
+              const $target=$row.length?$row:$scope;
+              const oldLabel=replacing ? String(inputsWithin($row,DOWNLOAD_NAME_INPUTS).first().val()||'').trim() : '';
+              const rowOccupied=isAddAction || !replacing;
+              const n=await placeMultiple(newDocs,$target,rowOccupied,oldLabel);
+              if (n!==newDocs.length) throw new Error('WooCommerce could not add all downloads.');
+            }
+            // Remove only explicitly deselected WooCommerce rows. Never delete
+            // any files from Google Drive or unrelated WooCommerce downloads.
+            for (const id of removed) {
+              if (replacing && id === existingSelection.id) continue;
+              (saved.rowsById.get(id)||[]).forEach(row=>removeDownloadRow(row));
+            }
           } catch(err) {
-            if(!originallyDownloadable && $check.length)$check.prop('checked',false).trigger('change');
+            if (!originallyDownloadable && $check.length) $check.prop('checked',false).trigger('change');
             throw err;
           }
         }

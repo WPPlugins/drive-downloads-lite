@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite
  * Plugin URI:  https://drivedownloadspro.com/
  * Description: Add Google Drive files and folders to WooCommerce products with a built-in explorer. Upgrade to Pro for private access and automated delivery.
- * Version:     2.3.24
+ * Version:     2.3.25
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -38,7 +38,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.3.24';
+		const VERSION           = '2.3.25';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const PICKER_CAPABILITY = 'drivdoli_use_picker';
 		const OPTION_PREFIX     = 'drivdoli_';
@@ -512,7 +512,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				);
 
 				$default_name  = get_option( self::OPTION_PREFIX . 'default_download_name', esc_html__( 'Download', 'drive-downloads-lite' ) );
-				$default_name  = is_string( $default_name ) && '' !== trim( $default_name ) ? $default_name : esc_html__( 'Download', 'drive-downloads-lite' );
+				$default_name  = is_string( $default_name ) ? trim( $default_name ) : esc_html__( 'Download', 'drive-downloads-lite' );
 				$site_locale   = function_exists( 'get_user_locale' ) ? get_user_locale() : get_locale();
 				$picker_locale = 'en';
 				if ( is_string( $site_locale ) && '' !== $site_locale ) {
@@ -588,7 +588,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 			$current_scope = is_string( $current_scope ) ? trim( $current_scope ) : '';
 			$legacy_scope  = $connected && ! $this->is_google_picker_ready();
 			$default_name  = get_option( self::OPTION_PREFIX . 'default_download_name', esc_html__( 'Download', 'drive-downloads-lite' ) );
-			$default_name  = is_string( $default_name ) && '' !== trim( $default_name ) ? $default_name : esc_html__( 'Download', 'drive-downloads-lite' );
+			$default_name  = is_string( $default_name ) ? trim( $default_name ) : esc_html__( 'Download', 'drive-downloads-lite' );
 			// Do not create a one-use OAuth state on every visit when already connected.
 			// A fresh state is only needed for initial connection or scope upgrade.
 			$auth_url      = ( ! $connected || $legacy_scope ) ? $this->get_authorization_url() : '';
@@ -777,7 +777,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 							<div class="ddll-field ddll-field--wide">
 								<label for="drivdoli_default_download_name"><?php esc_html_e( 'Default download name', 'drive-downloads-lite' ); ?></label>
 								<input type="text" id="drivdoli_default_download_name" name="drivdoli_default_download_name" value="<?php echo esc_attr( $default_name ); ?>" />
-								<p><?php esc_html_e( 'This name will be used for new Google Drive downloads added to products.', 'drive-downloads-lite' ); ?></p>
+								<p><?php esc_html_e( 'New downloads use this name with consecutive numbering. Leave empty to use the original Google Drive filename.', 'drive-downloads-lite' ); ?></p>
 							</div>
 
 							<div class="ddll-field ddll-field--wide ddll-toggle-field">
@@ -901,9 +901,6 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 
 			if ( isset( $_POST['drivdoli_default_download_name'] ) ) {
 				$default = sanitize_text_field( wp_unslash( $_POST['drivdoli_default_download_name'] ) );
-				if ( '' === $default ) {
-					$default = esc_html__( 'Download', 'drive-downloads-lite' );
-				}
 				update_option( self::OPTION_PREFIX . 'default_download_name', $default, false );
 			}
 

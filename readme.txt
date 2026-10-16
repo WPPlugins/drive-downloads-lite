@@ -5,7 +5,7 @@ Tags: google drive woocommerce, google drive downloads, cloud download links, ex
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.24
+Stable tag: 2.3.25
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,14 @@ Google's services process the data required for these operations according to th
 
 == Changelog ==
 
+= 2.3.25 =
+* **Consistent Google Drive explorer.** Updated the My Drive SVG and improved opening and closing without resizing the WooCommerce editor or losing its scroll position.
+* **Improved download naming.** Continue automatic download numbering across separate selections and explorer sessions; use original Google Drive filenames when no default name is configured.
+* **Clearer existing selections.** Show saved downloads in Add Google Drive and Change Google Drive, without duplicating saved WooCommerce download rows.
+* **Reliable multi-selection.** Preserve selected items while browsing folders and safely add or replace multiple downloads within a product or variation.
+* **New Folder preserved.** Keep folder creation available when the connected Google account has sufficient write permissions.
+* **Compatible WooCommerce downloads.** Preserve standard files, external URLs, existing download links, Google account settings, and the Lite-to-Pro upgrade path.
+
 = 2.3.24 =
 * **Consistent WooCommerce actions.** Add Google Drive appears alongside WooCommerce's native Add File action on simple and variable downloadable products.
 * **One button per row.** Drive-linked downloads use Change Google Drive; standard files and external URLs retain WooCommerce's native Choose file.
@@ -175,6 +183,9 @@ Google's services process the data required for these operations according to th
 * Preserved existing Google connections, product downloads and settings.
 
 == Upgrade Notice ==
+
+= 2.3.25 =
+Improved explorer stability, download naming and multi-selection in simple and variable products. Existing Google connections, downloaded file links and product settings are preserved.
 
 = 2.3.24 =
 Consistent Add Google Drive, Add File, Change Google Drive and Choose file actions for WooCommerce download rows. Existing downloads and Google account settings are preserved.
