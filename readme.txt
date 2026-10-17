@@ -1,19 +1,19 @@
-=== Drive Downloads Lite ===
+=== Drive Downloads Lite – Google Drive for WooCommerce ===
 Contributors: drivedownloads
 Donate link: https://drivedownloadspro.com/
-Tags: google drive woocommerce, google drive downloads, cloud download links, external file downloads, woocommerce digital products
+Tags: google drive, woocommerce, digital downloads, downloadable products, file manager
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.25
+Stable tag: 2.3.26
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Connect Google Drive files and folders to WooCommerce products using an easy, built-in explorer. No need to copy download links.
+Connect Google Drive to WooCommerce. Add files and folders to products with a built-in explorer, without copying download links manually.
 
 == Description ==
 
-**Add files and folders from Google Drive to WooCommerce products in just a few clicks.** Browse your Drive with a built-in file explorer, find the items you need and attach them to products without copying links manually.
+**Connect Google Drive to WooCommerce and manage downloadable products more easily.** Browse, search and select Google Drive files or folders in the built-in explorer, then add them to WooCommerce products without manually copying links. Works with simple and variable downloadable products.
 
 Your files stay in Google Drive. Customers receive download links through WooCommerce, and access follows the sharing permissions you set in Google Drive.
 
@@ -109,7 +109,7 @@ No. You only need your Google Cloud Client ID and Client Secret. Follow the Inst
 
 = Will upgrading to Pro remove my existing downloads? =
 
-No. No. Your WooCommerce products and download links are preserved. Pro guides you through connecting Google and checking your setup before you remove Lite.
+No. Your WooCommerce products and download links are preserved. Pro guides you through connecting Google and checking your setup before you remove Lite.
 
 = Does Lite support variable products? =
 
@@ -144,12 +144,17 @@ Google's services process the data required for these operations according to th
 
 == Screenshots ==
 
-1. Google account connection and Downloads Lite settings.
-2. Add Google Drive and Add File buttons in the WooCommerce product editor.
-3. Built-in Google Drive explorer for browsing and selecting files and folders.
-4. Google Drive downloads alongside standard WooCommerce downloadable files.
+1. Add Google Drive to WooCommerce: Add Google Drive files and folders to downloadable products alongside standard WooCommerce files.
+2. Google Drive Explorer: Browse My Drive, search files and folders, upload files, create folders, and select content directly from the explorer.
+3. Manage Product Downloads: Manage linked Google Drive downloads using Change Google Drive in the WooCommerce product editor.
+4. Google Drive Connection Settings: View your connected Google account, check OAuth token status, and test your Google Drive connection.
 
 == Changelog ==
+
+= 2.3.26 =
+* Improved the plugin name and short description to make its Google Drive integration with WooCommerce clearer in WordPress.org search results.
+* Refined the five directory tags and screenshot captions for easier discovery and understanding.
+* Preserved the Google Drive explorer, WooCommerce integration, existing settings, translations and setup video.
 
 = 2.3.25 =
 * **Consistent Google Drive explorer.** Updated the My Drive SVG and improved opening and closing without resizing the WooCommerce editor or losing its scroll position.
@@ -183,6 +188,9 @@ Google's services process the data required for these operations according to th
 * Preserved existing Google connections, product downloads and settings.
 
 == Upgrade Notice ==
+
+= 2.3.26 =
+Improved WordPress.org plugin name, description, tags and screenshot captions. No changes to download delivery or existing Google connections.
 
 = 2.3.25 =
 Improved explorer stability, download naming and multi-selection in simple and variable products. Existing Google connections, downloaded file links and product settings are preserved.
