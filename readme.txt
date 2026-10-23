@@ -1,11 +1,11 @@
 === Drive Downloads Lite – Google Drive for WooCommerce ===
 Contributors: drivedownloads
 Donate link: https://drivedownloadspro.com/
-Tags: google drive, woocommerce, digital downloads, downloadable products, file manager
+Tags: google drive, woocommerce, digital downloads, downloadable products, cloud storage
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.26
+Stable tag: 2.3.27
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,12 @@ Google's services process the data required for these operations according to th
 
 == Changelog ==
 
+= 2.3.27 =
+* Improved Spanish, French and Portuguese translations across settings and the Google Drive explorer.
+* Made file-selection messages, confirmation buttons and error notices clearer and more consistent.
+* Refined the WooCommerce product editing experience and improved overall efficiency.
+* General compatibility and maintenance improvements without changing existing downloads or Google Drive connections.
+
 = 2.3.26 =
 * Improved the plugin name and short description to make its Google Drive integration with WooCommerce clearer in WordPress.org search results.
 * Refined the five directory tags and screenshot captions for easier discovery and understanding.
@@ -183,20 +189,7 @@ Google's services process the data required for these operations according to th
 * **Improved reliability.** Refined connection checks, compatibility with Pro upgrades and handling of existing WooCommerce downloads.
 * **Clearer guidance.** Updated translations, setup instructions and the Lite/Pro comparison.
 
-= 2.2.12 =
-* Improved file selection in WooCommerce products by keeping the editor in place when the previous Google file chooser opened.
-* Preserved existing Google connections, product downloads and settings.
-
 == Upgrade Notice ==
 
-= 2.3.26 =
-Improved WordPress.org plugin name, description, tags and screenshot captions. No changes to download delivery or existing Google connections.
-
-= 2.3.25 =
-Improved explorer stability, download naming and multi-selection in simple and variable products. Existing Google connections, downloaded file links and product settings are preserved.
-
-= 2.3.24 =
-Consistent Add Google Drive, Add File, Change Google Drive and Choose file actions for WooCommerce download rows. Existing downloads and Google account settings are preserved.
-
-= 2.3.23 =
-A refreshed Google Drive explorer makes it easier to find, upload and link files to WooCommerce products. Existing download links are preserved. You may need to reconnect Google to use the new explorer.
+= 2.3.27 =
+Clearer translations and Google Drive explorer messages, with general usability and reliability improvements. Existing downloads and Google connections remain unchanged.

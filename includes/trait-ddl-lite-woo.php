@@ -83,43 +83,6 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 		}
 
 		/**
-		 * Save Drive Lite product options.
-		 *
-		 * @param WC_Product $product Product being saved.
-		 */
-		public function save_product_picker_options( $product ) {
-			if ( ! $product instanceof WC_Product ) {
-				return;
-			}
-
-			// Check WooCommerce product meta nonce.
-			if ( ! isset( $_POST['woocommerce_meta_nonce'] ) ) {
-				return;
-			}
-
-			$meta_nonce = sanitize_text_field( wp_unslash( $_POST['woocommerce_meta_nonce'] ) );
-			if ( ! wp_verify_nonce( $meta_nonce, 'woocommerce_save_data' ) ) {
-				return;
-			}
-
-			// Drive-specific settings require both product edit permission and Picker access.
-			if ( ! $this->user_can_use_picker() || ! current_user_can( 'edit_post', $product->get_id() ) ) {
-				return;
-			}
-
-			if ( ! isset( $_POST['_drivdoli_download_name'] ) || ! is_string( $_POST['_drivdoli_download_name'] ) ) {
-				return;
-			}
-			$product_default = sanitize_text_field( wp_unslash( $_POST['_drivdoli_download_name'] ) );
-
-			if ( '' !== $product_default ) {
-				$product->update_meta_data( '_drivdoli_download_name', $product_default );
-			} else {
-				$product->delete_meta_data( '_drivdoli_download_name' );
-			}
-		}
-
-		/**
 		 * Force redirect mode for Google Drive URLs so WooCommerce does not try to
 		 * proxy remote Drive files through the server.
 		 *

@@ -43,7 +43,12 @@ jQuery(function ($) {
   const appendResourceKey = (url, doc) => {
     const key = resourceKeyFromDoc(doc);
     if (!key) return url;
-    return url + (url.includes('?') ? '&' : '?') + 'resourcekey=' + encodeURIComponent(key);
+    try {
+      const parsed = new URL(url);
+      if (parsed.searchParams.get('resourcekey') === key) return url;
+      parsed.searchParams.set('resourcekey', key);
+      return parsed.toString();
+    } catch (_) { return url; }
   };
 
   // Work exclusively with Google Drive API records from the built-in explorer.
@@ -635,7 +640,7 @@ jQuery(function ($) {
           if (!newDocs.length && !removed.length) return;
           for (const doc of newDocs) {
             if (!(isFolderDoc(doc)?buildFolderUrlFromDoc(doc):buildFileUrlFromDoc(doc)))
-              throw new Error('Invalid Google Drive file or folder.');
+              throw new Error(t('error_invalid_drive_file', 'Invalid Google Drive file or folder.'));
           }
           const $check=$('#_downloadable').first();
           const originallyDownloadable=!$check.length || $check.is(':checked');
@@ -648,7 +653,7 @@ jQuery(function ($) {
               const oldLabel=replacing ? String(inputsWithin($row,DOWNLOAD_NAME_INPUTS).first().val()||'').trim() : '';
               const rowOccupied=isAddAction || !replacing;
               const n=await placeMultiple(newDocs,$target,rowOccupied,oldLabel);
-              if (n!==newDocs.length) throw new Error('WooCommerce could not add all downloads.');
+              if (n!==newDocs.length) throw new Error(t('error_add_downloads', 'WooCommerce could not add all downloads.'));
             }
             // Remove only explicitly deselected WooCommerce rows. Never delete
             // any files from Google Drive or unrelated WooCommerce downloads.

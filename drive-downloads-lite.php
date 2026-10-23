@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite – Google Drive for WooCommerce
  * Plugin URI:  https://drivedownloadspro.com/
  * Description: Connect Google Drive to WooCommerce. Add files and folders to products with a built-in explorer, without copying download links manually.
- * Version:     2.3.26
+ * Version:     2.3.27
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -38,7 +38,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.3.26';
+		const VERSION           = '2.3.27';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const PICKER_CAPABILITY = 'drivdoli_use_picker';
 		const OPTION_PREFIX     = 'drivdoli_';
@@ -265,7 +265,6 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		protected function init_hooks() {
 			add_action( 'init', array( $this, 'load_textdomain' ) );
 			add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
-			add_action( 'admin_init', array( $this, 'register_settings' ) );
 			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 
 			add_action( 'admin_post_wcgdf_oauth_callback', array( $this, 'handle_oauth_callback' ) );
@@ -279,7 +278,6 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 			if ( class_exists( 'WooCommerce' ) ) {
 				add_filter( 'woocommerce_product_data_tabs', array( $this, 'add_product_data_tab' ), 20 );
 				add_action( 'woocommerce_product_data_panels', array( $this, 'render_product_picker_panel' ) );
-				add_action( 'woocommerce_admin_process_product_object', array( $this, 'save_product_picker_options' ) );
 				add_filter( 'woocommerce_file_download_method', array( $this, 'force_redirect_for_drive_downloads' ), 10, 3 );
 				// Guard stale WooCommerce order-download form IDs while Lite is active.
 				add_action( 'woocommerce_process_shop_order_meta', array( $this, 'validate_order_download_permissions_before_save' ), 20, 1 );
@@ -375,47 +373,6 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		}
 
 		/**
-		 * Register settings.
-		 */
-		public function register_settings() {
-			register_setting(
-				self::OPTION_PREFIX . 'settings',
-				self::OPTION_PREFIX . 'client_id',
-				array(
-					'sanitize_callback' => 'sanitize_text_field',
-				)
-			);
-
-			register_setting(
-				self::OPTION_PREFIX . 'settings',
-				self::OPTION_PREFIX . 'gsec',
-				array(
-					'sanitize_callback' => 'sanitize_text_field',
-				)
-			);
-
-
-
-			register_setting(
-				self::OPTION_PREFIX . 'settings',
-				self::OPTION_PREFIX . 'shop_manager_picker_access',
-				array(
-					'sanitize_callback' => 'absint',
-					'default'           => 0,
-				)
-			);
-
-			register_setting(
-				self::OPTION_PREFIX . 'settings',
-				self::OPTION_PREFIX . 'default_download_name',
-				array(
-					'sanitize_callback' => 'sanitize_text_field',
-					'default'           => esc_html__( 'Download', 'drive-downloads-lite' ),
-				)
-			);
-		}
-
-		/**
 		 * Enqueue admin assets.
 		 *
 		 * @param string $hook Current admin page hook.
@@ -437,7 +394,6 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 			}
 
 			$base_url  = plugin_dir_url( DRIVDOLI_PLUGIN_FILE );
-			$base_path = plugin_dir_path( DRIVDOLI_PLUGIN_FILE );
 
 			$css_rel = 'assets/css/ddp-lite-admin.css';
 
@@ -446,7 +402,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 					'drivdoli-admin',
 					$base_url . $css_rel,
 					array(),
-					file_exists( $base_path . $css_rel ) ? (string) filemtime( $base_path . $css_rel ) : self::VERSION
+					self::VERSION
 				);
 			}
 
@@ -457,7 +413,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 					'drivdoli-admin',
 					$base_url . $js_admin_rel,
 					array( 'jquery' ),
-					file_exists( $base_path . $js_admin_rel ) ? (string) filemtime( $base_path . $js_admin_rel ) : self::VERSION,
+					self::VERSION,
 					true
 				);
 
@@ -482,7 +438,6 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 							'alert_disconnected'  => esc_html__( 'Account disconnected.', 'drive-downloads-lite' ),
 							'error_disconnect'    => esc_html__( 'Error while disconnecting.', 'drive-downloads-lite' ),
 							'error_connection'    => esc_html__( 'Connection error.', 'drive-downloads-lite' ),
-							'checking_account'    => esc_html__( 'Checking Google account...', 'drive-downloads-lite' ),
 							'testing'             => esc_html__( 'Checking connection...', 'drive-downloads-lite' ),
 							'test_success'        => esc_html__( 'Google Drive access and OAuth renewal verified.', 'drive-downloads-lite' ),
 							'test_failed'         => esc_html__( 'Could not verify the Google Drive connection.', 'drive-downloads-lite' ),
@@ -507,7 +462,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 					'drivdoli-picker',
 					$base_url . $js_picker_rel,
 					array( 'jquery', 'drivdoli-explorer' ),
-					file_exists( $base_path . $js_picker_rel ) ? (string) filemtime( $base_path . $js_picker_rel ) : self::VERSION,
+					self::VERSION,
 					true
 				);
 
@@ -534,17 +489,17 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 							'btn_add_google_drive'    => esc_html__( 'Add Google Drive', 'drive-downloads-lite' ),
 							'btn_loading'        => esc_html__( 'Loading...', 'drive-downloads-lite' ),
 							'placeholder_name'   => esc_html__( 'File name', 'drive-downloads-lite' ),
+							'default_download_name' => esc_html__( 'Download', 'drive-downloads-lite' ),
 							'placeholder_url'    => esc_html__( 'File URL', 'drive-downloads-lite' ),
-							'choose_file'        => esc_html__( 'Choose file', 'drive-downloads-lite' ),
-							'insert_url'         => esc_html__( 'Insert URL', 'drive-downloads-lite' ),
 							'remove'             => esc_html__( 'Remove', 'drive-downloads-lite' ),
-							'error_config'       => esc_html__( 'Configuration error', 'drive-downloads-lite' ),
+							'error_config'       => esc_html__( 'Google Drive is not connected or needs reauthorization.', 'drive-downloads-lite' ),
 							'error_connection'   => esc_html__( 'Connection error.', 'drive-downloads-lite' ),
-							'error_gapi_load'    => esc_html__( 'Could not load the Google API.', 'drive-downloads-lite' ),
 							'error_picker'       => esc_html__( 'The Google Drive explorer could not be opened.', 'drive-downloads-lite' ),
-							'alert_url_copied'   => esc_html__( 'URL copied. Paste it into "File URL".', 'drive-downloads-lite' ),
-							'prompt_copy_url'    => esc_html__( 'Copy this URL:', 'drive-downloads-lite' ),
-							'picker_title'       => esc_html__( 'Select from Google Drive', 'drive-downloads-lite' ),
+							'error_validate_folder' => esc_html__( 'Error validating folder.', 'drive-downloads-lite' ),
+							'error_download_fields_not_found' => esc_html__( 'The WooCommerce download fields could not be found. Save the product and try again.', 'drive-downloads-lite' ),
+							'error_add_download_row' => esc_html__( 'WooCommerce could not create another download row. Save the product and try again.', 'drive-downloads-lite' ),
+							'error_invalid_drive_file' => esc_html__( 'Invalid Google Drive file or folder.', 'drive-downloads-lite' ),
+							'error_add_downloads' => esc_html__( 'WooCommerce could not add all downloads.', 'drive-downloads-lite' ),
 						),
 					)
 				);
