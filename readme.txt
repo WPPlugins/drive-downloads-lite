@@ -5,7 +5,7 @@ Tags: google drive, woocommerce, digital downloads, downloadable products, cloud
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.27
+Stable tag: 2.3.28
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -151,6 +151,11 @@ Google's services process the data required for these operations according to th
 
 == Changelog ==
 
+= 2.3.28 =
+* Use WooCommerce's own blank download-row template when its native Add File handler is unavailable, including products without existing download rows.
+* Validate name, URL and download-ID fields as matching WooCommerce arrays for simple products and variations, without cloning or changing existing download identifiers.
+* Updated WooCommerce 11.2 compatibility metadata; existing links, permissions and Google connections are unchanged.
+
 = 2.3.27 =
 * Improved Spanish, French and Portuguese translations across settings and the Google Drive explorer.
 * Made file-selection messages, confirmation buttons and error notices clearer and more consistent.
@@ -190,6 +195,9 @@ Google's services process the data required for these operations according to th
 * **Clearer guidance.** Updated translations, setup instructions and the Lite/Pro comparison.
 
 == Upgrade Notice ==
+
+= 2.3.28 =
+Improved downloadable-file row handling for WooCommerce 11.2, without changing existing Google Drive links or customer download permissions.
 
 = 2.3.27 =
 Clearer translations and Google Drive explorer messages, with general usability and reliability improvements. Existing downloads and Google connections remain unchanged.

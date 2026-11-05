@@ -226,86 +226,38 @@ jQuery(function ($) {
     await Promise.all(Array.from({length:Math.min(3,items.length)},()=>worker()));
   }
 
-  function uniqueDownloadKey() {
-    return 'wcgdf_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
-  }
+  // WooCommerce saves names, URLs and download hashes as matching parallel
+  // arrays. Use its own empty-row template rather than cloning a saved row:
+  // a clone may carry an existing hash or incompatible field indices.
+  function hasNativeDownloadFields($row) {
+    const name = String($row.find('input[name^="_wc_file_names"], input[name^="_wc_variation_file_names"]').first().attr('name') || '');
+    const url = String($row.find('input[name^="_wc_file_urls"], input[name^="_wc_variation_file_urls"]').first().attr('name') || '');
+    const hash = String($row.find('input[name^="_wc_file_hashes"], input[name^="_wc_variation_file_hashes"]').first().attr('name') || '');
 
-  function reindexClonedDownloadRow($row) {
-    const key = uniqueDownloadKey();
-
-    $row.find('[name]').each(function () {
-      const $field = $(this);
-      let name = String($field.attr('name') || '');
-
-      name = name.replace(/(_wc_file_(?:names|urls)\[)[^\]]+(\])/, '$1' + key + '$2');
-      name = name.replace(/(_wc_variation_file_(?:names|urls)\[[^\]]+\]\[)[^\]]+(\])/, '$1' + key + '$2');
-      name = name.replace(/(variable_files\[[^\]]+\]\[)[^\]]+(\]\[(?:name|file|url)\])/, '$1' + key + '$2');
-
-      if (name) $field.attr('name', name);
-    });
-
-    return $row;
-  }
-
-  function cleanClonedDownloadRow($row) {
-    if (!$row || !$row.length) return $();
-
-    $row.find('.wcgdf-select-folder').remove();
-
-    $row.find('.wcgdf-download-actions').each(function () {
-      const $actions = $(this);
-      const $upload = $actions.find('.upload_file_button').first().detach();
-
-      if ($upload.length) {
-        $upload.prop('hidden', false).show().removeAttr('aria-hidden tabindex');
-        $actions.replaceWith($upload);
-      } else {
-        $actions.remove();
-      }
-    });
-
-    $row
-      .removeClass('wcgdf-picker-summary-wrap')
-      .find('.wcgdf-picker-btn-wrap')
-      .removeClass('wcgdf-picker-btn-wrap');
-
-    $row.find('.wcgdf-delete-cell').removeClass('wcgdf-delete-cell');
-    $row.find('.disabled').remove();
-    $row.find('[id]').removeAttr('id');
-    $row.find('[aria-describedby]').removeAttr('aria-describedby');
-
-    $row.find('input, textarea').each(function () {
-      const $field = $(this);
-
-      if ($field.is(':checkbox, :radio')) {
-        $field.prop('checked', false).removeAttr('checked');
-      } else {
-        $field.val('').attr('value', '');
-      }
-    });
-
-    $row.find('select').each(function () {
-      this.selectedIndex = 0;
-    });
-
-    $row.find('.upload_file_button').removeData('drivdoli-bound').prop('hidden', false).show().removeAttr('aria-hidden tabindex');
-    return $row;
-  }
-
-  function appendClonedDownloadRow($context, $downloadBox) {
-    let $sourceRow = $context && $context.length ? $context.closest('tr').first() : $();
-    if (!$sourceRow.length || !inputsWithin($sourceRow, DOWNLOAD_URL_INPUTS).length) {
-      $sourceRow = $downloadBox.find('tbody tr').filter(function () {
-        return inputsWithin($(this), DOWNLOAD_URL_INPUTS).length > 0;
-      }).first();
+    if (name === '_wc_file_names[]') {
+      return url === '_wc_file_urls[]' && hash === '_wc_file_hashes[]';
     }
-    if (!$sourceRow.length) return $();
 
-    const $tbody = $sourceRow.closest('tbody');
-    if (!$tbody.length || !$tbody.closest($downloadBox).length) return $();
+    const variation = name.match(/^_wc_variation_file_names\[([0-9]+)\]\[\]$/);
+    return !!variation &&
+      url === '_wc_variation_file_urls[' + variation[1] + '][]' &&
+      hash === '_wc_variation_file_hashes[' + variation[1] + '][]';
+  }
 
-    const $row = reindexClonedDownloadRow(cleanClonedDownloadRow($sourceRow.clone(false, false)));
-    if (!$row.length || !inputsWithin($row, DOWNLOAD_URL_INPUTS).length) return $();
+  function appendNativeTemplateRow($context, $downloadBox) {
+    const $table = ($context && $context.length ? $context.closest('table.widefat') : $()).first();
+    const $targetTable = $table.length && $table.closest($downloadBox).length
+      ? $table : $downloadBox.find('table.widefat').first();
+    const $tbody = $targetTable.children('tbody').first();
+    const $add = $targetTable.find('tfoot .button.insert[data-row]').first();
+    if (!$tbody.length || !$add.length) return $();
+
+    // The data-row attribute is WooCommerce's canonical, blank row markup.
+    // Never copy identifiers or editable values from an existing download.
+    const html = $add.attr('data-row');
+    if (!html) return $();
+    const $row = $($.parseHTML(html, document, false)).filter('tr');
+    if ($row.length !== 1 || !hasNativeDownloadFields($row)) return $();
 
     $tbody.append($row);
     return $row;
@@ -323,7 +275,14 @@ jQuery(function ($) {
     $add.trigger('click');
 
     const $rows = $tbody.children('tr');
-    return $rows.length > before ? $rows.last() : $();
+    if ($rows.length <= before) return $();
+    const $row = $rows.last();
+    if (hasNativeDownloadFields($row)) return $row;
+
+    // A third-party Add File handler may have added an incompatible row.
+    // Discard only that new row; never let it be submitted with the product.
+    $row.remove();
+    return $();
   }
 
   function createDownloadRow($context) {
@@ -333,7 +292,7 @@ jQuery(function ($) {
     let $row = appendNativeDownloadRow($context, $downloadBox);
 
     if (!$row.length) {
-      $row = appendClonedDownloadRow($context, $downloadBox);
+      $row = appendNativeTemplateRow($context, $downloadBox);
     }
 
     if (!$row.length) return $();
