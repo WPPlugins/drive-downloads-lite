@@ -238,7 +238,7 @@ jQuery(function ($) {
         },
         (r) => {
           if (r && r.success) {
-            alert(t('alert_disconnected', 'Account disconnected.'));
+            alert(r.data && r.data.warning ? String(r.data.warning) : t('alert_disconnected', 'Account disconnected.'));
             window.location.reload();
           } else {
             alert(t('error_disconnect', 'Error while disconnecting.'));

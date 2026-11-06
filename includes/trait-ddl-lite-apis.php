@@ -143,49 +143,47 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 				return $raw;
 			}
 
-			if ( in_array( $format, array( 'sodium', 'legacy' ), true ) && function_exists( 'sodium_crypto_secretbox_open' ) && $this->encryption_key ) {
-				if ( strlen( $raw ) > SODIUM_CRYPTO_SECRETBOX_NONCEBYTES ) {
-					$nonce      = substr( $raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
-					$ciphertext = substr( $raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
-					$key        = hash( 'sha256', (string) $this->encryption_key, true );
-					$key        = substr( $key, 0, SODIUM_CRYPTO_SECRETBOX_KEYBYTES );
-					$plain      = sodium_crypto_secretbox_open( $ciphertext, $nonce, $key );
+			// During an optional migration, try the active key first, then the
+			// original database key. Both paths authenticate the ciphertext.
+			$keys = array( $this->encryption_key );
+			if ( is_string( $this->legacy_encryption_key ) && 32 === strlen( $this->legacy_encryption_key ) ) {
+				$keys[] = $this->legacy_encryption_key;
+			}
 
-					if ( false !== $plain ) {
-						return $plain;
+			foreach ( $keys as $decryption_key ) {
+				if ( ! is_string( $decryption_key ) || 32 !== strlen( $decryption_key ) ) {
+					continue;
+				}
+
+				if ( in_array( $format, array( 'sodium', 'legacy' ), true ) && function_exists( 'sodium_crypto_secretbox_open' ) ) {
+					if ( strlen( $raw ) > SODIUM_CRYPTO_SECRETBOX_NONCEBYTES ) {
+						$nonce      = substr( $raw, 0, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
+						$ciphertext = substr( $raw, SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
+						$key        = substr( hash( 'sha256', $decryption_key, true ), 0, SODIUM_CRYPTO_SECRETBOX_KEYBYTES );
+						$plain      = sodium_crypto_secretbox_open( $ciphertext, $nonce, $key );
+						if ( false !== $plain ) {
+							return $plain;
+						}
 					}
 				}
 
-				if ( 'sodium' === $format ) {
-					return '';
+				if ( in_array( $format, array( 'openssl', 'legacy' ), true ) && function_exists( 'openssl_decrypt' ) ) {
+					$iv_length = openssl_cipher_iv_length( self::ENCRYPTION_METHOD );
+					if ( false !== $iv_length && $iv_length > 0 && strlen( $raw ) > $iv_length + 16 ) {
+						$iv         = substr( $raw, 0, $iv_length );
+						$tag        = substr( $raw, $iv_length, 16 );
+						$ciphertext = substr( $raw, $iv_length + 16 );
+						$options    = 'legacy' === $format ? 0 : OPENSSL_RAW_DATA;
+						$plain      = openssl_decrypt( $ciphertext, self::ENCRYPTION_METHOD, $decryption_key, $options, $iv, $tag );
+						if ( false !== $plain ) {
+							return $plain;
+						}
+					}
 				}
 			}
 
-			if ( in_array( $format, array( 'openssl', 'legacy' ), true ) && function_exists( 'openssl_decrypt' ) && $this->encryption_key ) {
-				$iv_length = openssl_cipher_iv_length( self::ENCRYPTION_METHOD );
-
-				if ( false !== $iv_length && $iv_length > 0 && strlen( $raw ) > $iv_length + 16 ) {
-					$iv         = substr( $raw, 0, $iv_length );
-					$tag        = substr( $raw, $iv_length, 16 );
-					$ciphertext = substr( $raw, $iv_length + 16 );
-					$options    = 'legacy' === $format ? 0 : OPENSSL_RAW_DATA;
-					$plain      = openssl_decrypt(
-						$ciphertext,
-						self::ENCRYPTION_METHOD,
-						$this->encryption_key,
-						$options,
-						$iv,
-						$tag
-					);
-
-					if ( false !== $plain ) {
-						return $plain;
-					}
-				}
-
-				if ( 'openssl' === $format ) {
-					return '';
-				}
+			if ( 'sodium' === $format || 'openssl' === $format ) {
+				return '';
 			}
 
 			// Support legacy plain base64 values, including UTF-8, but never return binary ciphertext.
@@ -487,31 +485,54 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 				return false;
 			}
 
-			delete_option( self::OPTION_PREFIX . 'connection_verified' );
-			delete_option( self::OPTION_PREFIX . 'connected_user' );
-
-			if ( '' !== $access_enc ) {
-				update_option( self::OPTION_PREFIX . 'oauth_access_token', $access_enc, false );
-			}
-
-			if ( '' !== $refresh_enc ) {
-				update_option( self::OPTION_PREFIX . 'oauth_refresh_token', $refresh_enc, false );
-			}
-
 			$expires_in = isset( $tokens['expires_in'] ) ? (int) $tokens['expires_in'] : 3600;
 			if ( $expires_in <= 0 ) {
 				$expires_in = 3600;
 			}
 
-			update_option( self::OPTION_PREFIX . 'oauth_expires_at', time() + $expires_in, false );
-
 			$scope = isset( $tokens['scope'] ) && is_string( $tokens['scope'] )
 				? trim( $tokens['scope'] )
 				: $this->get_oauth_scope();
+
+			// Token, expiry and scope must be saved together. A failed option
+			// write must not report a successful Google connection or leave only
+			// one of the new credentials in place.
+			$changes = array(
+				'oauth_expires_at' => time() + $expires_in,
+			);
+			if ( '' !== $access_enc ) {
+				$changes['oauth_access_token'] = $access_enc;
+			}
+			if ( '' !== $refresh_enc ) {
+				$changes['oauth_refresh_token'] = $refresh_enc;
+			}
 			if ( '' !== $scope ) {
-				update_option( self::OPTION_PREFIX . 'oauth_scope', $scope, false );
+				$changes['oauth_scope'] = $scope;
 			}
 
+			$previous = array();
+			foreach ( $changes as $suffix => $value ) {
+				$previous[ $suffix ] = get_option( self::OPTION_PREFIX . $suffix, null );
+			}
+
+			foreach ( $changes as $suffix => $value ) {
+				$option = self::OPTION_PREFIX . $suffix;
+				update_option( $option, $value, false );
+				if ( (string) get_option( $option, null ) !== (string) $value ) {
+					foreach ( $previous as $old_suffix => $old_value ) {
+						$old_option = self::OPTION_PREFIX . $old_suffix;
+						if ( null === $old_value ) {
+							delete_option( $old_option );
+						} else {
+							update_option( $old_option, $old_value, false );
+						}
+					}
+					return false;
+				}
+			}
+
+			delete_option( self::OPTION_PREFIX . 'connection_verified' );
+			delete_option( self::OPTION_PREFIX . 'connected_user' );
 			return true;
 		}
 
@@ -642,22 +663,33 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 				);
 			}
 
-			update_option(
-				self::OPTION_PREFIX . 'oauth_access_token',
-				$encrypted_access_token,
-				false
-			);
+			$previous_access = get_option( self::OPTION_PREFIX . 'oauth_access_token', null );
+			$previous_expiry = get_option( self::OPTION_PREFIX . 'oauth_expires_at', null );
+			update_option( self::OPTION_PREFIX . 'oauth_access_token', $encrypted_access_token, false );
 
 			$expires_in = isset( $body['expires_in'] ) ? (int) $body['expires_in'] : 3600;
 			if ( $expires_in <= 0 ) {
 				$expires_in = 3600;
 			}
+			$expires_at = time() + $expires_in;
+			update_option( self::OPTION_PREFIX . 'oauth_expires_at', $expires_at, false );
 
-			update_option(
-				self::OPTION_PREFIX . 'oauth_expires_at',
-				time() + $expires_in,
-				false
-			);
+			if (
+				(string) get_option( self::OPTION_PREFIX . 'oauth_access_token', '' ) !== $encrypted_access_token
+				|| (int) get_option( self::OPTION_PREFIX . 'oauth_expires_at', 0 ) !== $expires_at
+			) {
+				if ( null === $previous_access ) {
+					delete_option( self::OPTION_PREFIX . 'oauth_access_token' );
+				} else {
+					update_option( self::OPTION_PREFIX . 'oauth_access_token', $previous_access, false );
+				}
+				if ( null === $previous_expiry ) {
+					delete_option( self::OPTION_PREFIX . 'oauth_expires_at' );
+				} else {
+					update_option( self::OPTION_PREFIX . 'oauth_expires_at', $previous_expiry, false );
+				}
+				return new WP_Error( 'token_storage_failed', esc_html__( 'The renewed Google access token could not be saved. Please try again.', 'drive-downloads-lite' ) );
+			}
 
 			if ( isset( $body['scope'] ) && is_string( $body['scope'] ) && '' !== trim( $body['scope'] ) ) {
 				update_option( self::OPTION_PREFIX . 'oauth_scope', trim( $body['scope'] ), false );
@@ -686,10 +718,10 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 		protected function revoke_token( $token ) {
 			$token = (string) $token;
 			if ( '' === $token ) {
-				return;
+				return true;
 			}
 
-			wp_remote_post(
+			$response = wp_remote_post(
 				'https://oauth2.googleapis.com/revoke',
 				array(
 					'body'      => array( 'token' => $token ),
@@ -697,6 +729,8 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 					'sslverify' => true,
 				)
 			);
+
+			return ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response );
 		}
 
 		/**

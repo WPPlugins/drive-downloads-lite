@@ -23,7 +23,7 @@ jQuery(function ($) {
   }
   function getPickerConfig(forceRefresh) {
     return new Promise((resolve,reject)=>{
-      $.ajax({url:ddll_picker.ajax_url,type:'POST',dataType:'json',timeout:15000,data:{
+      $.ajax({url:ddll_picker.ajax_url,type:'POST',dataType:'json',timeout:35000,data:{
         action:'drivdoli_get_picker_config',nonce:ddll_picker.nonce,post_id:parseInt(ddll_picker.post_id,10)||0,force_refresh:forceRefresh?1:0
       }}).done(r=>{
         if (r && r.success && r.data && r.data.accessToken) resolve(r.data);

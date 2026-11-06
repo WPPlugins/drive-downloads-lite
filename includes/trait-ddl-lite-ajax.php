@@ -216,15 +216,17 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 				$token        = is_wp_error( $access_token ) ? '' : (string) $access_token;
 			}
 
-			if ( '' !== $token ) {
-				$this->revoke_token( $token );
-			}
+			$revoked = '' === $token || $this->revoke_token( $token );
 
+			// Always remove local access at the administrator's request. If the
+			// remote revocation failed, disclose that Google may still authorize
+			// the OAuth app instead of incorrectly claiming full revocation.
 			$this->clear_tokens();
 
 			wp_send_json_success(
 				array(
 					'connected' => false,
+					'warning'   => $revoked ? '' : __( 'Disconnected from this website. Google could not confirm that access was revoked. Review connected apps in your Google Account.', 'drive-downloads-lite' ),
 				)
 			);
 		}
@@ -235,7 +237,8 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 		public function ajax_get_picker_config() {
 			check_ajax_referer( 'drivdoli_picker_nonce', 'nonce' );
 
-			$post_id = isset( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : 0;
+			$post_id = isset( $_POST['post_id'] ) && is_scalar( $_POST['post_id'] )
+				? absint( wp_unslash( $_POST['post_id'] ) ) : 0;
 
 			if (
 				! $this->user_can_use_picker()
@@ -256,7 +259,8 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 			$expires_at = (int) get_option( self::OPTION_PREFIX . 'oauth_expires_at', 0 );
 
 			// Refresh on near-expiry or after an authenticated Google 401 response.
-			$force_refresh = ! empty( $_POST['force_refresh'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['force_refresh'] ) );
+			$force_refresh = isset( $_POST['force_refresh'] ) && is_scalar( $_POST['force_refresh'] )
+				&& '1' === sanitize_text_field( wp_unslash( (string) $_POST['force_refresh'] ) );
 			if ( $force_refresh || $expires_at - $now <= 120 ) {
 				$refreshed = $this->refresh_access_token();
 				if ( is_wp_error( $refreshed ) ) {

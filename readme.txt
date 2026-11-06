@@ -5,7 +5,7 @@ Tags: google drive, woocommerce, digital downloads, downloadable products, cloud
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.28
+Stable tag: 2.3.29
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,7 +30,7 @@ https://www.youtube.com/watch?v=9EKfL69jqrY
 * **Upload and organize.** Upload files with a progress bar and create new folders when your Google account allows it.
 * **Edit with confidence.** Reopen the explorer and see the already-linked file or folder selected, when accessible.
 * **Keep using WooCommerce.** Customers receive their download links through WooCommerce, with its usual order and download settings.
-* **Control editor access.** Administrators can use the explorer, and Shop Managers can be given access separately.
+* **Control editor access.** Administrators can use the explorer, and Shop Managers can be given access separately. Only grant it to fully trusted staff: the explorer uses an access token for the connected Google account, not a file-restricted WordPress role.
 
 **Important:** Lite does not make files public, grant individual buyers access, or change existing Google Drive sharing permissions. Customers can open a linked file or folder only when its sharing settings in Google Drive permit it. Check those settings before selling the product.
 
@@ -123,9 +123,13 @@ No. WooCommerce is required.
 
 Lite includes English, Spanish, French and Portuguese translations. On multisite, each site maintains its own Google connection.
 
+= Can I keep the encryption key outside the database? =
+
+Yes. Administrators who manage their own server may define the optional `DRIVDOLI_ENCRYPTION_KEY` constant in `wp-config.php` using 64 hexadecimal characters (32 random bytes). On the next authenticated admin request, Lite migrates the existing credentials and only deletes the previous database key after verifying every stored secret. Back up the external key securely and never remove or change it while an account is connected. This step is optional and requires no changes for existing stores.
+
 = What information does the plugin store? =
 
-Lite stores OAuth connection settings and encrypted credentials/tokens when supported by the server, along with download naming preferences. Selected file and folder URLs are saved as WooCommerce product downloads. Your Google Drive file contents are not copied to the WordPress media library.
+Lite stores OAuth connection settings, securely encrypted credentials and tokens, and download naming preferences. New credentials are not saved if the server cannot encrypt them securely. Selected file and folder URLs are saved as WooCommerce product downloads. Your Google Drive file contents are not copied to the WordPress media library.
 
 == External services ==
 
@@ -150,6 +154,14 @@ Google's services process the data required for these operations according to th
 4. Google Drive Connection Settings: View your connected Google account, check OAuth token status, and test your Google Drive connection.
 
 == Changelog ==
+
+= 2.3.29 =
+* Added an optional external encryption key for Google credentials, with verified migration that preserves existing connections.
+* Improved Google OAuth disconnect feedback when remote access revocation cannot be confirmed, and verified token persistence before reporting a successful connection.
+* Hardened settings and picker request validation against malformed inputs, and allowed extra time for slow Google token renewals.
+* Avoided unnecessary credential and upgrade processing on public storefront requests.
+* Clarified the access granted to trusted Shop Managers, without changing existing sharing and checkout behavior.
+
 
 = 2.3.28 =
 * Use WooCommerce's own blank download-row template when its native Add File handler is unavailable, including products without existing download rows.
@@ -195,6 +207,10 @@ Google's services process the data required for these operations according to th
 * **Clearer guidance.** Updated translations, setup instructions and the Lite/Pro comparison.
 
 == Upgrade Notice ==
+
+= 2.3.29 =
+Security and reliability improvements without changing existing Google Drive connections or WooCommerce downloads. Stores may optionally keep the encryption key outside the database using a 64-character hexadecimal DRIVDOLI_ENCRYPTION_KEY constant in wp-config.php; retain a secure backup of that key. Existing storage remains supported.
+
 
 = 2.3.28 =
 Improved downloadable-file row handling for WooCommerce 11.2, without changing existing Google Drive links or customer download permissions.

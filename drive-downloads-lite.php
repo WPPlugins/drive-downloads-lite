@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite – Google Drive for WooCommerce
  * Plugin URI:  https://drivedownloadspro.com/
  * Description: Connect Google Drive to WooCommerce. Add files and folders to products with a built-in explorer, without copying download links manually.
- * Version:     2.3.28
+ * Version:     2.3.29
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -38,7 +38,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.3.28';
+		const VERSION           = '2.3.29';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const PICKER_CAPABILITY = 'drivdoli_use_picker';
 		const OPTION_PREFIX     = 'drivdoli_';
@@ -53,6 +53,14 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		 * @var string|null
 		 */
 		protected $encryption_key = null;
+
+		/**
+		 * Previous database key used only for an optional, verified migration to a
+		 * key kept outside WordPress options. Never expose this through an endpoint.
+		 *
+		 * @var string|null
+		 */
+		protected $legacy_encryption_key = null;
 
 
 		/**
@@ -95,9 +103,13 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		 * Constructor.
 		 */
 		private function __construct() {
-			$this->init_encryption_key();
-			$this->migrate_legacy_sensitive_options();
-			$this->maybe_upgrade_runtime();
+			// Public product pages need only the WooCommerce download URL filter.
+			// Do not read/rotate OAuth keys or run admin migrations on every visit.
+			if ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+				$this->init_encryption_key();
+				$this->migrate_legacy_sensitive_options();
+				$this->maybe_upgrade_runtime();
+			}
 			$this->init_hooks();
 		}
 
@@ -194,7 +206,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		 */
 		protected function user_can_use_picker() {
 			$capability = $this->picker_capability();
-			return '' !== $capability && current_user_can( $capability );
+			return '' !== $capability && current_user_can( $capability ) && current_user_can( 'edit_products' );
 		}
 
 		/**
@@ -241,22 +253,95 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		}
 
 		/**
-		 * Initialize encryption key.
+		 * Initialize the default database key, or optionally move to a separate
+		 * 32-byte key defined as 64 hexadecimal characters in wp-config.php.
+		 * A failed migration keeps the original key available for recovery.
+		 *
+		 * Defining DRIVDOLI_ENCRYPTION_KEY is optional; existing installations
+		 * continue using their current key without any changes.
 		 */
 		protected function init_encryption_key() {
 			$key = get_option( self::OPTION_PREFIX . 'encryption_key' );
-			$bin = false;
+			$database_key = false;
 
 			if ( is_string( $key ) && 64 === strlen( $key ) && 1 === preg_match( '/^[a-f0-9]{64}$/iD', $key ) ) {
-				$bin = hex2bin( $key );
+				$database_key = hex2bin( $key );
 			}
 
-			if ( false === $bin || 32 !== strlen( $bin ) ) {
-				$bin = $this->generate_encryption_key();
-				update_option( self::OPTION_PREFIX . 'encryption_key', bin2hex( $bin ), false );
+			$external_key = defined( 'DRIVDOLI_ENCRYPTION_KEY' ) ? DRIVDOLI_ENCRYPTION_KEY : null;
+			$valid_external_key = is_string( $external_key )
+				&& 64 === strlen( $external_key )
+				&& 1 === preg_match( '/^[a-f0-9]{64}$/iD', $external_key );
+
+			if ( $valid_external_key ) {
+				$this->encryption_key = hex2bin( $external_key );
+				if ( false !== $database_key && ! hash_equals( $database_key, $this->encryption_key ) ) {
+					$this->legacy_encryption_key = $database_key;
+				}
+
+				if ( false !== $database_key && ! $this->migrate_encryption_key_to_external() ) {
+					$this->settings_error = __( 'The saved Google credentials could not be moved to the external encryption key. Your previous key is still available; check your connection before changing anything.', 'drive-downloads-lite' );
+				}
+				return;
 			}
 
-			$this->encryption_key = $bin;
+			if ( null !== $external_key && ! $valid_external_key ) {
+				$this->settings_error = __( 'The optional encryption key is invalid. Use a 64-character hexadecimal key in your WordPress configuration.', 'drive-downloads-lite' );
+			}
+
+			if ( false === $database_key || 32 !== strlen( $database_key ) ) {
+				$database_key = $this->generate_encryption_key();
+				update_option( self::OPTION_PREFIX . 'encryption_key', bin2hex( $database_key ), false );
+			}
+
+			$this->encryption_key = $database_key;
+		}
+
+		/**
+		 * Migrate every credential before discarding the old key. Interrupted
+		 * requests can retry safely: decrypt accepts either key until all items
+		 * have been re-encrypted and verified under the external key.
+		 */
+		protected function migrate_encryption_key_to_external() {
+			foreach ( array( 'gsec', 'oauth_access_token', 'oauth_refresh_token' ) as $suffix ) {
+				$option = self::OPTION_PREFIX . $suffix;
+				$stored = get_option( $option, '' );
+				if ( ! is_string( $stored ) || '' === $stored ) {
+					continue;
+				}
+
+				// Never replace a value that cannot be authenticated and decrypted.
+				$plaintext = $this->decrypt( $stored );
+				if ( '' === $plaintext ) {
+					return false;
+				}
+
+				// Already encrypted under the desired key? Do not rewrite every load.
+				$saved_legacy = $this->legacy_encryption_key;
+				$this->legacy_encryption_key = null;
+				$verified_external = ( 0 === strpos( $stored, 'sodium:' ) || 0 === strpos( $stored, 'openssl:' ) )
+					&& hash_equals( $plaintext, $this->decrypt( $stored ) );
+				$this->legacy_encryption_key = $saved_legacy;
+				if ( $verified_external ) {
+					continue;
+				}
+
+				$encrypted = $this->encrypt( $plaintext );
+				if ( '' === $encrypted ) {
+					return false;
+				}
+				update_option( $option, $encrypted, false );
+				$this->legacy_encryption_key = null;
+				$verified = hash_equals( $plaintext, $this->decrypt( (string) get_option( $option, '' ) ) );
+				$this->legacy_encryption_key = $saved_legacy;
+				if ( ! $verified ) {
+					return false;
+				}
+			}
+
+			delete_option( self::OPTION_PREFIX . 'encryption_key' );
+			$this->legacy_encryption_key = null;
+			return true;
 		}
 
 		/**
@@ -741,7 +826,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 									<span class="ddll-settings-toggle__control" aria-hidden="true"></span>
 									<span class="ddll-settings-toggle__copy">
 										<strong><?php esc_html_e( 'Allow Shop Managers to use Drive Lite product tools', 'drive-downloads-lite' ); ?></strong>
-										<small><?php esc_html_e( 'This lets trusted Shop Managers use the Drive explorer with the connected account. Keep disabled unless they need to manage Drive downloads.', 'drive-downloads-lite' ); ?></small>
+										<small><?php esc_html_e( 'Shop Managers receive access to the connected Google Drive account, including any files that account can open or change. Enable this only for fully trusted staff.', 'drive-downloads-lite' ); ?></small>
 									</span>
 								</label>
 							</div>
@@ -810,6 +895,15 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 
 			if ( ! current_user_can( 'manage_options' ) ) {
 				return false;
+			}
+
+			// Reject malformed admin forms before writing any settings. An array
+			// submitted in place of a credential must never erase a connection.
+			foreach ( array( 'drivdoli_client_id', 'drivdoli_gsec', 'drivdoli_default_download_name' ) as $field ) {
+				if ( isset( $_POST[ $field ] ) && ! is_string( $_POST[ $field ] ) ) {
+					$this->settings_error = __( 'The settings could not be saved. Please check the entered values and try again.', 'drive-downloads-lite' );
+					return false;
+				}
 			}
 
 			$oauth_settings_changed = false;
