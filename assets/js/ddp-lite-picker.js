@@ -601,8 +601,13 @@ jQuery(function ($) {
             if (!(isFolderDoc(doc)?buildFolderUrlFromDoc(doc):buildFileUrlFromDoc(doc)))
               throw new Error(t('error_invalid_drive_file', 'Invalid Google Drive file or folder.'));
           }
-          const $check=$('#_downloadable').first();
-          const originallyDownloadable=!$check.length || $check.is(':checked');
+          // Variations have independent Downloadable checkboxes. Never toggle
+          // the parent product's flag when editing a variation's downloads.
+          const $variation = $btn.closest('.woocommerce_variation');
+          const $check = $variation.length
+            ? $variation.find('input.variable_is_downloadable').first()
+            : $('#woocommerce-product-data input#_downloadable').first();
+          const originallyDownloadable = !$check.length || $check.is(':checked');
           if (newDocs.length && !originallyDownloadable) $check.prop('checked',true).trigger('change');
           try {
             const replacing = !isAddAction && $row.length && existingSelection &&

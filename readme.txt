@@ -5,7 +5,7 @@ Tags: google drive, woocommerce, digital downloads, downloadable products, cloud
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.29
+Stable tag: 2.3.30
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -155,6 +155,13 @@ Google's services process the data required for these operations according to th
 
 == Changelog ==
 
+= 2.3.30 =
+* Reviewed WooCommerce 11.3 product-download and customer download-permission interfaces, including simple and variable products and HPOS-compatible order data access.
+* Corrected downloadable-product checkbox handling in the Google Drive picker so variation edits do not modify the parent product's setting.
+* Verified WooCommerce customer-download lookups and order-permission validation against the current WooCommerce interfaces; existing credentials and OAuth behavior are unchanged.
+* Updated WooCommerce compatibility metadata without changing existing Drive connections, linked files, download IDs or customer permissions.
+
+
 = 2.3.29 =
 * Added an optional external encryption key for Google credentials, with verified migration that preserves existing connections.
 * Improved Google OAuth disconnect feedback when remote access revocation cannot be confirmed, and verified token persistence before reporting a successful connection.
@@ -207,6 +214,10 @@ Google's services process the data required for these operations according to th
 * **Clearer guidance.** Updated translations, setup instructions and the Lite/Pro comparison.
 
 == Upgrade Notice ==
+
+= 2.3.30 =
+WooCommerce 11.3 compatibility maintenance and reliability improvements. Existing downloads, credentials, sharing rules and customer permissions are preserved. Test a simple and a variable downloadable product on staging before deploying.
+
 
 = 2.3.29 =
 Security and reliability improvements without changing existing Google Drive connections or WooCommerce downloads. Stores may optionally keep the encryption key outside the database using a 64-character hexadecimal DRIVDOLI_ENCRYPTION_KEY constant in wp-config.php; retain a secure backup of that key. Existing storage remains supported.
