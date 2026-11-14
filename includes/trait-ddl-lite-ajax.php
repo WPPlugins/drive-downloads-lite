@@ -276,7 +276,10 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 
 			if ( ! $this->is_google_picker_ready() ) {
 				wp_send_json_error(
-					esc_html__( 'Google Drive is not fully configured or connected. Complete the setup in Downloads Lite settings.', 'drive-downloads-lite' )
+					array(
+						'message'   => __( 'Google Drive is not fully configured or connected. Complete the setup in Downloads Lite settings.', 'drive-downloads-lite' ),
+						'reconnect' => true,
+					)
 				);
 			}
 
@@ -286,21 +289,16 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 			// Refresh on near-expiry or after an authenticated Google 401 response.
 			$force_refresh = isset( $_POST['force_refresh'] ) && is_scalar( $_POST['force_refresh'] )
 				&& '1' === sanitize_text_field( wp_unslash( (string) $_POST['force_refresh'] ) );
-			if ( $force_refresh || $expires_at - $now <= 120 ) {
-				$refreshed = $this->refresh_access_token();
-				if ( is_wp_error( $refreshed ) ) {
-					$msg = (string) $refreshed->get_error_message();
-					wp_send_json_error(
-						'' !== $msg ? $msg : esc_html__( 'Could not refresh the access token.', 'drive-downloads-lite' )
-					);
-				}
-			}
-
-			$access_token = $this->get_access_token();
+			$access_token = $force_refresh || $expires_at - $now <= 120
+				? $this->refresh_access_token()
+				: $this->get_access_token();
 			if ( is_wp_error( $access_token ) ) {
 				$msg = (string) $access_token->get_error_message();
 				wp_send_json_error(
-					'' !== $msg ? $msg : esc_html__( 'Could not obtain a valid access token.', 'drive-downloads-lite' )
+					array(
+						'message'   => '' !== $msg ? $msg : __( 'Could not obtain a valid access token.', 'drive-downloads-lite' ),
+						'reconnect' => in_array( $access_token->get_error_code(), array( 'invalid_grant', 'missing_credentials', 'no_refresh_token' ), true ),
+					)
 				);
 			}
 

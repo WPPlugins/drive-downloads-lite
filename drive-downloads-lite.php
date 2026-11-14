@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite – Google Drive for WooCommerce
  * Plugin URI:  https://drivedownloadspro.com/
  * Description: Connect Google Drive to WooCommerce. Add files and folders to products with a built-in explorer, without copying download links manually.
- * Version:     2.3.32
+ * Version:     2.3.33
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -38,7 +38,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.3.32';
+		const VERSION           = '2.3.33';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const PICKER_CAPABILITY = 'drivdoli_use_picker';
 		const OPTION_PREFIX     = 'drivdoli_';
@@ -562,10 +562,11 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				&& $this->user_can_use_picker()
 				&& $this->is_google_picker_ready()
 			) {
-				$explorer_rel = 'assets/js/ddp-lite-explorer.js';
-				wp_enqueue_style( 'drivdoli-explorer', $base_url . 'assets/css/ddp-lite-explorer.css', array(), self::VERSION );
+				$explorer_rel = 'assets/js/ddp-lite-drive-explorer.js';
+				$explorer_css_rel = 'assets/css/ddp-lite-drive-explorer.css';
+				wp_enqueue_style( 'drivdoli-explorer', $base_url . $explorer_css_rel, array(), self::VERSION );
 				wp_enqueue_script( 'drivdoli-explorer', $base_url . $explorer_rel, array( 'jquery' ), self::VERSION, true );
-				$js_picker_rel = 'assets/js/ddp-lite-picker.js';
+				$js_picker_rel = 'assets/js/ddp-lite-product-picker.js';
 
 				wp_enqueue_script(
 					'drivdoli-picker',
@@ -588,6 +589,8 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 					'ddll_picker',
 					array(
 						'ajax_url'              => admin_url( 'admin-ajax.php' ),
+						'explorer_url'          => esc_url_raw( add_query_arg( 'ver', self::VERSION, $base_url . $explorer_rel ) ),
+						'explorer_style_url'    => esc_url_raw( add_query_arg( 'ver', self::VERSION, $base_url . $explorer_css_rel ) ),
 						'nonce'                 => wp_create_nonce( 'drivdoli_picker_nonce' ),
 						'default_download_name' => $default_name,
 						'locale'                => $picker_locale,
@@ -608,6 +611,8 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 							'error_config'       => esc_html__( 'Google Drive is not connected or needs reauthorization.', 'drive-downloads-lite' ),
 							'error_connection'   => esc_html__( 'Connection error.', 'drive-downloads-lite' ),
 							'error_picker'       => esc_html__( 'The Google Drive explorer could not be opened.', 'drive-downloads-lite' ),
+							'error_explorer_script' => esc_html__( 'The Google Drive explorer script did not load. Reload the product editor and try again.', 'drive-downloads-lite' ),
+							'error_picker_session'  => esc_html__( 'The product editor session could not be verified. Reload the page and try again.', 'drive-downloads-lite' ),
 							'error_validate_folder' => esc_html__( 'Error validating folder.', 'drive-downloads-lite' ),
 							'error_download_fields_not_found' => esc_html__( 'The WooCommerce download fields could not be found. Save the product and try again.', 'drive-downloads-lite' ),
 							'error_add_download_row' => esc_html__( 'WooCommerce could not create another download row. Save the product and try again.', 'drive-downloads-lite' ),
