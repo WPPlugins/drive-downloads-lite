@@ -244,7 +244,14 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 				$token        = is_wp_error( $access_token ) ? '' : (string) $access_token;
 			}
 
-			$revoked = '' === $token || $this->revoke_token( $token );
+			$shared = '' !== $token && $this->shares_oauth_client_with_pro();
+			$revoked = '' === $token || ( ! $shared && $this->revoke_token( $token ) );
+			$warning = '';
+			if ( $shared ) {
+				$warning = __( 'Lite was disconnected locally. Google authorization was kept because Pro uses the same OAuth client.', 'drive-downloads-lite' );
+			} elseif ( ! $revoked ) {
+				$warning = __( 'Disconnected from this website. Google could not confirm that access was revoked. Review connected apps in your Google Account.', 'drive-downloads-lite' );
+			}
 
 			// Always remove local access at the administrator's request. If the
 			// remote revocation failed, disclose that Google may still authorize
@@ -254,7 +261,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Ajax_Trait' ) ) {
 			wp_send_json_success(
 				array(
 					'connected' => false,
-					'warning'   => $revoked ? '' : __( 'Disconnected from this website. Google could not confirm that access was revoked. Review connected apps in your Google Account.', 'drive-downloads-lite' ),
+					'warning'   => $warning,
 				)
 			);
 		}

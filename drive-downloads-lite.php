@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite – Google Drive for WooCommerce
  * Plugin URI:  https://drivedownloadspro.com/
  * Description: Connect Google Drive to WooCommerce. Add files and folders to products with a built-in explorer, without copying download links manually.
- * Version:     2.3.31
+ * Version:     2.3.32
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -38,7 +38,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.3.31';
+		const VERSION           = '2.3.32';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const PICKER_CAPABILITY = 'drivdoli_use_picker';
 		const OPTION_PREFIX     = 'drivdoli_';
@@ -97,6 +97,18 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		 */
 		public static function active_instance() {
 			return self::$instance;
+		}
+
+		/**
+		 * Check which edition should load the product editor.
+		 */
+		public static function is_pro_editor_active() {
+			if ( ! defined( 'WCGDF_PRO_RUNTIME_ACTIVE' ) || ! WCGDF_PRO_RUNTIME_ACTIVE ) {
+				return false;
+			}
+
+			return ! method_exists( 'WC_Google_Drive_Folders', 'owns_product_editor' )
+				|| WC_Google_Drive_Folders::instance()->owns_product_editor();
 		}
 
 		/**
@@ -353,8 +365,10 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 			add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 
 			add_action( 'admin_post_drivdoli_connect', array( $this, 'handle_connect_request' ) );
-			add_action( 'admin_post_wcgdf_oauth_callback', array( $this, 'handle_oauth_callback' ) );
-			add_action( 'admin_post_drivdoli_oauth_callback', array( $this, 'handle_oauth_callback' ) ); // Legacy callback.
+			if ( ! defined( 'WCGDF_PRO_RUNTIME_ACTIVE' ) || ! WCGDF_PRO_RUNTIME_ACTIVE ) {
+				add_action( 'admin_post_wcgdf_oauth_callback', array( $this, 'handle_oauth_callback' ) );
+				add_action( 'admin_post_drivdoli_oauth_callback', array( $this, 'handle_oauth_callback' ) );
+			}
 
 			add_action( 'wp_ajax_drivdoli_get_connection_status', array( $this, 'ajax_get_connection_status' ) );
 			add_action( 'wp_ajax_drivdoli_test_connection', array( $this, 'ajax_test_connection' ) );
@@ -366,8 +380,10 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				add_filter( 'woocommerce_product_data_tabs', array( $this, 'add_product_data_tab' ), 20 );
 				add_action( 'woocommerce_product_data_panels', array( $this, 'render_product_picker_panel' ) );
 				add_filter( 'woocommerce_file_download_method', array( $this, 'force_redirect_for_drive_downloads' ), 10, 3 );
-				// Guard stale WooCommerce order-download form IDs while Lite is active.
-				add_action( 'woocommerce_process_shop_order_meta', array( $this, 'validate_order_download_permissions_before_save' ), 20, 1 );
+				add_action( 'woocommerce_before_product_object_save', array( $this, 'remember_native_drive_downloads' ) );
+				if ( ! defined( 'WCGDF_PLUGIN_FILE' ) ) {
+					add_action( 'woocommerce_process_shop_order_meta', array( $this, 'validate_order_download_permissions_before_save' ), 20, 1 );
+				}
 			} else {
 				add_action( 'admin_notices', array( $this, 'woocommerce_missing_notice' ) );
 			}
@@ -980,8 +996,7 @@ add_action(
 add_action(
 	'plugins_loaded',
 	static function () {
-		// Drive Downloads Pro owns the shared OAuth callback and product UI when active.
-		if ( defined( 'WCGDF_PRO_RUNTIME_ACTIVE' ) && WCGDF_PRO_RUNTIME_ACTIVE ) {
+		if ( Drivdoli_Drive_Downloads_Lite::is_pro_editor_active() ) {
 			return;
 		}
 

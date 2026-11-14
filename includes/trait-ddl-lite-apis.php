@@ -316,16 +316,21 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 		/**
 		 * Handle OAuth callback from Google.
 		 */
-		public function handle_oauth_callback() {
-			if ( defined( 'WCGDF_PRO_RUNTIME_ACTIVE' ) && WCGDF_PRO_RUNTIME_ACTIVE ) {
-				return;
+		public static function has_pending_oauth_callback( $state ) {
+			if ( ! is_string( $state ) || '' === $state
+				|| ! wp_verify_nonce( explode( '.', $state, 2 )[0], 'drivdoli_oauth_state' ) ) {
+				return false;
 			}
 
+			return false !== get_transient( 'drivdoli_oauth_redirect_' . hash( 'sha256', $state ) );
+		}
+
+		public function handle_oauth_callback() {
 			if ( ! current_user_can( 'manage_options' ) ) {
 				wp_die( esc_html__( 'You do not have permission to perform this action.', 'drive-downloads-lite' ) );
 			}
 
-			$state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
+			$state = isset( $_GET['state'] ) && is_string( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
 			$state_nonce = explode( '.', $state, 2 )[0];
 			if ( '' === $state || ! wp_verify_nonce( $state_nonce, 'drivdoli_oauth_state' ) ) {
 				wp_die( esc_html__( 'Security check failed (invalid state). Please try connecting again.', 'drive-downloads-lite' ) );
@@ -393,7 +398,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 				exit;
 			}
 			if ( empty( $tokens['refresh_token'] ) || ! is_string( $tokens['refresh_token'] ) ) {
-				if ( ! $already_connected && ! empty( $tokens['access_token'] ) && is_string( $tokens['access_token'] ) ) {
+				if ( ! $already_connected && ! $this->shares_oauth_client_with_pro() && ! empty( $tokens['access_token'] ) && is_string( $tokens['access_token'] ) ) {
 					$this->revoke_token( $tokens['access_token'] );
 				}
 				wp_safe_redirect(
@@ -407,7 +412,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 			}
 
 			if ( ! $this->save_tokens( $tokens ) ) {
-				if ( ! $already_connected && ! empty( $tokens['access_token'] ) && is_string( $tokens['access_token'] ) ) {
+				if ( ! $already_connected && ! $this->shares_oauth_client_with_pro() && ! empty( $tokens['access_token'] ) && is_string( $tokens['access_token'] ) ) {
 					$this->revoke_token( $tokens['access_token'] );
 				}
 				wp_safe_redirect(
@@ -748,6 +753,26 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 		 *
 		 * @param string $token Token to revoke.
 		 */
+		protected function shares_oauth_client_with_pro() {
+			$client_id = $this->get_oauth_client_id();
+			$pro_client = get_option( 'wcgdf_manual_client_id', get_option( 'wcgdf_client_id', '' ) );
+			if ( '' === $client_id || ! is_string( $pro_client ) || ! hash_equals( $client_id, trim( $pro_client ) ) ) {
+				return false;
+			}
+
+			$connections = (array) get_option( 'wcgdf_connections', array() );
+			$connections[] = array(
+				'access_token'  => get_option( 'wcgdf_access_token', '' ),
+				'refresh_token' => get_option( 'wcgdf_refresh_token', '' ),
+			);
+			foreach ( $connections as $connection ) {
+				if ( ! empty( $connection['access_token'] ) || ! empty( $connection['refresh_token'] ) ) {
+					return true;
+				}
+			}
+			return false;
+		}
+
 		protected function revoke_token( $token ) {
 			$token = (string) $token;
 			if ( '' === $token ) {

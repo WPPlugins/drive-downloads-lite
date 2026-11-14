@@ -83,6 +83,41 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 		}
 
 		/**
+		 * Remember native Drive rows by ID and URL so Pro can keep their delivery
+		 * when Lite is removed. Both simple products and variations use this hook.
+		 */
+		public function remember_native_drive_downloads( $product ) {
+			if ( ! $product instanceof WC_Product || ! array_key_exists( 'downloads', $product->get_changes() ) ) {
+				return;
+			}
+
+			$previous = $product->get_data()['downloads'];
+			$native = $product->get_meta( '_drivdoli_native_drive_downloads', true );
+			$native = is_array( $native ) ? $native : array();
+			$updated = array();
+
+			foreach ( $product->get_downloads( 'edit' ) as $id => $download ) {
+				$url = $download->get_file();
+				if ( ! $this->is_google_drive_download_url( $url ) ) {
+					continue;
+				}
+				$fingerprint = hash( 'sha256', $url );
+				if ( ( $native[ $id ] ?? '' ) === $fingerprint
+					|| ! isset( $previous[ $id ] ) || $previous[ $id ]->get_file() !== $url ) {
+					$updated[ $id ] = $fingerprint;
+				}
+			}
+
+			if ( $updated !== $native ) {
+				if ( $updated ) {
+					$product->update_meta_data( '_drivdoli_native_drive_downloads', $updated );
+				} else {
+					$product->delete_meta_data( '_drivdoli_native_drive_downloads' );
+				}
+			}
+		}
+
+		/**
 		 * Force redirect mode for Google Drive URLs so WooCommerce does not try to
 		 * proxy remote Drive files through the server.
 		 *

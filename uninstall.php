@@ -19,6 +19,12 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 function drivdoli_uninstall_site() {
 	$option_prefix = 'drivdoli_';
 
+	$pro_file = defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR . '/drive-downloads-pro/drive-downloads-pro.php' : '';
+	$preserve_legacy_names = '' !== $pro_file && is_file( $pro_file );
+	if ( $preserve_legacy_names && get_option( 'drivdoli_client_id', '' ) ) {
+		update_option( 'wcgdf_lite_download_history', 1, false );
+	}
+
 	$option_keys = array(
 		'client_id',
 		'api_key',
@@ -46,8 +52,6 @@ function drivdoli_uninstall_site() {
 
 	// Pro still reads names saved by older Lite versions. When Pro is installed,
 	// keep this shared product metadata even if Lite is removed separately.
-	$pro_file = defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR . '/drive-downloads-pro/drive-downloads-pro.php' : '';
-	$preserve_legacy_names = '' !== $pro_file && is_file( $pro_file );
 	// Pro can be deactivated or removed without its database settings being
 	// deleted. Retain shared names while those settings still exist too.
 	if ( ! $preserve_legacy_names ) {
@@ -64,6 +68,7 @@ function drivdoli_uninstall_site() {
 	}
 	if ( ! $preserve_legacy_names && function_exists( 'delete_post_meta_by_key' ) ) {
 		delete_post_meta_by_key( '_drivdoli_download_name' );
+		delete_post_meta_by_key( '_drivdoli_native_drive_downloads' );
 	}
 
 	foreach ( array( 'administrator', 'shop_manager' ) as $role_name ) {

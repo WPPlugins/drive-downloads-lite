@@ -6,7 +6,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Drive Downloads Lite 2.3.31\n"
+"Project-Id-Version: Drive Downloads Lite 2.3.32\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-10-24 00:00+0000\n"
 "PO-Revision-Date: 2026-10-24 00:00+0000\n"
@@ -587,3 +587,7 @@ msgstr "WooCommerce no pudo comprobar las ubicaciones de descarga. Revisa los av
 #, php-format
 msgid "Ask an administrator to approve these locations under WooCommerce → Settings → Products → Approved Download Directories, then try again: %s"
 msgstr "Pide a un administrador que apruebe estas ubicaciones en WooCommerce → Ajustes → Productos → Directorios de descarga aprobados y vuelve a intentarlo: %s"
+
+#: includes/trait-ddl-lite-ajax.php:251
+msgid "Lite was disconnected locally. Google authorization was kept because Pro uses the same OAuth client."
+msgstr "Lite se desconectó de este sitio. Se mantuvo la autorización de Google porque Pro usa el mismo cliente OAuth."
