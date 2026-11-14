@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite – Google Drive for WooCommerce
  * Plugin URI:  https://drivedownloadspro.com/
  * Description: Connect Google Drive to WooCommerce. Add files and folders to products with a built-in explorer, without copying download links manually.
- * Version:     2.3.33
+ * Version:     2.3.34
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -38,7 +38,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.3.33';
+		const VERSION           = '2.3.34';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const PICKER_CAPABILITY = 'drivdoli_use_picker';
 		const OPTION_PREFIX     = 'drivdoli_';
@@ -535,6 +535,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 							'badge_disconnected'  => esc_html__( 'Not connected', 'drive-downloads-lite' ),
 							'badge_reconnect'     => esc_html__( 'Reconnect required', 'drive-downloads-lite' ),
 							'button_reconnect'    => esc_html__( 'Reconnect Google Drive', 'drive-downloads-lite' ),
+							'button_connect'      => esc_html__( 'Connect with Google', 'drive-downloads-lite' ),
 							'test_read_only'      => esc_html__( 'Browsing works. Reconnect with permission to upload files and create folders.', 'drive-downloads-lite' ),
 							'user_no_account'     => esc_html__( 'No Google account is connected.', 'drive-downloads-lite' ),
 							'token_none'          => esc_html__( 'No tokens available.', 'drive-downloads-lite' ),
@@ -560,6 +561,8 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				&& $is_product_screen
 				&& class_exists( 'WooCommerce' )
 				&& $this->user_can_use_picker()
+				&& $post_id_for_js > 0
+				&& current_user_can( 'edit_post', $post_id_for_js )
 				&& $this->is_google_picker_ready()
 			) {
 				$explorer_rel = 'assets/js/ddp-lite-drive-explorer.js';
@@ -612,6 +615,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 							'error_connection'   => esc_html__( 'Connection error.', 'drive-downloads-lite' ),
 							'error_picker'       => esc_html__( 'The Google Drive explorer could not be opened.', 'drive-downloads-lite' ),
 							'error_explorer_script' => esc_html__( 'The Google Drive explorer script did not load. Reload the product editor and try again.', 'drive-downloads-lite' ),
+							'error_explorer_style' => esc_html__( 'The Google Drive explorer stylesheet did not load. Reload the product editor and try again.', 'drive-downloads-lite' ),
 							'error_picker_session'  => esc_html__( 'The product editor session could not be verified. Reload the page and try again.', 'drive-downloads-lite' ),
 							'error_validate_folder' => esc_html__( 'Error validating folder.', 'drive-downloads-lite' ),
 							'error_download_fields_not_found' => esc_html__( 'The WooCommerce download fields could not be found. Save the product and try again.', 'drive-downloads-lite' ),
@@ -702,7 +706,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 								<p><?php esc_html_e( 'Review the connected account and OAuth token status.', 'drive-downloads-lite' ); ?></p>
 							</div>
 						</div>
-						<div class="wcgdf-badge <?php echo esc_attr( $badge_class ); ?>">
+						<div class="ddll-badge <?php echo esc_attr( $badge_class ); ?>">
 							<?php echo esc_html( $badge_label ); ?>
 						</div>
 					</div>
@@ -713,12 +717,12 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 								<span class="dashicons dashicons-admin-users" aria-hidden="true"></span>
 								<?php esc_html_e( 'Google account', 'drive-downloads-lite' ); ?>
 							</div>
-							<div class="wcgdf-user-info" aria-live="polite">
+							<div class="ddll-user-info" aria-live="polite">
 								<?php if ( $connected && ( ! empty( $cached_user['name'] ) || ! empty( $cached_user['email'] ) ) ) : ?>
 									<?php if ( ! empty( $cached_user['photo'] ) && 0 === strpos( $cached_user['photo'], 'https://' ) ) : ?>
-										<img class="wcgdf-user-photo" src="<?php echo esc_url( $cached_user['photo'] ); ?>" alt="" />
+										<img class="ddll-user-photo" src="<?php echo esc_url( $cached_user['photo'] ); ?>" alt="" />
 									<?php endif; ?>
-									<div class="wcgdf-user-details">
+									<div class="ddll-user-details">
 										<?php if ( ! empty( $cached_user['name'] ) ) : ?><h3><?php echo esc_html( $cached_user['name'] ); ?></h3><?php endif; ?>
 										<?php if ( ! empty( $cached_user['email'] ) ) : ?><p><?php echo esc_html( $cached_user['email'] ); ?></p><?php endif; ?>
 									</div>
@@ -738,7 +742,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 								<span class="dashicons dashicons-lock" aria-hidden="true"></span>
 								<?php esc_html_e( 'OAuth tokens', 'drive-downloads-lite' ); ?>
 							</div>
-							<div class="wcgdf-token-info" aria-live="polite">
+							<div class="ddll-token-info" aria-live="polite">
 								<?php if ( $connected ) : ?>
 									<p><strong><?php esc_html_e( 'Refresh token:', 'drive-downloads-lite' ); ?></strong> <span data-ddll-token-refresh><?php esc_html_e( 'Yes', 'drive-downloads-lite' ); ?></span></p>
 									<p><strong><?php esc_html_e( 'Access token:', 'drive-downloads-lite' ); ?></strong> <span data-ddll-token-access><?php echo esc_html( $this->get_connection_token_expiry_label( true ) ); ?></span></p>
@@ -749,7 +753,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 						</div>
 					</div>
 
-					<div class="ddll-status-card__actions wcgdf-buttons">
+					<div class="ddll-status-card__actions ddll-buttons">
 						<button type="button" id="drivdoli-connected" class="ddll-connection-action ddll-connection-action--primary is-connected" disabled aria-disabled="true" <?php echo $connected && ! $legacy_scope ? '' : 'hidden'; ?>>
 							<span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>
 							<?php esc_html_e( 'Account connected', 'drive-downloads-lite' ); ?>
@@ -861,7 +865,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 					</section>
 
 					<footer class="ddll-settings-actions">
-						<button type="submit" name="drivdoli_save_settings" value="1" class="wcgdf-btn wcgdf-btn-primary ddll-save-button">
+						<button type="submit" name="drivdoli_save_settings" value="1" class="ddll-btn ddll-btn-primary ddll-save-button">
 							<span class="dashicons dashicons-saved" aria-hidden="true"></span>
 							<?php esc_html_e( 'Save settings', 'drive-downloads-lite' ); ?>
 						</button>

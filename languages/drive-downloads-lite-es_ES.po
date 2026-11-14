@@ -6,7 +6,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Drive Downloads Lite 2.3.33\n"
+"Project-Id-Version: Drive Downloads Lite 2.3.34\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-10-24 00:00+0000\n"
 "PO-Revision-Date: 2026-10-24 00:00+0000\n"
@@ -597,3 +597,6 @@ msgstr "No se cargó el script del explorador de Google Drive. Recarga el editor
 
 msgid "The product editor session could not be verified. Reload the page and try again."
 msgstr "No se pudo verificar la sesión del editor del producto. Recarga la página e inténtalo de nuevo."
+
+msgid "The Google Drive explorer stylesheet did not load. Reload the product editor and try again."
+msgstr "No se cargaron los estilos del explorador de Google Drive. Recarga el editor del producto e inténtalo de nuevo."

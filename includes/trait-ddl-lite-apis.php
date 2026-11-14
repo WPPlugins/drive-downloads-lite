@@ -360,8 +360,9 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 			}
 			delete_transient( $redirect_transient_key );
 
-			if ( empty( $_GET['code'] ) ) {
-				$err = isset( $_GET['error'] ) ? sanitize_text_field( wp_unslash( $_GET['error'] ) ) : 'unknown';
+			$code = isset( $_GET['code'] ) && is_string( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] ) ) : '';
+			if ( '' === $code ) {
+				$err = isset( $_GET['error'] ) && is_string( $_GET['error'] ) ? sanitize_text_field( wp_unslash( $_GET['error'] ) ) : 'unknown';
 
 				wp_die(
 					sprintf(
@@ -372,7 +373,6 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 				);
 			}
 
-			$code   = sanitize_text_field( wp_unslash( $_GET['code'] ) );
 			$tokens = $this->exchange_code_for_tokens( $code );
 
 			if ( is_wp_error( $tokens ) ) {
@@ -682,11 +682,19 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 						esc_html__( 'The saved Google authorization is no longer valid. Please reconnect your Google Drive account.', 'drive-downloads-lite' )
 					);
 				}
-				$msg = isset( $body['error_description'] ) ? $body['error_description'] : $body['error'];
-				return new WP_Error( 'refresh_error', (string) $msg );
+				if ( 'invalid_client' === $body['error'] ) {
+					return new WP_Error(
+						'invalid_client',
+						__( 'Google rejected the saved Client ID or Client Secret. Check your credentials and reconnect.', 'drive-downloads-lite' )
+					);
+				}
+				$msg = isset( $body['error_description'] ) && is_string( $body['error_description'] ) ? sanitize_text_field( $body['error_description'] ) : '';
+				if ( '' !== $msg ) {
+					return new WP_Error( 'refresh_error', $msg );
+				}
 			}
 
-			if ( 200 !== $code_http || empty( $body['access_token'] ) ) {
+			if ( 200 !== $code_http || isset( $body['error'] ) || empty( $body['access_token'] ) || ! is_string( $body['access_token'] ) ) {
 				return new WP_Error(
 					'refresh_error',
 					esc_html__( 'Unknown error while refreshing the Google access token.', 'drive-downloads-lite' )
@@ -729,7 +737,7 @@ if ( ! trait_exists( 'Drivdoli_Lite_Apis_Trait' ) ) {
 				return new WP_Error( 'token_storage_failed', esc_html__( 'The renewed Google access token could not be saved. Please try again.', 'drive-downloads-lite' ) );
 			}
 
-			if ( isset( $body['scope'] ) && is_string( $body['scope'] ) && '' !== trim( $body['scope'] ) ) {
+			if ( isset( $body['scope'] ) && is_string( $body['scope'] ) ) {
 				update_option( self::OPTION_PREFIX . 'oauth_scope', trim( $body['scope'] ), false );
 			}
 

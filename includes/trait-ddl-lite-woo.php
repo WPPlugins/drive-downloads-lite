@@ -203,23 +203,35 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 			$allowed = array_fill_keys( array_filter( array_map( 'absint', $existing_ids ) ), true );
 			$seen    = array();
 			$skipped = 0;
+			$permissions = array();
+			$remaining   = array();
+			$expires     = array();
 
 			foreach ( $_POST['permission_id'] as $index => $raw_id ) {
 				$valid_index = is_int( $index ) && 0 <= $index;
 				$valid_id    = is_scalar( $raw_id ) && ctype_digit( (string) $raw_id ) && 0 < absint( $raw_id );
 				$id          = $valid_id ? absint( $raw_id ) : 0;
+				$count       = $_POST['downloads_remaining'][ $index ] ?? null;
+				$date        = $_POST['access_expires'][ $index ] ?? '';
 				if ( ! $valid_index || ! $valid_id || ! isset( $allowed[ $id ] ) || isset( $seen[ $id ] )
-					|| ! array_key_exists( $index, $_POST['downloads_remaining'] )
+					|| ! is_string( $count ) || ( '' !== $count && ! ctype_digit( $count ) )
+					|| ! is_string( $date ) || ( '' !== $date && false === strtotime( $date ) )
 				) {
-					unset( $_POST['permission_id'][ $index ], $_POST['downloads_remaining'][ $index ], $_POST['access_expires'][ $index ] );
 					++$skipped;
 					continue;
 				}
-				$seen[ $id ] = true;
+				$seen[ $id ]   = true;
+				$permissions[] = $id;
+				$remaining[]   = $count;
+				$expires[]     = $date;
 			}
 
-			// WC_Meta_Box_Order_Downloads::save uses max(array_keys(...)).
-			if ( empty( $_POST['permission_id'] ) ) {
+			// WooCommerce iterates to the largest index, so give it dense arrays.
+			if ( $permissions ) {
+				$_POST['permission_id']       = $permissions;
+				$_POST['downloads_remaining'] = $remaining;
+				$_POST['access_expires']      = $expires;
+			} else {
 				unset( $_POST['permission_id'] );
 			}
 
