@@ -95,8 +95,15 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 			$native = $product->get_meta( '_drivdoli_native_drive_downloads', true );
 			$native = is_array( $native ) ? $native : array();
 			$updated = array();
+			$pro_accounts = $product->get_meta( '_wcgdf_download_connections', true );
+			$pro_accounts = is_array( $pro_accounts ) ? $pro_accounts : array();
 
 			foreach ( $product->get_downloads( 'edit' ) as $id => $download ) {
+				// An explicit Pro assignment (including the default account) is not
+				// a Lite download, even while the Pro editor is unavailable.
+				if ( isset( $pro_accounts[ $id ] ) && is_scalar( $pro_accounts[ $id ] ) ) {
+					continue;
+				}
 				$url = $download->get_file();
 				if ( ! $this->is_google_drive_download_url( $url ) ) {
 					continue;

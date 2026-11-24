@@ -5,7 +5,7 @@ Tags: google drive, woocommerce, digital downloads, downloadable products, cloud
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.34
+Stable tag: 2.3.35
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -155,6 +155,10 @@ Google's services process the data required for these operations according to th
 
 == Changelog ==
 
+= 2.3.35 — Pro download compatibility =
+* Prevent Lite from reclassifying downloads explicitly assigned to Pro, including when the Pro editor is unavailable.
+* Keep Lite downloads and their existing WooCommerce download IDs intact.
+
 = 2.3.34 — Explorer reliability and permission checks =
 * Recover when the explorer stylesheet fails to load and isolate Lite editor styles from Pro.
 * Apply Google Drive permissions immediately after token renewal and show a reconnect action when Google rejects the saved credentials.
@@ -236,6 +240,9 @@ Google's services process the data required for these operations according to th
 * **Clearer guidance.** Updated translations, setup instructions and the Lite/Pro comparison.
 
 == Upgrade Notice ==
+
+= 2.3.35 =
+Preserves Pro download assignments when Lite temporarily controls the product editor.
 
 = 2.3.34 =
 Improves explorer loading, Google Drive authorization checks and WooCommerce order download form validation.
