@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: Drive Downloads Lite – Google Drive for WooCommerce
+ * Plugin Name: Drive Downloads Lite – Google Drive for WordPress & WooCommerce
  * Plugin URI:  https://drivedownloadspro.com/
- * Description: Connect Google Drive to WooCommerce. Add files and folders to products with a built-in explorer, without copying download links manually.
- * Version:     2.3.35
+ * Description: Connect Google Drive to WordPress and WooCommerce. Add files and folders to products or publish public file libraries with a built-in explorer.
+ * Version:     3.0.0
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -11,7 +11,6 @@
  * Requires at least: 5.8
  * Tested up to: 7.1
  * Requires PHP: 7.4
- * Requires Plugins: woocommerce
  * WC requires at least: 7.0
  * WC tested up to: 11.3
  * License:     GPLv2 or later
@@ -38,7 +37,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '2.3.35';
+		const VERSION           = '3.0.0';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const PICKER_CAPABILITY = 'drivdoli_use_picker';
 		const OPTION_PREFIX     = 'drivdoli_';
@@ -384,8 +383,6 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 				if ( ! defined( 'WCGDF_PLUGIN_FILE' ) ) {
 					add_action( 'woocommerce_process_shop_order_meta', array( $this, 'validate_order_download_permissions_before_save' ), 20, 1 );
 				}
-			} else {
-				add_action( 'admin_notices', array( $this, 'woocommerce_missing_notice' ) );
 			}
 		}
 
@@ -419,6 +416,36 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		 *
 		 * @return bool
 		 */
+		public function ddpw_accounts( $resolve_profile = false ) {
+			if ( ! current_user_can( 'manage_options' ) || ! $this->is_google_picker_ready() ) {
+				return [];
+			}
+
+			$profile = $this->get_cached_drive_user_info();
+			// Resolve older connections without a cached profile only when opening the editor.
+			// Saving or browsing files must not trigger additional profile requests.
+			if ( $resolve_profile && empty( $profile['name'] ) && empty( $profile['email'] ) ) {
+				$user = $this->get_drive_user_info();
+				if ( ! is_wp_error( $user ) && is_array( $user ) ) {
+					$profile = $this->cache_verified_drive_user( $user );
+				}
+				// A failed OAuth refresh may have invalidated the connection.
+				if ( ! $this->is_google_picker_ready() ) {
+					return [];
+				}
+			}
+
+			$name = trim( $profile['name'] ?? '' );
+			// Do not display an email address in place of an unavailable account name.
+			$label = '' !== $name && false === strpos( $name, '@' ) ? $name : __( 'Google Drive', 'drive-downloads-lite' );
+			// The label is display-only: existing libraries keep their original account ID.
+			return [ 'default' => $label ];
+		}
+		public function ddpw_token( $id ) {
+			if ( 'default' !== $id || ! current_user_can( 'manage_options' ) || ! $this->is_google_picker_ready() ) { return new WP_Error( 'ddpw_connection', __( 'Google Drive account unavailable.', 'drive-downloads-lite' ) ); }
+			return $this->get_access_token();
+		}
+
 		protected function is_connected() {
 			return '' !== $this->get_refresh_token();
 		}
@@ -679,7 +706,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 					<div class="ddll-settings-hero__content">
 						<p class="ddll-settings-hero__eyebrow"><?php esc_html_e( 'Drive Downloads Lite', 'drive-downloads-lite' ); ?></p>
 						<h1><?php esc_html_e( 'Settings', 'drive-downloads-lite' ); ?></h1>
-						<p><?php esc_html_e( 'Add Google Drive files and folders to your WooCommerce products without copying and pasting links.', 'drive-downloads-lite' ); ?></p>
+						<p><?php if ( class_exists( 'WooCommerce' ) ) { esc_html_e( 'Publish Google Drive file libraries and add files to WooCommerce products without copying links.', 'drive-downloads-lite' ); } else { esc_html_e( 'Connect Google Drive and publish file libraries on your pages and posts.', 'drive-downloads-lite' ); } ?></p>
 					</div>
 				</header>
 
@@ -833,6 +860,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 						</div>
 					</section>
 
+					<?php if ( class_exists( 'WooCommerce' ) ) : ?>
 					<section class="ddll-settings-card" aria-labelledby="ddll-download-title">
 						<div class="ddll-settings-card__header">
 							<span class="ddll-settings-card__icon" aria-hidden="true">
@@ -864,6 +892,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 						</div>
 					</section>
 
+					<?php endif; ?>
 					<footer class="ddll-settings-actions">
 						<button type="submit" name="drivdoli_save_settings" value="1" class="ddll-btn ddll-btn-primary ddll-save-button">
 							<span class="dashicons dashicons-saved" aria-hidden="true"></span>
@@ -892,8 +921,8 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 					</div>
 					<div class="ddll-upgrade-card__content">
 						<span class="ddll-upgrade-card__eyebrow"><?php esc_html_e( 'Drive Downloads Pro', 'drive-downloads-lite' ); ?></span>
-						<h2 id="ddll-upgrade-title"><?php esc_html_e( 'Make every digital order easier to deliver', 'drive-downloads-lite' ); ?></h2>
-						<p><?php esc_html_e( 'Give buyers a smoother download experience with direct downloads or private Google Drive access. Pro can handle access when orders are completed, cancelled or refunded, and supports subscriptions, multiple Google accounts and flexible settings for each product.', 'drive-downloads-lite' ); ?></p>
+						<h2 id="ddll-upgrade-title"><?php if ( class_exists( 'WooCommerce' ) ) { esc_html_e( 'Make every digital order easier to deliver', 'drive-downloads-lite' ); } else { esc_html_e( 'Unlock more with Drive Downloads Pro', 'drive-downloads-lite' ); } ?></h2>
+						<p><?php if ( class_exists( 'WooCommerce' ) ) { esc_html_e( 'Give buyers a smoother download experience with direct downloads or private Google Drive access. Pro can handle access when orders are completed, cancelled or refunded, and supports subscriptions, multiple Google accounts and flexible settings for each product.', 'drive-downloads-lite' ); } else { esc_html_e( 'Automatically display assigned libraries, customize them in Elementor and offer protected downloads from multiple Google Drive accounts.', 'drive-downloads-lite' ); } ?></p>
 					</div>
 					<a class="ddll-upgrade-card__button" href="<?php echo esc_url( self::PRO_URL ); ?>" target="_blank" rel="noopener noreferrer">
 						<?php esc_html_e( 'See what Pro can do', 'drive-downloads-lite' ); ?>
@@ -974,12 +1003,14 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 			}
 
 
-			$shop_manager_picker_access = isset( $_POST['drivdoli_shop_manager_picker_access'] ) ? 1 : 0;
-			update_option( self::OPTION_PREFIX . 'shop_manager_picker_access', $shop_manager_picker_access, false );
-			self::sync_shop_manager_picker_capability( (bool) $shop_manager_picker_access );
+			if ( class_exists( 'WooCommerce' ) ) {
+				$shop_manager_picker_access = isset( $_POST['drivdoli_shop_manager_picker_access'] ) ? 1 : 0;
+				update_option( self::OPTION_PREFIX . 'shop_manager_picker_access', $shop_manager_picker_access, false );
+				self::sync_shop_manager_picker_capability( (bool) $shop_manager_picker_access );
+			}
 
 
-			if ( isset( $_POST['drivdoli_default_download_name'] ) ) {
+			if ( class_exists( 'WooCommerce' ) && isset( $_POST['drivdoli_default_download_name'] ) ) {
 				$default = sanitize_text_field( wp_unslash( $_POST['drivdoli_default_download_name'] ) );
 				update_option( self::OPTION_PREFIX . 'default_download_name', $default, false );
 			}
@@ -1013,3 +1044,6 @@ add_action(
 	},
 	20
 );
+
+require_once __DIR__ . "/includes/class-ddpw-lite-libraries.php";
+add_action( "plugins_loaded", static function () { DDPW_Lite_Libraries::boot( "lite", __FILE__ ); }, 30 );

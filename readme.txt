@@ -1,21 +1,65 @@
-=== Drive Downloads Lite – Google Drive for WooCommerce ===
+=== Drive Downloads Lite – Google Drive for WordPress & WooCommerce ===
 Contributors: drivedownloads
 Donate link: https://drivedownloadspro.com/
-Tags: google drive, woocommerce, digital downloads, downloadable products, cloud storage
+Tags: google drive, file downloads, file library, woocommerce, gutenberg
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.35
+Stable tag: 3.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Connect Google Drive to WooCommerce. Add files and folders to products with a built-in explorer, without copying download links manually.
+Publish Google Drive file libraries on WordPress and add files to WooCommerce products. Browse, select and share downloads without copying links.
 
 == Description ==
 
-**Connect Google Drive to WooCommerce and manage downloadable products more easily.** Browse, search and select Google Drive files or folders in the built-in explorer, then add them to WooCommerce products without manually copying links. Works with simple and variable downloadable products.
+**Drive Downloads Lite** connects Google Drive to WordPress and WooCommerce. Publish reusable file libraries on your pages and posts, or add Google Drive files and folders to your downloadable products from the built-in explorer.
 
-Your files stay in Google Drive. Customers receive download links through WooCommerce, and access follows the sharing permissions you set in Google Drive.
+Your files stay in Google Drive. You choose what to share, and Lite displays links to the selected items without copying file contents to your WordPress media library.
+
+= Google Drive file libraries for WordPress =
+
+Create a download library for resources, documents, templates, images, videos or other shared files. Manage the library in one place and reuse it across your website.
+
+* Select individual files and folders from your connected Google Drive account.
+* Display files in a responsive list or grid with recognizable file type icons.
+* Customize the accent color and download button text, and show or hide the file name filter.
+* Insert the library with the **Drive library (Lite)** Gutenberg block or its shortcode. In Elementor, use the standard Shortcode widget.
+* Edit or disable a library without changing its existing shortcode or block ID. Cached pages may need to be refreshed.
+
+Lite supports up to 200 libraries with up to 50 selected files or folders each. Library management is restricted to administrators. The libraries show the items you select; selecting a folder provides a link to that folder in Google Drive rather than browsing its contents on your website.
+
+= Google Drive for WooCommerce =
+
+Add files or folders to simple and variable downloadable products without manually copying Google Drive links.
+
+* Browse Google Drive, search files and folders, view recent items and switch between list and grid views in the product explorer.
+* Select multiple items and add them to WooCommerce download fields. Reopen the explorer to change existing Drive-linked downloads.
+* Upload files with progress feedback and create folders when the connected account and Google authorization allow it.
+* Use WooCommerce's standard download links and order-based access settings.
+* Optionally allow fully trusted Shop Managers to use the product explorer. This grants access to the connected Google account through the explorer, not to a file-restricted subset of Drive.
+
+= Public file sharing =
+
+Lite is designed for shared Google Drive links. Visitors and buyers open files in Google Drive, where Google's own sharing settings determine access. Confirm the selected links may be public before publishing a library. Lite does not make files public, grant buyer-specific permissions or change existing Google Drive sharing settings. Test the links in a private browser window before publishing.
+
+= Take your WordPress libraries further with Pro =
+
+[Drive Downloads Pro](https://drivedownloadspro.com/) adds more control over access, content and appearance:
+
+* Automatically display the right library on each assigned post, page or supported custom content type.
+* Use a native Elementor widget with advanced style controls, including global single-post templates.
+* Combine files and folders from multiple Google Drive accounts in the same library.
+* Offer protected downloads to signed-in users or restrict access to selected users and roles.
+* Browse current folder contents and download eligible folders as ZIP files in protected libraries.
+* Preview supported PDFs, images, audio and video in a modal without leaving the page.
+* Set per-user access limits, review protected access activity and personalize visitor messages.
+
+Folder browsing, ZIP downloads, previews, access limits and activity tracking apply to protected libraries. File limits apply. Manage sharing permissions in Google Drive.
+
+For WooCommerce, Pro also adds direct downloads for supported files and folders, buyer-specific private Google Drive access, automatic access grants and revocations based on configured order rules, multiple Google accounts, per-product delivery options and supported WooCommerce Subscriptions workflows.
+
+[Explore Drive Downloads Pro](https://drivedownloadspro.com/)
 
 = Video tutorial: Set up the Google Drive API =
 
@@ -23,121 +67,107 @@ Watch this step-by-step tutorial to create your Google Cloud credentials and con
 
 https://www.youtube.com/watch?v=9EKfL69jqrY
 
-= What you can do with Lite =
-
-* **Find files quickly.** Browse your folders, search, check recent items and switch between list and grid views.
-* **Add multiple downloads.** Select files and folders in the explorer and attach them to simple or variable WooCommerce products.
-* **Upload and organize.** Upload files with a progress bar and create new folders when your Google account allows it.
-* **Edit with confidence.** Reopen the explorer and see the already-linked file or folder selected, when accessible.
-* **Keep using WooCommerce.** Customers receive their download links through WooCommerce, with its usual order and download settings.
-* **Control editor access.** Administrators can use the explorer, and Shop Managers can be given access separately. Only grant it to fully trusted staff: the explorer uses an access token for the connected Google account, not a file-restricted WordPress role.
-
-**Important:** Lite does not make files public, grant individual buyers access, or change existing Google Drive sharing permissions. Customers can open a linked file or folder only when its sharing settings in Google Drive permit it. Check those settings before selling the product.
-
-= Lite or Pro: which version fits your store? =
-
-**Choose Drive Downloads Lite** if you want a quick way to add Google Drive files and folders to WooCommerce:
-
-* Connect one Google Drive account to your store.
-* Browse, select and organize Drive files from the product editor.
-* Deliver standard WooCommerce links that open in Google Drive.
-* Manage file sharing yourself in Google Drive.
-
-**Choose Drive Downloads Pro** if you need more control over how customers receive their purchases:
-
-* Deliver supported files directly through WooCommerce, without opening Google Drive; supported folders can be packaged as ZIP files.
-* Give individual buyers private access or use managed sharing links.
-* Grant and revoke access automatically according to your order settings.
-* Set delivery rules per product and use files from multiple Google Drive accounts.
-* Manage customer access and supported WooCommerce subscription changes with less manual work.
-
-**Lite is ideal for straightforward shared links. Pro is designed for private delivery and automated access management.**
-
-[See Drive Downloads Pro features](https://drivedownloadspro.com/)
-
-= Getting started =
-
-1. Open **Downloads Lite** in the WordPress admin and enter your Google OAuth credentials.
-2. Connect the Google account and confirm it can access Drive.
-3. Edit a WooCommerce product and enable **Downloadable**.
-4. Click **Add Google Drive** next to **Add File** to add a Drive download, or **Change Google Drive** to edit an existing Drive-linked download.
-5. Save the product and confirm that the linked item is shared appropriately with buyers.
-
 == Installation ==
 
-1. Install the plugin from **Plugins → Add New**, or upload the plugin ZIP, then activate it alongside WooCommerce.
-2. Open **Downloads Lite** in WordPress.
-3. In Google Cloud Console, create or select a project and enable the **Google Drive API**.
-4. Configure an OAuth consent screen and create an OAuth client of type **Web application**.
-5. Add the exact **Authorized redirect URI** displayed in Downloads Lite.
-6. In Google Auth Platform → Data Access, enable the permissions for working with selected Drive files and viewing file and folder details. These permissions are needed for the built-in explorer.
-7. Enter the **Client ID** and **Client Secret** in the plugin and save them. No separate API key or project number is required.
-8. Select **Connect with Google** and approve the requested access.
-9. Edit a WooCommerce downloadable product and choose files or folders with the **Google Drive** button.
+1. Install Drive Downloads Lite from **Plugins > Add New**, or upload the plugin ZIP and activate it.
+2. Open **Downloads Lite** in the WordPress admin.
+3. In Google Cloud Console, create or select a project and enable the Google Drive API.
+4. Configure the OAuth consent screen and create an OAuth client of type Web application.
+5. Add the exact Authorized redirect URI displayed in the plugin settings to the Google OAuth client.
+6. In Google Auth Platform > Data Access, add the `https://www.googleapis.com/auth/drive.file` and `https://www.googleapis.com/auth/drive.metadata.readonly` scopes used by the explorer. Follow Google's consent and verification requirements for your app.
+7. Enter the Client ID and Client Secret in the plugin, save and select Connect with Google. Approve the requested access. No separate API key or project number is required.
+8. Open **Downloads Lite > File libraries**, create a library, select files or folders, confirm the public links and save. Insert its Gutenberg block or shortcode in a page or post.
+9. If you use WooCommerce, you can also edit a downloadable product, choose **Add Google Drive** or **Change Google Drive** and save the product. Verify sharing settings before making downloads available.
 
-**Upgrading from an older Lite version?** Your existing products and saved download links remain in place. The new explorer may ask you to reconnect your Google account to approve its updated access. Depending on how your Google app is configured, Google may also require app verification. Apps left in Google's testing mode can require more frequent reconnection.
+Existing connections and download links are preserved when upgrading. Older Google connections may need to be reauthorized if they lack the explorer permissions. Google apps left in testing mode can require more frequent reconnection.
 
 == Frequently Asked Questions ==
 
-= Can I add Google Drive files and folders to WooCommerce products? =
+= Can I use Drive Downloads Lite without WooCommerce? =
 
-Yes. Lite inserts file or folder URLs into WooCommerce downloadable products. WooCommerce handles the customer's normal download link after purchase.
+Yes. Create public Google Drive file libraries directly in WordPress and insert them in your pages or posts. WooCommerce is needed only for downloadable-product integration.
 
-= Will customers be able to open any file I select? =
+= How do I create a file library? =
 
-Only if its Google Drive sharing settings allow it. Lite never automatically grants permission to buyers. For buyer-specific, managed private access, see [Drive Downloads Pro](https://drivedownloadspro.com/).
+Open Downloads Lite > File libraries, select New library, enter a name, select your files or folders, confirm the public links, choose the appearance and save.
 
-= Can buyers download directly without opening Google Drive? =
+= How do I display a library in a page or post? =
 
-Lite uses links that open in Google Drive. Pro provides direct downloads through WooCommerce for supported files and folders, including on-demand ZIP files for supported folders.
+Add the Drive library (Lite) block in Gutenberg and select your library. Alternatively, copy the shortcode from File libraries, such as `[ddp_lite_library id="123"]` (use your own library ID), and paste it into your content.
+
+= Does Lite work with Elementor? =
+
+Yes. Add Elementor's Shortcode widget and paste your library's shortcode. The dedicated Google Drive Library widget, automatic content assignment and advanced Elementor appearance controls are available in Pro.
+
+= Can I use one library on several pages? =
+
+Yes. Reuse its block or shortcode wherever you want to show the same library. Changes made to the library are reflected in those locations when the page is rendered again. Clear affected page caches if needed. Lite uses a manually selected library; Pro can automatically show the libraries assigned to the current post or page.
+
+= Can I customize the appearance of a library? =
+
+Yes. Choose list or grid layout, an accent color and your own download button label. The file name filter can be enabled or disabled separately for each library. Pro provides additional Elementor design controls.
+
+= Can I add folders or automatically list their contents? =
+
+Lite can link to a Google Drive folder. Visitors open that folder in Google Drive, subject to its sharing permissions. Lite does not automatically add newly created files to the library itself. Live folder browsing and eligible ZIP downloads on your website are available in protected Pro libraries.
+
+= Will visitors be able to open any file I select? =
+
+Only if the Google Drive sharing settings allow them to open it. Lite does not change sharing permissions. Files intended for public visitors must be appropriately shared in Google Drive. For protected WordPress libraries with user and role restrictions, see Drive Downloads Pro.
+
+= Do files download directly from my WordPress website? =
+
+Lite opens selected files or folders in Google Drive. It does not proxy library downloads through your hosting server. Pro offers protected delivery through your website for supported files and folders, and can also deliver supported WooCommerce downloads directly.
+
+= Can I connect multiple Google Drive accounts? =
+
+Lite connects one Google Drive account. Pro supports multiple accounts, including combining items from different accounts in the same library or WooCommerce product.
+
+= Can I add Google Drive files to WooCommerce products? =
+
+Yes. Lite adds Google Drive URLs to WooCommerce downloadable simple and variable products. WooCommerce handles the normal order download link. Buyers must also have the necessary Google Drive access.
 
 = Can I upload files or create folders? =
 
-Yes, if the connected Google account and its authorized OAuth permissions allow it. Files are uploaded directly to Google Drive from the browser, not stored as media in WordPress.
+The WooCommerce product explorer supports file uploads and folder creation when the connected account and authorized permissions allow them. Files are uploaded directly to Google Drive from the browser. The WordPress library selector is for browsing and selecting existing files and folders.
 
-= Does Lite change public or private sharing settings? =
+= Does Lite change Google Drive sharing permissions? =
 
-No. Share files and folders in Google Drive before offering them as downloads. Pro can manage individual permissions and supported shared-link delivery automatically.
+No. Manage sharing in Google Drive. Pro's WooCommerce integration can manage eligible customer access and shared-link delivery automatically; Pro's protected WordPress libraries use the connected account to deliver files without changing their existing Google Drive sharing permissions.
 
 = What does Pro add compared with Lite? =
 
-Pro adds direct downloads, private buyer access, automatic grants and revocations, per-product delivery and security settings, multiple Google Drive accounts, background access operations and WooCommerce Subscriptions integration.
+For WordPress, Pro adds automatic library assignment, a native Elementor widget with advanced styles, multi-account libraries, protected access, role and user restrictions, live folder browsing, eligible ZIP downloads, supported media previews, access limits, activity tracking and custom visitor messages. For WooCommerce, Pro adds supported direct delivery, managed private buyer access, order-based automation and flexible per-product delivery settings.
 
-= Do I need a Google API key or a project number? =
+Protected WordPress delivery uses your hosting resources. Limits include 512 MB per file or folder contents, 250 files per ZIP and 50 MB per supported preview. ZIP delivery requires PHP ZipArchive. Activity records prepared accesses, not confirmed completed transfers. Public links do not provide protected access statistics.
 
-No. You only need your Google Cloud Client ID and Client Secret. Follow the Installation section to connect your account.
+= Will upgrading to Pro remove my libraries or WooCommerce downloads? =
 
-= Will upgrading to Pro remove my existing downloads? =
+No. Current Pro versions support existing Lite public libraries and WooCommerce download links. Connect and verify Google in Pro before retiring Lite. Converting a Lite library to protected access or multiple accounts requires selecting its items through Pro; its existing embeds are retained but the converted library requires Pro. Revoke any unwanted public sharing in Google Drive before offering protected access.
 
-No. Your WooCommerce products and download links are preserved. Pro guides you through connecting Google and checking your setup before you remove Lite.
+= Do I need a Google API key or project number? =
 
-= Does Lite support variable products? =
+No. Create a Google Cloud OAuth Client ID and Client Secret and enable the Google Drive API. Follow the installation instructions.
 
-Yes. The Google Drive button is available in the download fields of simple and variable WooCommerce products.
+= Does Lite support multiple languages and multisite? =
 
-= Does Lite work without WooCommerce? =
+The plugin interface includes English, Spanish, French and Portuguese. On multisite each site maintains its own connection. Library names, file names and custom button labels are content entered or selected by the administrator and are not automatically translated.
 
-No. WooCommerce is required.
+= What information does Lite store? =
 
-= Does Lite support multiple languages or multisite? =
-
-Lite includes English, Spanish, French and Portuguese translations. On multisite, each site maintains its own Google connection.
+Lite stores Google OAuth connection settings, encrypted credentials and tokens, cached account profile information, selected file metadata and library settings or WooCommerce download links. File contents are not copied to WordPress. Library records remain when Lite is uninstalled to preserve administrator-created content and compatibility with Pro.
 
 = Can I keep the encryption key outside the database? =
 
-Yes. Administrators who manage their own server may define the optional `DRIVDOLI_ENCRYPTION_KEY` constant in `wp-config.php` using 64 hexadecimal characters (32 random bytes). On the next authenticated admin request, Lite migrates the existing credentials and only deletes the previous database key after verifying every stored secret. Back up the external key securely and never remove or change it while an account is connected. This step is optional and requires no changes for existing stores.
-
-= What information does the plugin store? =
-
-Lite stores OAuth connection settings, securely encrypted credentials and tokens, and download naming preferences. New credentials are not saved if the server cannot encrypt them securely. Selected file and folder URLs are saved as WooCommerce product downloads. Your Google Drive file contents are not copied to the WordPress media library.
+Yes. Server administrators can define the optional `DRIVDOLI_ENCRYPTION_KEY` constant in wp-config.php using 64 hexadecimal characters (32 random bytes). Lite migrates existing credentials and removes the previous database key only after verifying stored secrets. Back up the external key securely and do not remove or change it while an account is connected. This is optional.
 
 == External services ==
 
-Drive Downloads Lite connects directly to **Google APIs** through an OAuth app that you configure in Google Cloud. A Google account and Google Drive API access are required.
+Drive Downloads Lite connects directly to Google APIs through an OAuth application you configure in Google Cloud. A Google account and Google Drive API access are required.
 
-When you connect your account, Google receives an OAuth authorization request, and the plugin exchanges and refreshes tokens with Google's OAuth service. The plugin uses Google Drive API to access account profile information (name, email address and profile-photo URL) and file/folder metadata such as names, identifiers, types, parents and sharing links. The explorer may request metadata for files and folders that the connected account can access.
+When you connect your account, Google receives an authorization request, and the plugin exchanges and refreshes tokens with Google's OAuth service. The plugin uses Google Drive API to access account profile information (name, email address and profile-photo URL) and file or folder metadata such as names, identifiers, types, sizes, parents and resource keys. The explorer may request metadata for items the connected account can access.
 
-When you choose to upload a file or create a folder, the action is sent from your browser directly to Google Drive API. Lite does not send files to the plugin developer's servers. Selected Drive URLs are stored in WooCommerce on your site. Lite does not automatically change existing files' sharing permissions or grant access to customers.
+When you upload files or create folders using the WooCommerce product explorer, the operation is sent from your browser directly to Google Drive API. Selected file metadata and links are stored in WordPress library records or WooCommerce product downloads. Opening a public library link or a Google Drive product download sends the visitor to Google Drive, where Google's sharing rules apply. Lite does not send file contents to the plugin developer's servers or automatically change file sharing permissions.
 
 Google's services process the data required for these operations according to their policies:
 
@@ -149,11 +179,72 @@ Google's services process the data required for these operations according to th
 == Screenshots ==
 
 1. Add Google Drive to WooCommerce: Add Google Drive files and folders to downloadable products alongside standard WooCommerce files.
-2. Google Drive Explorer: Browse My Drive, search files and folders, upload files, create folders, and select content directly from the explorer.
-3. Manage Product Downloads: Manage linked Google Drive downloads using Change Google Drive in the WooCommerce product editor.
-4. Google Drive Connection Settings: View your connected Google account, check OAuth token status, and test your Google Drive connection.
+2. Google Drive Explorer: Browse, search, upload, create folders and select content in the WooCommerce product editor.
+3. Manage Product Downloads: Change existing Google Drive links without manually copying URLs.
+4. Google Drive Connection Settings: Connect your Google account and review its connection status.
 
 == Changelog ==
+
+= 3.0.0 =
+* Introduced the new WordPress and WooCommerce edition of Drive Downloads Lite, with reusable public Google Drive file libraries for pages and posts.
+* Create libraries in list or grid layouts, customize the download button and accent color, and optionally display a file name filter.
+* Insert libraries using the Gutenberg block or a shortcode, including the Elementor Shortcode widget. Existing WooCommerce downloads and library embeds remain unchanged.
+* Improved public-facing library messages, editor guidance and the Spanish, French and Portuguese translations.
+* Updated the WordPress.org description, installation guide, FAQs, screenshots descriptions and Lite/Pro feature comparison.
+
+= 2.4.13 =
+* Improved the Pro feature panel with local SVG check icons, responsive alignment and concise feature labels.
+* Show only the connected Google account name in the library editor, with a generic label when the name is unavailable.
+
+= 2.4.12 =
+* Show the connected Google account name and email in the library editor.
+* Match the File libraries menu label with Pro.
+
+= 2.4.11 =
+* Improved Pro feature descriptions for WordPress libraries, including automatic content assignment, Elementor styling and visitor messages.
+* Simplified upgrade messaging and updated Spanish, French and Portuguese translations.
+
+= 2.4.10 =
+* Matched the public library spacing with Pro and corrected stylesheet cache versioning.
+* Matched file name filtering and the translated no-results state with Pro.
+
+= 2.4.9 =
+* Clarified Pro library features, protected-only options, multi-account libraries and server delivery limits in the upgrade messages and documentation.
+
+= 2.4.8 =
+* Matched file icons in the library file browser and selected files list with the public library file types.
+
+= 2.4.7 =
+* Improved public file library icons with file type detection, matching icons and a safe fallback for unknown files.
+
+= 2.4.6 =
+* Added a per-library option to show or hide the public-facing file filter. Existing libraries retain their filter by default.
+
+= 2.4.5 =
+* Matched file library switches to the original plugin settings design, preserving existing checkbox behavior.
+
+= 2.4.4 =
+
+* Updated library translations, including editor controls, browser messages and protected download notices.
+* Improved WordPress-only screens and contextual feature descriptions.
+* Added a Pro feature overview to public libraries and updated the plugin display name.
+
+= 2.4.3 =
+* Allow selecting the same shared Drive file from another connected account after reselecting it with a fresh proof.
+* Clean up newly created library records when metadata cannot be saved.
+* Clarify standalone WordPress setup and WooCommerce requirements.
+
+= 2.4.2 =
+* Preserve public library sharing confirmation and require a fresh confirmation when the selected links or account change.
+* Prevent theme link underlines on library download buttons.
+
+= 2.4.1 =
+* Redesigned WordPress file library settings, file picker, editor block and library display to match the Drive Downloads visual identity.
+* Improved responsive layouts and asset cache versioning.
+
+= 2.4.0 =
+* Added optional WordPress file libraries, shortcodes and a block. WooCommerce integration remains available when installed.
+
 
 = 2.3.35 — Pro download compatibility =
 * Prevent Lite from reclassifying downloads explicitly assigned to Pro, including when the Pro editor is unavailable.
@@ -240,6 +331,9 @@ Google's services process the data required for these operations according to th
 * **Clearer guidance.** Updated translations, setup instructions and the Lite/Pro comparison.
 
 == Upgrade Notice ==
+
+= 3.0.0 =
+Publish reusable public Google Drive libraries on WordPress and continue using your existing WooCommerce downloads. Existing Google connections, library IDs, custom button labels and shortcodes are preserved.
 
 = 2.3.35 =
 Preserves Pro download assignments when Lite temporarily controls the product editor.
