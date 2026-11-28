@@ -83,6 +83,48 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 		}
 
 		/**
+		 * Remember native Drive rows by ID and URL so Pro can keep their delivery
+		 * when Lite is removed. Both simple products and variations use this hook.
+		 */
+		public function remember_native_drive_downloads( $product ) {
+			if ( ! $product instanceof WC_Product || ! array_key_exists( 'downloads', $product->get_changes() ) ) {
+				return;
+			}
+
+			$previous = $product->get_data()['downloads'];
+			$native = $product->get_meta( '_drivdoli_native_drive_downloads', true );
+			$native = is_array( $native ) ? $native : array();
+			$updated = array();
+			$pro_accounts = $product->get_meta( '_wcgdf_download_connections', true );
+			$pro_accounts = is_array( $pro_accounts ) ? $pro_accounts : array();
+
+			foreach ( $product->get_downloads( 'edit' ) as $id => $download ) {
+				// An explicit Pro assignment (including the default account) is not
+				// a Lite download, even while the Pro editor is unavailable.
+				if ( isset( $pro_accounts[ $id ] ) && is_scalar( $pro_accounts[ $id ] ) ) {
+					continue;
+				}
+				$url = $download->get_file();
+				if ( ! $this->is_google_drive_download_url( $url ) ) {
+					continue;
+				}
+				$fingerprint = hash( 'sha256', $url );
+				if ( ( $native[ $id ] ?? '' ) === $fingerprint
+					|| ! isset( $previous[ $id ] ) || $previous[ $id ]->get_file() !== $url ) {
+					$updated[ $id ] = $fingerprint;
+				}
+			}
+
+			if ( $updated !== $native ) {
+				if ( $updated ) {
+					$product->update_meta_data( '_drivdoli_native_drive_downloads', $updated );
+				} else {
+					$product->delete_meta_data( '_drivdoli_native_drive_downloads' );
+				}
+			}
+		}
+
+		/**
 		 * Force redirect mode for Google Drive URLs so WooCommerce does not try to
 		 * proxy remote Drive files through the server.
 		 *
@@ -168,23 +210,35 @@ if ( ! trait_exists( 'Drivdoli_Lite_Woo_Trait' ) ) {
 			$allowed = array_fill_keys( array_filter( array_map( 'absint', $existing_ids ) ), true );
 			$seen    = array();
 			$skipped = 0;
+			$permissions = array();
+			$remaining   = array();
+			$expires     = array();
 
 			foreach ( $_POST['permission_id'] as $index => $raw_id ) {
 				$valid_index = is_int( $index ) && 0 <= $index;
 				$valid_id    = is_scalar( $raw_id ) && ctype_digit( (string) $raw_id ) && 0 < absint( $raw_id );
 				$id          = $valid_id ? absint( $raw_id ) : 0;
+				$count       = $_POST['downloads_remaining'][ $index ] ?? null;
+				$date        = $_POST['access_expires'][ $index ] ?? '';
 				if ( ! $valid_index || ! $valid_id || ! isset( $allowed[ $id ] ) || isset( $seen[ $id ] )
-					|| ! array_key_exists( $index, $_POST['downloads_remaining'] )
+					|| ! is_string( $count ) || ( '' !== $count && ! ctype_digit( $count ) )
+					|| ! is_string( $date ) || ( '' !== $date && false === strtotime( $date ) )
 				) {
-					unset( $_POST['permission_id'][ $index ], $_POST['downloads_remaining'][ $index ], $_POST['access_expires'][ $index ] );
 					++$skipped;
 					continue;
 				}
-				$seen[ $id ] = true;
+				$seen[ $id ]   = true;
+				$permissions[] = $id;
+				$remaining[]   = $count;
+				$expires[]     = $date;
 			}
 
-			// WC_Meta_Box_Order_Downloads::save uses max(array_keys(...)).
-			if ( empty( $_POST['permission_id'] ) ) {
+			// WooCommerce iterates to the largest index, so give it dense arrays.
+			if ( $permissions ) {
+				$_POST['permission_id']       = $permissions;
+				$_POST['downloads_remaining'] = $remaining;
+				$_POST['access_expires']      = $expires;
+			} else {
 				unset( $_POST['permission_id'] );
 			}
 

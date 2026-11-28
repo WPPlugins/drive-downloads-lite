@@ -19,6 +19,7 @@ jQuery(function ($) {
     $feedback: null,
     statusRequest: null,
     testing: false,
+    disconnecting: false,
 
     init() {
       this.cache();
@@ -33,9 +34,9 @@ jQuery(function ($) {
         return;
       }
 
-      this.$badge = this.$status.find('.wcgdf-badge');
-      this.$user = this.$status.find('.wcgdf-user-info');
-      this.$token = this.$status.find('.wcgdf-token-info');
+      this.$badge = this.$status.find('.ddll-badge');
+      this.$user = this.$status.find('.ddll-user-info');
+      this.$token = this.$status.find('.ddll-token-info');
       this.$disconnect = $('#drivdoli-disconnect');
       this.$test = $('#drivdoli-test-connection');
       this.$feedback = $('#drivdoli-test-feedback');
@@ -53,6 +54,7 @@ jQuery(function ($) {
       }
       this.$disconnect.on('click', (e) => {
         e.preventDefault();
+        if (this.testing || this.disconnecting) return;
         if (!window.confirm(t('confirm_disconnect', 'Disconnect Google Drive account?'))) {
           return;
         }
@@ -72,15 +74,15 @@ jQuery(function ($) {
         timeout: 40000,
         data: { action: 'drivdoli_get_connection_status', nonce: ddll_admin.nonce }
       }).done((r) => {
-        if (this.testing) return;
+        if (this.testing || this.disconnecting) return;
         if (r && r.success && r.data) {
           this.updateStatusCard(r.data);
           if (r.data.error) {
-            this.showFeedback('error', t('test_failed', 'Could not verify the Google Drive connection.'));
+            this.showFeedback('error', r.data.error);
           }
         }
       }).fail((xhr, status) => {
-        if (!this.testing && status !== 'abort') {
+        if (!this.testing && !this.disconnecting && status !== 'abort') {
           this.showFeedback('error', t('test_failed', 'Could not verify the Google Drive connection.'));
         }
       });
@@ -100,6 +102,8 @@ jQuery(function ($) {
       }
 
       const connected = !!(data && data.connected);
+      const reconnect = !!data.reconnect || (connected && data.picker_ready === false);
+      this.setConnectionActions(connected, reconnect);
 
       this.$status
         .toggleClass('is-connected', connected)
@@ -112,7 +116,7 @@ jQuery(function ($) {
         $b
           .removeClass('disconnected')
           .addClass('connected')
-          .text(t('badge_connected', 'Connected'));
+          .text(reconnect ? t('badge_reconnect', 'Reconnect required') : t('badge_connected', 'Connected'));
 
         // User info: build DOM nodes instead of injecting HTML from API data.
         $u.empty();
@@ -121,14 +125,14 @@ jQuery(function ($) {
           const photoUrl = String(user.photo || '');
           if (/^https:\/\//i.test(photoUrl)) {
             $('<img>', {
-              class: 'wcgdf-user-photo',
+              class: 'ddll-user-photo',
               src: photoUrl,
               alt: user.name ? String(user.name) : ''
             }).appendTo($u);
           }
         }
 
-        const $details = $('<div>', { class: 'wcgdf-user-details' });
+        const $details = $('<div>', { class: 'ddll-user-details' });
         $('<h3>').text(user.name ? String(user.name) : '').appendTo($details);
         $('<p>').text(user.email ? String(user.email) : '').appendTo($details);
         if (user.name || user.email) {
@@ -175,6 +179,15 @@ jQuery(function ($) {
       }
     },
 
+    setConnectionActions(connected, reconnect) {
+      const $connect = $('#drivdoli-connect');
+      $connect.find('[data-ddll-connect-label]').text(reconnect
+        ? t('button_reconnect', 'Reconnect Google Drive') : t('button_connect', 'Connect with Google'));
+      $connect.prop('hidden', connected && !reconnect);
+      $('#drivdoli-connected').prop('hidden', !connected || reconnect);
+      this.$test.add(this.$disconnect).prop('hidden', !connected);
+    },
+
     showFeedback(kind, message) {
       if (!this.$feedback || !this.$feedback.length) return;
       this.$feedback.removeClass('is-success is-error is-loading')
@@ -183,13 +196,14 @@ jQuery(function ($) {
 
     testConnection() {
       if (!ddll_admin.ajax_url || !ddll_admin.nonce || !this.$test || !this.$test.length) return;
-      if (this.$test.prop('disabled')) return;
+      if (this.testing || this.disconnecting || this.$test.prop('disabled')) return;
       const $btn = this.$test;
       this.testing = true;
       if (this.statusRequest && this.statusRequest.readyState !== 4) {
         this.statusRequest.abort();
       }
-      $btn.prop('disabled', true).addClass('wcgdf-loading');
+      $btn.prop('disabled', true).addClass('ddll-loading');
+      this.$disconnect.prop('disabled', true);
       this.showFeedback('loading', t('testing', 'Checking connection...'));
       $.ajax({
         url: ddll_admin.ajax_url,
@@ -202,10 +216,21 @@ jQuery(function ($) {
           this.updateStatusCard(response.data);
           const user = response.data.user || {};
           const detail = user.email ? ' ' + String(user.email) : '';
-          this.showFeedback('success', t('test_success', 'Google Drive access and OAuth renewal verified.') + detail);
+          if (response.data.can_upload === false) {
+            $('#drivdoli-connect').prop('hidden', false).find('[data-ddll-connect-label]').text(t('button_reconnect', 'Reconnect Google Drive'));
+          }
+          const message = response.data.can_upload === false
+            ? t('test_read_only', 'Browsing works. Reconnect with permission to upload files and create folders.')
+            : t('test_success', 'Google Drive access and OAuth renewal verified.');
+          this.showFeedback('success', message + detail);
           return;
         }
-        const reason = response && typeof response.data === 'string' ? response.data : '';
+        const data = response && response.data;
+        if (data && data.reconnect) {
+          this.setConnectionActions(true, true);
+          this.$badge.text(t('badge_reconnect', 'Reconnect required'));
+        }
+        const reason = typeof data === 'string' ? data : (data && data.message);
         this.showFeedback('error', reason || t('test_failed', 'Could not verify the Google Drive connection.'));
       }).fail((xhr) => {
         const reason = xhr && xhr.responseJSON && typeof xhr.responseJSON.data === 'string'
@@ -213,12 +238,13 @@ jQuery(function ($) {
         this.showFeedback('error', reason || t('test_failed', 'Could not verify the Google Drive connection.'));
       }).always(() => {
         this.testing = false;
-        $btn.prop('disabled', false).removeClass('wcgdf-loading');
+        $btn.prop('disabled', false).removeClass('ddll-loading');
+        this.$disconnect.prop('disabled', false);
       });
     },
 
     disconnect() {
-      if (!ddll_admin.ajax_url || !ddll_admin.nonce || !this.$disconnect) {
+      if (!ddll_admin.ajax_url || !ddll_admin.nonce || !this.$disconnect || this.testing || this.disconnecting) {
         return;
       }
 
@@ -228,29 +254,35 @@ jQuery(function ($) {
       }
 
       const originalHtml = $btn.html();
-      $btn.addClass('wcgdf-loading').prop('disabled', true).text(t('processing', 'Working...'));
+      this.disconnecting = true;
+      if (this.statusRequest && this.statusRequest.readyState !== 4) {
+        this.statusRequest.abort();
+      }
+      this.$test.prop('disabled', true);
+      $btn.addClass('ddll-loading').prop('disabled', true).text(t('processing', 'Working...'));
 
-      $.post(
-        ddll_admin.ajax_url,
-        {
-          action: 'drivdoli_disconnect',
-          nonce: ddll_admin.nonce
-        },
-        (r) => {
+      $.ajax({
+        url: ddll_admin.ajax_url,
+        type: 'POST',
+        dataType: 'json',
+        timeout: 40000,
+        data: { action: 'drivdoli_disconnect', nonce: ddll_admin.nonce }
+      })
+        .done((r) => {
           if (r && r.success) {
             alert(r.data && r.data.warning ? String(r.data.warning) : t('alert_disconnected', 'Account disconnected.'));
             window.location.reload();
           } else {
             alert(t('error_disconnect', 'Error while disconnecting.'));
           }
-        },
-        'json'
-      )
+        })
         .fail(() => {
           alert(t('error_connection', 'Connection error.'));
         })
         .always(() => {
-          $btn.removeClass('wcgdf-loading').prop('disabled', false).html(originalHtml);
+          this.disconnecting = false;
+          this.$test.prop('disabled', false);
+          $btn.removeClass('ddll-loading').prop('disabled', false).html(originalHtml);
         });
     }
   };

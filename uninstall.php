@@ -16,8 +16,14 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  *
  * @return void
  */
-function drivdoli_uninstall() {
+function drivdoli_uninstall_site() {
 	$option_prefix = 'drivdoli_';
+
+	$pro_file = defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR . '/drive-downloads-pro/drive-downloads-pro.php' : '';
+	$preserve_legacy_names = '' !== $pro_file && is_file( $pro_file );
+	if ( $preserve_legacy_names && get_option( 'drivdoli_client_id', '' ) ) {
+		update_option( 'wcgdf_lite_download_history', 1, false );
+	}
 
 	$option_keys = array(
 		'client_id',
@@ -42,13 +48,10 @@ function drivdoli_uninstall() {
 		$full_key = $option_prefix . $key;
 
 		delete_option( $full_key );
-		delete_site_option( $full_key );
 	}
 
 	// Pro still reads names saved by older Lite versions. When Pro is installed,
 	// keep this shared product metadata even if Lite is removed separately.
-	$pro_file = defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR . '/drive-downloads-pro/drive-downloads-pro.php' : '';
-	$preserve_legacy_names = '' !== $pro_file && is_file( $pro_file );
 	// Pro can be deactivated or removed without its database settings being
 	// deleted. Retain shared names while those settings still exist too.
 	if ( ! $preserve_legacy_names ) {
@@ -65,6 +68,7 @@ function drivdoli_uninstall() {
 	}
 	if ( ! $preserve_legacy_names && function_exists( 'delete_post_meta_by_key' ) ) {
 		delete_post_meta_by_key( '_drivdoli_download_name' );
+		delete_post_meta_by_key( '_drivdoli_native_drive_downloads' );
 	}
 
 	foreach ( array( 'administrator', 'shop_manager' ) as $role_name ) {
@@ -75,4 +79,28 @@ function drivdoli_uninstall() {
 	}
 }
 
-drivdoli_uninstall();
+if ( is_multisite() ) {
+	// A plugin deletion removes the files for every site in this installation.
+	$offset = 0;
+	do {
+		$site_ids = get_sites( array(
+			'fields'                 => 'ids',
+			'number'                 => 100,
+			'offset'                 => $offset,
+			'orderby'                => 'id',
+			'order'                  => 'ASC',
+			'update_site_meta_cache' => false,
+		) );
+		foreach ( $site_ids as $site_id ) {
+			switch_to_blog( (int) $site_id );
+			try {
+				drivdoli_uninstall_site();
+			} finally {
+				restore_current_blog();
+			}
+		}
+		$offset += count( $site_ids );
+	} while ( 100 === count( $site_ids ) );
+} else {
+	drivdoli_uninstall_site();
+}
