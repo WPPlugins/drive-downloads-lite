@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite – Google Drive for WordPress & WooCommerce
  * Plugin URI:  https://drivedownloadspro.com/
  * Description: Connect Google Drive to WordPress and WooCommerce. Add files and folders to products or publish public file libraries with a built-in explorer.
- * Version:     3.0.0
+ * Version:     3.0.1
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -37,7 +37,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '3.0.0';
+		const VERSION           = '3.0.1';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const PICKER_CAPABILITY = 'drivdoli_use_picker';
 		const OPTION_PREFIX     = 'drivdoli_';

@@ -1,7 +1,7 @@
 
 msgid ""
 msgstr ""
-"Project-Id-Version: Drive Downloads Lite 3.0.0\n"
+"Project-Id-Version: Drive Downloads Lite 3.0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-11-28 04:11+0000\n"
 "PO-Revision-Date: 2026-11-28 04:11+0000\n"
@@ -961,5 +961,17 @@ msgstr ""
 
 #: drive-downloads-lite.php:410
 msgid "requires WooCommerce to be active to manage product downloads from Google Drive."
+msgstr ""
+
+msgid "Connect a Google account to select files and folders."
+msgstr ""
+
+msgid "One or more saved accounts are disconnected. Reconnect them to browse their files."
+msgstr ""
+
+msgid "No connected accounts"
+msgstr ""
+
+msgid "Open Google account settings"
 msgstr ""
 

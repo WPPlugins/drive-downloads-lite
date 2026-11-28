@@ -6,7 +6,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Drive Downloads Lite 3.0.0\n"
+"Project-Id-Version: Drive Downloads Lite 3.0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-11-28 04:11+0000\n"
 "PO-Revision-Date: 2026-11-28 04:11+0000\n"
@@ -1037,4 +1037,18 @@ msgid "requires WooCommerce to be active to manage product downloads from Google
 msgstr ""
 "requer que o WooCommerce esteja ativo para gerir transferências de produtos a partir do Google "
 "Drive."
+
+msgid "Connect a Google account to select files and folders."
+msgstr "Ligue uma conta Google para selecionar ficheiros e pastas."
+
+msgid "One or more saved accounts are disconnected. Reconnect them to browse their files."
+msgstr ""
+"Uma ou mais contas guardadas estão desligadas. Volte a ligá-las para explorar os respetivos "
+"ficheiros."
+
+msgid "No connected accounts"
+msgstr "Nenhuma conta ligada"
+
+msgid "Open Google account settings"
+msgstr "Abrir as definições das contas Google"
 

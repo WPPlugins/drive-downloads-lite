@@ -5,7 +5,7 @@ Tags: google drive, file downloads, file library, woocommerce, gutenberg
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.0.0
+Stable tag: 3.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -185,6 +185,10 @@ Google's services process the data required for these operations according to th
 
 == Changelog ==
 
+= 3.0.1 =
+* Improved connection notices and library editor consistency.
+* Hardened library request validation and protected access handling.
+
 = 3.0.0 =
 * Introduced the new WordPress and WooCommerce edition of Drive Downloads Lite, with reusable public Google Drive file libraries for pages and posts.
 * Create libraries in list or grid layouts, customize the download button and accent color, and optionally display a file name filter.
@@ -331,6 +335,9 @@ Google's services process the data required for these operations according to th
 * **Clearer guidance.** Updated translations, setup instructions and the Lite/Pro comparison.
 
 == Upgrade Notice ==
+
+= 3.0.1 =
+Improved library connection status, request validation and security.
 
 = 3.0.0 =
 Publish reusable public Google Drive libraries on WordPress and continue using your existing WooCommerce downloads. Existing Google connections, library IDs, custom button labels and shortcodes are preserved.
