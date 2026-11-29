@@ -5,7 +5,7 @@ Tags: google drive, woocommerce, digital downloads, document library, file manag
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.0.2
+Stable tag: 3.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -185,6 +185,11 @@ Google's services process the data required for these operations according to th
 
 == Changelog ==
 
+= 3.0.3 =
+* Restored all required library, Gutenberg and Google Drive explorer files in the distribution.
+* Added package integrity checks to prevent activation with missing files and avoid fatal errors when PHP dependencies are absent.
+* Added administrator notices for incomplete installations and guarded block registration when its metadata is missing.
+
 = 3.0.2 =
 * Modernized Gutenberg block registration and editor iframe styling, with backward compatibility for older WordPress versions.
 * Added safe library previews, disabled-library notices and native block alignment and custom classes.
@@ -340,6 +345,9 @@ Google's services process the data required for these operations according to th
 * **Clearer guidance.** Updated translations, setup instructions and the Lite/Pro comparison.
 
 == Upgrade Notice ==
+
+= 3.0.3 =
+Restores the complete plugin package and prevents activation errors caused by missing files. Existing connections, libraries and downloads are preserved.
 
 = 3.0.2 =
 Improves Gutenberg compatibility and library previews while preserving existing embeds and WooCommerce downloads.

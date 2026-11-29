@@ -3,7 +3,7 @@
  * Plugin Name: Drive Downloads Lite – Google Drive for WordPress & WooCommerce
  * Plugin URI:  https://drivedownloadspro.com/
  * Description: Connect Google Drive to WordPress and WooCommerce. Add files and folders to products or publish public file libraries with a built-in explorer.
- * Version:     3.0.2
+ * Version:     3.0.3
  * Author:      DDP
  * Author URI:  https://drivedownloadspro.com/
  * Text Domain: drive-downloads-lite
@@ -19,6 +19,66 @@
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
+}
+
+// Validate the distribution before loading its PHP dependencies. Keep this
+// check in the main file so it also works when the includes directory is missing.
+$drivdoli_required_php = array(
+	'includes/trait-ddl-lite-apis.php',
+	'includes/trait-ddl-lite-ajax.php',
+	'includes/trait-ddl-lite-woo.php',
+	'includes/class-ddpw-lite-libraries.php',
+);
+$drivdoli_required_files = array_merge( $drivdoli_required_php, array(
+	'assets/css/ddp-lite-admin.css',
+	'assets/css/ddp-lite-drive-explorer.css',
+	'assets/js/ddp-lite-admin.js',
+	'assets/js/ddp-lite-drive-explorer.js',
+	'assets/js/ddp-lite-product-picker.js',
+	'assets/wordpress/admin.js',
+	'assets/wordpress/block-editor.css',
+	'assets/wordpress/block.js',
+	'assets/wordpress/file-icons.css',
+	'assets/wordpress/libraries.css',
+	'assets/wordpress/view.js',
+	'blocks/lite/block.json',
+) );
+$drivdoli_missing_files = static function ( array $files ) {
+	return array_values( array_filter( $files, static function ( $file ) {
+		$path = __DIR__ . '/' . $file;
+		return ! is_file( $path ) || ! is_readable( $path );
+	} ) );
+};
+$drivdoli_package_message = static function ( array $missing ) {
+	/* translators: %s: comma-separated list of missing or unreadable plugin files. */
+	return sprintf( __( 'Drive Downloads Lite is incomplete. Reinstall the complete plugin package. Missing or unreadable files: %s.', 'drive-downloads-lite' ), implode( ', ', $missing ) );
+};
+
+// An incomplete package must not be marked active, including network and CLI activation.
+register_activation_hook( __FILE__, static function () use ( $drivdoli_missing_files, $drivdoli_required_files, $drivdoli_package_message ) {
+	$missing = $drivdoli_missing_files( $drivdoli_required_files );
+	if ( $missing ) {
+		wp_die( esc_html( $drivdoli_package_message( $missing ) ) );
+	}
+} );
+
+// Also diagnose a damaged installation that was already active before an update.
+$drivdoli_package_notice = static function () use ( $drivdoli_missing_files, $drivdoli_required_files, $drivdoli_package_message ) {
+	if ( ! current_user_can( 'activate_plugins' ) ) {
+		return;
+	}
+	$missing = $drivdoli_missing_files( $drivdoli_required_files );
+	if ( $missing ) {
+		echo '<div class="notice notice-error"><p>' . esc_html( $drivdoli_package_message( $missing ) ) . '</p></div>';
+	}
+};
+add_action( 'admin_notices', $drivdoli_package_notice );
+add_action( 'network_admin_notices', $drivdoli_package_notice );
+
+// Never require an absent PHP file on normal requests. Do not modify stored data
+// or silently deactivate the plugin; an administrator can reinstall the package.
+if ( $drivdoli_missing_files( $drivdoli_required_php ) ) {
+	return;
 }
 
 if ( ! defined( 'DRIVDOLI_PLUGIN_FILE' ) ) {
@@ -37,7 +97,7 @@ if ( ! class_exists( 'Drivdoli_Drive_Downloads_Lite' ) ) {
 		use Drivdoli_Lite_Ajax_Trait;
 		use Drivdoli_Lite_Woo_Trait;
 
-		const VERSION           = '3.0.2';
+		const VERSION           = '3.0.3';
 		const PRO_URL           = 'https://drivedownloadspro.com/';
 		const PICKER_CAPABILITY = 'drivdoli_use_picker';
 		const OPTION_PREFIX     = 'drivdoli_';

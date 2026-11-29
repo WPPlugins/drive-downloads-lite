@@ -151,9 +151,11 @@ final class DDPW_Lite_Libraries {
         add_shortcode( $this->shortcode, [ $this, 'shortcode' ] );
         $handle = 'ddpw-library-editor-' . $this->edition;
         $url = plugin_dir_url( $this->file ) . 'assets/wordpress/';
-        wp_register_script( $handle, $url . 'block.js', [ 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor' ], '3.0.2', true );
-        wp_register_style( $handle, $url . 'block-editor.css', [], '3.0.2' );
-        register_block_type( plugin_dir_path( $this->file ) . 'blocks/' . $this->edition, [
+        wp_register_script( $handle, $url . 'block.js', [ 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor' ], '3.0.3', true );
+        wp_register_style( $handle, $url . 'block-editor.css', [], '3.0.3' );
+        $block_path = plugin_dir_path( $this->file ) . 'blocks/' . $this->edition;
+        if ( ! is_readable( $block_path . '/block.json' ) ) { return; }
+        register_block_type( $block_path, [
             'api_version' => $this->block_api_version(),
             'render_callback' => [ $this, 'render_block' ],
             'supports' => $this->block_supports(),
@@ -174,9 +176,9 @@ final class DDPW_Lite_Libraries {
     }
     private function assets( $admin = false ) {
         $url = plugin_dir_url( $this->file ) . 'assets/wordpress/';
-        wp_enqueue_style( 'ddpw-libraries', $url . 'libraries.css', [], '3.0.2' );
+        wp_enqueue_style( 'ddpw-libraries', $url . 'libraries.css', [], '3.0.3' );
         wp_enqueue_style( 'ddpw-file-icons', $url . 'file-icons.css', [ 'ddpw-libraries' ], '1.0.1' );
-        if ( $admin ) { wp_enqueue_script( 'ddpw-admin', $url . 'admin.js', [], '3.0.2', true ); wp_localize_script( 'ddpw-admin', 'ddpwAdminStrings', $this->strings( ['Remove', 'Loading Google Drive…', 'Connect a Google account first.', 'Could not load files.', 'No files found.', 'Open', 'Add', 'Already selected.', 'You can select up to 50 files or folders.', 'Added to selection.', 'Changing the account clears the current selection. Continue?', 'Delete this library permanently? Embedded libraries will stop displaying.'] ) ); }
+        if ( $admin ) { wp_enqueue_script( 'ddpw-admin', $url . 'admin.js', [], '3.0.3', true ); wp_localize_script( 'ddpw-admin', 'ddpwAdminStrings', $this->strings( ['Remove', 'Loading Google Drive…', 'Connect a Google account first.', 'Could not load files.', 'No files found.', 'Open', 'Add', 'Already selected.', 'You can select up to 50 files or folders.', 'Added to selection.', 'Changing the account clears the current selection. Continue?', 'Delete this library permanently? Embedded libraries will stop displaying.'] ) ); }
         else { wp_enqueue_script( 'ddpw-lite-view', $url . 'view.js', [], '1.0.4', true ); }
     }
     public function admin_assets() { if ( isset( $_GET['page'] ) && $_GET['page'] === $this->slug && $this->configurable() ) { $this->assets( true ); } }
@@ -228,6 +230,7 @@ final class DDPW_Lite_Libraries {
         return $out;
     }
     public function editor_assets() {
+        if ( ! WP_Block_Type_Registry::get_instance()->is_registered( 'ddpw/' . $this->edition . '-library' ) ) { return; }
         $provider = $this;
         if ( $this->legacy_only() && class_exists( 'DDPW_Libraries', false ) ) {
             $pro = DDPW_Libraries::instance( 'pro' );
