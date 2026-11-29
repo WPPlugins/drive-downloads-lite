@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "ddpw/lite-library",
+  "title": "Drive library (Lite)",
+  "category": "widgets",
+  "icon": "cloud",
+  "textdomain": "drive-downloads-lite",
+  "attributes": {
+    "id": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "editorScript": "ddpw-library-editor-lite",
+  "editorStyle": "ddpw-library-editor-lite"
+}

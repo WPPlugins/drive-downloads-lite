@@ -1,7 +1,7 @@
 
 msgid ""
 msgstr ""
-"Project-Id-Version: Drive Downloads Lite 3.0.1\n"
+"Project-Id-Version: Drive Downloads Lite 3.0.2\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-11-28 04:11+0000\n"
 "PO-Revision-Date: 2026-11-28 04:11+0000\n"
@@ -975,3 +975,24 @@ msgstr ""
 msgid "Open Google account settings"
 msgstr ""
 
+
+msgid "Library is disabled."
+msgstr ""
+
+msgid "Library unavailable or inaccessible."
+msgstr ""
+
+msgid "Protected library — access rules apply on the published page."
+msgstr ""
+
+msgid "Preview — download buttons are inactive in the editor."
+msgstr ""
+
+msgid "%d more items"
+msgstr ""
+
+msgid "No libraries available."
+msgstr ""
+
+msgid "Create and manage libraries in the Downloads menu. Access rules are enforced on the published page."
+msgstr ""

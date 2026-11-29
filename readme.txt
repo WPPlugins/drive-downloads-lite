@@ -1,11 +1,11 @@
 === Drive Downloads Lite – Google Drive for WordPress & WooCommerce ===
 Contributors: drivedownloads
 Donate link: https://drivedownloadspro.com/
-Tags: google drive, file downloads, file library, woocommerce, gutenberg
+Tags: google drive, woocommerce, digital downloads, document library, file manager
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.0.1
+Stable tag: 3.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -185,6 +185,11 @@ Google's services process the data required for these operations according to th
 
 == Changelog ==
 
+= 3.0.2 =
+* Modernized Gutenberg block registration and editor iframe styling, with backward compatibility for older WordPress versions.
+* Added safe library previews, disabled-library notices and native block alignment and custom classes.
+* Preserved existing library IDs, shortcodes, WooCommerce downloads and Lite/Pro migration behavior.
+
 = 3.0.1 =
 * Improved connection notices and library editor consistency.
 * Hardened library request validation and protected access handling.
@@ -335,6 +340,9 @@ Google's services process the data required for these operations according to th
 * **Clearer guidance.** Updated translations, setup instructions and the Lite/Pro comparison.
 
 == Upgrade Notice ==
+
+= 3.0.2 =
+Improves Gutenberg compatibility and library previews while preserving existing embeds and WooCommerce downloads.
 
 = 3.0.1 =
 Improved library connection status, request validation and security.
